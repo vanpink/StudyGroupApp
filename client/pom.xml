@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>vn.edu.studygroup</groupId>
+        <artifactId>studygroup-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>studygroup-client</artifactId>
+    <name>StudyGroup Client</name>
+    <properties>
+        <app.mainClass>vn.edu.studygroup.client.bootstrap.ClientApplication</app.mainClass>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>vn.edu.studygroup</groupId>
+            <artifactId>studygroup-common</artifactId>
+        </dependency>
+    </dependencies>
+    <build>
+        <finalName>client</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

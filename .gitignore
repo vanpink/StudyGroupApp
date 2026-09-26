@@ -1,0 +1,66 @@
+### Maven / Java build output (all modules) ###
+target/
+*.class
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+# Keep pom.xml, .mvn/, mvnw and mvnw.cmd under version control.
+# Do not ignore all JARs: Maven Wrapper or intentional bundled libraries
+# may need to be shared. Generated JARs belong in target/.
+
+### IntelliJ IDEA: regenerate project settings from the root pom.xml ###
+.idea/
+*.iml
+*.ipr
+*.iws
+
+### Eclipse ###
+.apt_generated/
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code: local workspace settings ###
+.vscode/
+*.code-workspace
+
+### Runtime data, uploaded files and logs ###
+# Store generated application data inside runtime/, not src/main/resources/.
+runtime/
+/logs/
+*.log
+hs_err_pid*
+replay_pid*
+
+### Machine-specific configuration and secrets ###
+*.local.properties
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+### Operating system files ###
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+### Editor temporary files ###
+*.swp
+*.swo
+*~

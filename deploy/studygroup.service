@@ -1,0 +1,16 @@
+[Unit]
+Description=StudyGroup Java TCP Server
+After=network.target
+
+[Service]
+User=studygroup
+WorkingDirectory=/opt/studygroup
+StateDirectory=studygroup
+StateDirectoryMode=0750
+ExecStart=/usr/bin/java -jar /opt/studygroup/server.jar --headless 5050 /var/lib/studygroup/studygroup.db
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
