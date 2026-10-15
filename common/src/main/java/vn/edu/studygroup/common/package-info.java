@@ -1,4 +1,4 @@
 /**
- * Quy ước giao thức văn bản dùng chung giữa Client và Server.
+ * Shared JSON framing, message envelopes and protocol error codes.
  */
 package vn.edu.studygroup.common;

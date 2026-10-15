@@ -1,4 +1,4 @@
 /**
- * Ứng dụng Server: ServerSocket, SQLite, giao diện Swing hoặc chế độ dòng lệnh.
+ * Console TCP server with bounded workers, sessions and versioned SQLite persistence.
  */
 package vn.edu.studygroup.server;

@@ -30,15 +30,15 @@ public class ServerFrame extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         JPanel root = new JPanel(new BorderLayout(0, 20));
-        root.add(Style.header("StudyGroup / Quản lý máy chủ",
-                "SERVER    ·    Theo dõi kết nối và lưu trữ tin nhắn"), BorderLayout.NORTH);
+        root.add(Style.header("StudyGroup · Máy chủ",
+                "Khởi động tại đây, sau đó mở ứng dụng của bạn để kết nối."), BorderLayout.NORTH);
         JPanel body = new JPanel(new BorderLayout(20, 0));
         body.setBorder(BorderFactory.createEmptyBorder(0, 22, 0, 22));
         body.add(createSettingsPanel(), BorderLayout.WEST);
         JPanel dashboard = new JPanel(new BorderLayout(0, 18));
         JPanel stats = new JPanel(new GridLayout(1, 3, 12, 0));
         stats.add(stat("Trạng thái", stateValue));
-        stats.add(stat("Client online", clientsValue));
+        stats.add(stat("Đang kết nối", clientsValue));
         stats.add(stat("Tin đã lưu", messagesValue));
         dashboard.add(stats, BorderLayout.NORTH);
         JPanel logCard = Style.card("Nhật ký hoạt động");
@@ -85,7 +85,7 @@ public class ServerFrame extends JFrame {
         form.setOpaque(false);
         form.add(fields, BorderLayout.NORTH);
         form.add(actions, BorderLayout.CENTER);
-        JLabel hint = Style.label("<html>Database nằm trên máy server.<br>Client dùng cùng cổng TCP.</html>", 12, false);
+        JLabel hint = Style.label("Dữ liệu được giữ trên máy chủ.", 12, false);
         hint.setForeground(Style.MUTED);
         form.add(hint, BorderLayout.SOUTH);
         JPanel wrapper = new JPanel(new BorderLayout());

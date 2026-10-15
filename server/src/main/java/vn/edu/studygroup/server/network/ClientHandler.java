@@ -1,109 +1,92 @@
 package vn.edu.studygroup.server.network;
 
-import vn.edu.studygroup.common.protocol.Protocol;
-import vn.edu.studygroup.server.repository.Database;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import vn.edu.studygroup.common.error.ErrorCode;
+import vn.edu.studygroup.common.error.ProtocolException;
+import vn.edu.studygroup.common.protocol.codec.MessageCodec;
+import vn.edu.studygroup.common.protocol.message.Message;
+import vn.edu.studygroup.server.config.ServerConfig;
+import vn.edu.studygroup.server.dispatcher.MessageDispatcher;
+import vn.edu.studygroup.server.service.RequestException;
+import vn.edu.studygroup.server.session.ClientSession;
+import vn.edu.studygroup.server.session.SessionManager;
+import vn.edu.studygroup.server.session.RealtimeHub;
 import java.io.*;
-import java.net.Socket;
-import java.nio.charset.StandardCharsets;
-import java.sql.SQLException;
+import java.net.SocketTimeoutException;
 
-/** Một đối tượng xử lý một client: nhận dòng, lưu SQL, gửi trả qua socket. */
-public class ClientHandler implements Runnable {
-    private final Socket socket;
-    private final ChatServer server;
-    private final Database database;
-    private PrintWriter writer;
-    private volatile boolean joined;
-    private String name;
+/** Reads complete frames for one connection and delegates requests to the dispatcher. */
+public final class ClientHandler implements Runnable {
+    private static final Logger LOG = LoggerFactory.getLogger(ClientHandler.class);
+    private final ClientSession session;
+    private final SessionManager sessions;
+    private final MessageCodec codec;
+    private final MessageDispatcher dispatcher;
+    private final ServerConfig config;
+    private final RealtimeHub realtime;
 
-    public ClientHandler(Socket socket, ChatServer server, Database database) {
-        this.socket = socket;
-        this.server = server;
-        this.database = database;
+    public ClientHandler(ClientSession session, SessionManager sessions, MessageCodec codec,
+                         MessageDispatcher dispatcher, ServerConfig config, RealtimeHub realtime) {
+        this.session = session; this.sessions = sessions; this.codec = codec;
+        this.dispatcher = dispatcher; this.config = config;
+        this.realtime = realtime;
     }
 
-    @Override
-    public void run() {
-        try (socket;
-             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
-            writer = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
-            socket.setSoTimeout(10000); // Client có 10 giây để gửi tên.
-            String firstLine = Protocol.readLine(reader);
-            if (firstLine == null || !firstLine.startsWith("JOIN|")) {
-                send("ERROR|Cần gửi tên trước khi trò chuyện.");
-                return;
-            }
-            String requestedName = firstLine.substring(5).trim();
-            if (!Protocol.validName(requestedName)) {
-                send("ERROR|Tên cần 1–30 ký tự, không chứa dấu | hoặc xuống dòng.");
-                return;
-            }
-            name = requestedName;
-            socket.setSoTimeout(0);
-            // OK luôn được gửi trước mọi tin nhắn do client khác phát đến.
-            synchronized (this) {
-                joined = true;
-                send("OK|" + name);
-            }
-            server.log(name + " đã kết nối.");
-
-            String line;
-            while ((line = Protocol.readLine(reader)) != null) {
-                if (line.equals("QUIT")) break;
-                if (line.equals("HISTORY")) {
-                    sendHistory();
-                } else if (line.startsWith("MSG|")) {
-                    saveAndSend(line.substring(4).trim());
-                } else {
-                    send("ERROR|Lệnh không hợp lệ.");
+    @Override public void run() {
+        LOG.info("Session {} connected from {}", session.id(), session.socket().getRemoteSocketAddress());
+        String requestId = "unavailable";
+        try {
+            session.startWriter();
+            InputStream input = session.socket().getInputStream();
+            while (!session.isClosed()) {
+                requestId = "unavailable";
+                Message request = codec.read(input);
+                if (request == null) break;
+                requestId = request.requestId();
+                try {
+                    String tokenBefore = session.tokenFingerprint();
+                    Message response = dispatcher.dispatch(request, session);
+                    session.touch();
+                    session.send(response);
+                    realtime.authenticationChanged(session);
+                    if (request.type().equals("LOGOUT")) realtime.revokeToken(tokenBefore);
+                    if (session.handshakeComplete()) session.socket().setSoTimeout(config.sessionTimeoutMillis());
+                } catch (RequestException exception) {
+                    Message error = Message.error(requestId, exception.code(), exception.getMessage());
+                    if (!exception.fields().isEmpty()) {
+                        var fields = ((com.fasterxml.jackson.databind.node.ObjectNode) error.payload()).putObject("fields");
+                        exception.fields().forEach(fields::put);
+                    }
+                    if (exception.closeConnection()) session.sendAndWait(error); else session.send(error);
+                    realtime.authenticationChanged(session);
+                    if (exception.closeConnection()) break;
+                } finally {
+                    if (request.payload() instanceof com.fasterxml.jackson.databind.node.ObjectNode object) object.removeAll();
                 }
             }
+        } catch (ProtocolException exception) {
+            LOG.warn("Session {} rejected frame: {}", session.id(), exception.getCode());
+            sendError(requestId, exception.getCode(), exception.getMessage());
+        } catch (EOFException exception) {
+            LOG.info("Session {} sent a truncated frame", session.id());
+        } catch (SocketTimeoutException exception) {
+            LOG.info("Session {} read timeout", session.id());
         } catch (IOException exception) {
-            if (server.isRunning()) server.log("Kết nối kết thúc: " + exception.getMessage());
+            if (!session.isClosed()) LOG.info("Session {} connection ended: {}", session.id(), exception.toString());
+        } catch (RuntimeException exception) {
+            // Exception messages can include JSON values; never log payload-bearing causes.
+            LOG.error("Session {} request failed ({})", session.id(), exception.getClass().getSimpleName());
+            sendError(requestId, ErrorCode.INTERNAL_ERROR, "Request could not be processed");
         } finally {
-            joined = false;
-            server.removeClient(this);
-            if (name != null) server.log(name + " đã ngắt kết nối.");
+            session.close();
+            sessions.remove(session);
+            session.awaitWriter();
+            LOG.info("Session {} closed", session.id());
         }
     }
 
-    private void saveAndSend(String message) {
-        if (!Protocol.validMessage(message)) {
-            send("ERROR|Tin nhắn cần 1–2000 ký tự và nằm trên một dòng.");
-            return;
-        }
-        try {
-            String time = database.saveMessage(name, message);
-            // Chỉ phát tin sau khi lưu thành công.
-            server.broadcast("MSG|" + time + "|" + name + "|" + message);
-            server.log("Đã lưu tin nhắn của " + name + ".");
-        } catch (SQLException exception) {
-            server.log("Lỗi database: " + exception.getMessage());
-            send("ERROR|Không lưu được tin nhắn. Hãy thử lại.");
-        }
-    }
-
-    private void sendHistory() {
-        try {
-            for (String[] message : database.getHistory()) {
-                send("HISTORY|" + message[0] + "|" + message[1] + "|" + message[2]);
-            }
-        } catch (SQLException exception) {
-            server.log("Lỗi đọc lịch sử: " + exception.getMessage());
-            send("ERROR|Không đọc được lịch sử.");
-        }
-        send("END");
-    }
-
-    // Nhiều client có thể cùng phát tin; mỗi lần ghi phải giữ nguyên một dòng.
-    public synchronized void send(String line) {
-        writer.println(line);
-        if (writer.checkError()) close();
-    }
-
-    public boolean isJoined() { return joined; }
-
-    public void close() {
-        try { socket.close(); } catch (IOException ignored) { }
+    private void sendError(String requestId, ErrorCode code, String detail) {
+        try { session.sendAndWait(Message.error(requestId, code, detail)); }
+        catch (IOException exception) { LOG.debug("Cannot send error to session {}", session.id(), exception); }
     }
 }

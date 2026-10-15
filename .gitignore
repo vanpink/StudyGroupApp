@@ -41,6 +41,7 @@ bin/
 ### Runtime data, uploaded files and logs ###
 # Store generated application data inside runtime/, not src/main/resources/.
 runtime/
+runtime/data/*.db
 /logs/
 *.log
 hs_err_pid*

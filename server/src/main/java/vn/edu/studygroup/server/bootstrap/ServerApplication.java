@@ -1,34 +1,35 @@
 package vn.edu.studygroup.server.bootstrap;
 
-import vn.edu.studygroup.server.ui.view.ServerFrame;
-import vn.edu.studygroup.server.ui.Style;
+import vn.edu.studygroup.server.config.ServerConfig;
 import vn.edu.studygroup.server.network.ChatServer;
-import javax.swing.SwingUtilities;
+import org.slf4j.LoggerFactory;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class ServerApplication {
+/** Command-line server entry point; loads configuration before initializing logging. */
+public final class ServerApplication {
     public static void main(String[] args) {
-        // Không truyền tham số: mở giao diện. --headless: chạy trên máy chủ/VPS.
-        if (args.length == 0) {
-            SwingUtilities.invokeLater(() -> {
-                Style.install();
-                new ServerFrame().setVisible(true);
-            });
+        if (args.length == 1 && args[0].equals("--help")) {
+            System.out.println("Usage: java -jar server.jar [--config server.properties]");
             return;
         }
-        if (!args[0].equals("--headless") || args.length > 3) {
-            System.err.println("Cách chạy: java -jar server.jar --headless [port] [database-file]");
-            System.exit(1);
-        }
+        ChatServer server = null;
         try {
-            int port = args.length > 1 ? Integer.parseInt(args[1]) : 5050;
-            if (port < 1 || port > 65535) throw new IllegalArgumentException("Cổng cần nằm trong 1–65535.");
-            Path file = Path.of(args.length > 2 ? args[2] : "runtime/data/studygroup.db");
-            ChatServer server = new ChatServer();
-            Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
-            server.start(port, file);
+            if (args.length != 0 && (args.length != 2 || !args[0].equals("--config"))) {
+                throw new IllegalArgumentException("Usage: java -jar server.jar [--config server.properties]");
+            }
+            Path file = args.length == 2 ? Path.of(args[1]) : Files.exists(Path.of("server.properties")) ? Path.of("server.properties") : null;
+            ServerConfig config = ServerConfig.load(file);
+            Files.createDirectories(config.logDirectory());
+            System.setProperty("studygroup.logDir", config.logDirectory().toString());
+            server = new ChatServer();
+            ChatServer runningServer = server;
+            Runtime.getRuntime().addShutdownHook(new Thread(runningServer::stop, "studygroup-shutdown"));
+            server.start(config);
         } catch (Exception exception) {
-            System.err.println("Không khởi động được server: " + exception.getMessage());
+            if (server != null) server.stop();
+            System.err.println("Cannot start server: " + exception.getMessage());
+            LoggerFactory.getLogger(ServerApplication.class).error("Startup failed", exception);
             System.exit(1);
         }
     }

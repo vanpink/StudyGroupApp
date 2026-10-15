@@ -5,6 +5,7 @@ import java.io.IOException;
 
 /** Quy ước chung: văn bản UTF-8, mỗi dòng là một thông điệp. */
 public class Protocol {
+    public static final String DEFAULT_CHANNEL = "Chung";
     public static final int MAX_LINE = 4096;
     public static final int MAX_MESSAGE = 2000;
 
