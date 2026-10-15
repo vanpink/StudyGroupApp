@@ -1,72 +1,45 @@
-# StudyGroupApp
+# StudyGroupApp — Giai đoạn 1–4
 
-Ứng dụng học nhóm Java dành cho môn lập trình mạng: giao diện Swing, TCP Socket và database SQLite. Code dùng các lớp thông thường, hàm ngắn, Thread, vòng lặp và JDBC; có chú thích tiếng Việt.
+Ứng dụng Java TCP Client–Server: tài khoản, nhóm học, chat nhóm/tin nhắn riêng, presence và khôi phục phiên. Maven gồm common, server và client (Swing + FlatLaf). SQLite chỉ được truy cập từ server.
 
-## Chạy nhanh
+## Chạy trên Windows
 
-Cần **JDK 17+** và Maven. Trong thư mục gốc:
+1. Cài JDK 17+ và Maven; đặt JAVA_HOME về thư mục JDK 17 trở lên. Kiểm tra `java -version` và `mvn -version` phải cùng dùng Java 17+.
+2. Tại thư mục chứa pom.xml gốc, chạy `mvn clean package`.
+3. Chạy `run-server.cmd` trước. Đợi thông báo Listening.
+4. Chạy `run-client.cmd`. Màn hình đăng nhập/đăng ký sẽ mở.
+5. Để thử hai tài khoản, mở run-client.cmd hai lần; không chọn ghi nhớ ở cửa sổ thứ hai nếu dùng chung thư mục người dùng.
 
-```powershell
-mvn clean verify
-java -jar server/target/server.jar
+Script dùng JAR đã đóng gói; lần đầu thiếu JAR sẽ build cả dự án. Khi sửa mã nguồn, đóng ứng dụng rồi chạy lại `mvn clean package`. Cách này tránh ghi đè server.jar đang mở khi khởi động thêm client trên Windows.
+
+```cmd
+run-server.cmd --config server.properties
+run-client.cmd --config client.properties
 ```
 
-Ở terminal khác:
+Trong IntelliJ, mở pom.xml gốc như Maven Project, Project SDK 17+. Chạy ServerApplication trước, ClientApplication sau; working directory là thư mục gốc dự án. Main class client: `vn.edu.studygroup.client.bootstrap.ClientApplication`.
 
-```powershell
-java -jar client/target/client.jar
-```
+## Cách dùng
 
-1. Trên Server, nhấn **Khởi động** (cổng mặc định 5050).
-2. Trên Client, nhập tên, IP `127.0.0.1`, cổng 5050, nhấn **Kết nối**.
-3. Mở thêm một Client với tên khác để thử trò chuyện.
-4. Gõ tin và nhấn Enter hoặc **Gửi tin**.
-5. Chọn tab **Lịch sử** → **Tải lịch sử** để xem 50 tin gần nhất.
-6. Tắt rồi mở lại Server để kiểm tra dữ liệu vẫn còn.
+Đăng ký → đăng nhập → Tạo nhóm → gửi mã mời cho tài khoản thứ hai → Tham gia bằng mã. Chọn nhóm để chat. Đúp chuột thành viên để nhắn riêng. Enter gửi, Shift+Enter xuống dòng; cuộn lên tải lịch sử. Chuột phải tin để sửa/xóa; bấm tin lỗi để gửi lại. Cài đặt nhóm quản lý tên/mô tả/mã mời, thành viên, chuyển chủ, lưu trữ, xóa hoặc rời nhóm theo quyền.
 
-Nếu Java trên PATH là Java 8, chọn JDK 17+ trong IntelliJ hoặc gọi đường dẫn đầy đủ đến `bin/java.exe`. Có thể chạy trực tiếp hai lớp `ClientApplication`, `ServerApplication` sau khi import POM gốc trong IntelliJ.
+Chọn Ghi nhớ đăng nhập để lưu duy nhất token trên máy. Đóng/mở lại ứng dụng sẽ RESUME_SESSION; nút Đăng xuất thu hồi token. Mất kết nối hiện banner và tự thử lại. Hai tài khoản cần cùng nhóm để nhắn riêng.
 
-## Database và deploy
+## Cấu hình và dữ liệu
 
-Database nằm **trên máy chạy Server**: mặc định `runtime/data/studygroup.db`, tính từ thư mục chạy. Đường dẫn tuyệt đối được in trong nhật ký. Bảng `messages` gồm `id`, `sender`, `content`, `created_at`; chương trình tự tạo bảng khi khởi động.
+- `client.properties`: server.host, server.port, connect.timeout.ms, request.timeout.ms, theme (light/dark).
+- `server.properties`: địa chỉ/cổng, DB/log, timeout, giới hạn kết nối/rate limit/nhóm. Đường dẫn tương đối tính từ thư mục chứa config server.
+- DB mặc định: `runtime/data/studygroup.db`; log: `runtime/logs`. Không commit dữ liệu runtime hoặc token.
+- Token nhớ phiên: `${user.home}/.studygroup/session-<hash-endpoint>.properties`.
+- Không có src/ ở gốc để chạy riêng; code nằm trong ba module.
 
-Mỗi tin được lưu thành công rồi mới gửi đến các client. SQLite được đóng gói cùng server, không cần cài dịch vụ database riêng. Các truy vấn dùng JDBC và `PreparedStatement`. Client chỉ gửi/nhận qua TCP.
+Trên Linux: `java -jar server/target/server.jar --config server.properties`; client dùng `java -jar client/target/client.jar --config client.properties` trên môi trường desktop. Hướng dẫn TLS/deploy hoàn chỉnh thuộc GĐ8, chưa thuộc phạm vi này.
 
-Server không có giao diện, dùng cho máy chủ/VPS:
+## Tài liệu và kiểm thử
 
-```sh
-java -jar server/target/server.jar --headless 5050 runtime/data/studygroup.db
-```
+- [PROTOCOL.md](docs/PROTOCOL.md): đầy đủ message, mã lỗi và ví dụ v2.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): tầng, luồng đăng nhập/chat/presence, ER schema 4.
+- [PHASE3_4_VERIFICATION.md](docs/PHASE3_4_VERIFICATION.md): kết quả kiểm chứng, giới hạn và checklist chạy tay.
+- [AGENTS.md](AGENTS.md): quy ước và tiến độ.
 
-[Hướng dẫn deploy và dịch vụ Linux](docs/DEPLOY.md). Đã chuẩn bị JAR chạy được; chưa deploy lên Internet vì chưa có máy chủ đích. Khi chạy khác máy, Client nhập IP/tên miền Server và cổng được mở qua firewall.
-
-## Đọc code theo thứ tự
-
-| Lớp | Việc chính |
-| --- | --- |
-| `client/.../bootstrap/ClientApplication.java` | Mở giao diện Client |
-| `client/.../ui/view/ClientFrame.java` | Nhận thao tác người dùng, hiển thị tin nhắn |
-| `client/.../network/ChatClient.java` | Kết nối Socket, gửi và nhận dòng |
-| `server/.../bootstrap/ServerApplication.java` | Chọn chạy giao diện hoặc dòng lệnh |
-| `server/.../network/ChatServer.java` | Mở ServerSocket, accept, quản lý các client |
-| `server/.../network/ClientHandler.java` | Một Thread xử lý một Client |
-| `server/.../repository/Database.java` | Tạo bảng, INSERT, SELECT bằng JDBC |
-| `server/.../ui/view/ServerFrame.java` | Khởi động/dừng, xem số kết nối và nhật ký |
-| `common/.../protocol/Protocol.java` | Quy ước dòng văn bản và giới hạn dữ liệu |
-
-Đường dẫn package bắt đầu bằng `src/main/java/vn/edu/studygroup/`. Mỗi phía có một tệp `ui/Style.java` chỉ đặt màu/font/khoảng cách bằng Swing có sẵn, không thêm thư viện giao diện.
-
-## Phạm vi hiện tại
-
-- Một phòng chung, nhiều Client, giới hạn 30 kết nối.
-- Tên hiển thị là tên tự nhập, không phải tài khoản đăng nhập; có thể trùng tên.
-- Tin nhắn một dòng, tối đa 2000 ký tự Java; hỗ trợ tiếng Việt, emoji và dấu `|` trong nội dung.
-- Database giữ toàn bộ tin nhắn; mỗi lần tải lịch sử lấy 50 tin gần nhất.
-- Có ngắt kết nối, kết nối lại, dừng server và thông báo lỗi.
-- Bản demo chưa có tài khoản, nhóm riêng hay TLS. Dùng dữ liệu thử nghiệm khi triển khai.
-
-## Kiểm tra
-
-`mvn verify` chạy bài thử TCP thật trên cổng ngẫu nhiên với database tạm: nhiều client, UTF-8, lịch sử sau khởi động lại, dữ liệu sai, dòng chưa hoàn chỉnh và giới hạn lịch sử. Database đang dùng của ứng dụng không bị ảnh hưởng.
-
-Xem [giao thức](docs/PROTOCOL.md), [kiến trúc](docs/ARCHITECTURE.md), [giao diện](docs/UI_DIRECTION.md) và [kịch bản thử](tests/integration/README.md).
+`mvn clean package` chạy toàn bộ test. Tests dùng SQLite tạm và TCP localhost, không xóa runtime. Client tests dùng cùng controller/Swing panel; có tùy chọn mở cửa sổ thật như mô tả trong ARCHITECTURE.md. Cần môi trường cho phép socket localhost.

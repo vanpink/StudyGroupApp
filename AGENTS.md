@@ -1,0 +1,67 @@
+# AGENTS.md - StudyGroupApp
+
+## Tổng quan dự án
+Ứng dụng kết nối học nhóm và hỗ trợ học tập cho sinh viên, dùng TCP Socket theo mô hình Client-Server.
+Mục tiêu: sản phẩm deploy được lên VPS Linux và dùng thật (không chỉ demo).
+Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và ghép gia sư đồng đẳng (Peer-Tutor) dựa trên bản đồ điểm yếu của từng thành viên.
+
+## Công nghệ
+- Java 17+ (Maven multi-module): `common` (giao thức, DTO, mã lỗi), `server` (TCP server, SQLite), `client` (Swing + FlatLaf).
+- Package gốc: `vn.edu.studygroup.*`. Không đổi tên package.
+- CSDL: SQLite (sqlite-jdbc), chỉ server truy cập. Bật `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout`.
+- Cấu hình bằng file `.properties`, không hard-code đường dẫn, cổng hay mật khẩu.
+- Phát triển trên Windows (run-server.cmd, run-client.cmd); deploy trên Linux (deploy/studygroup.service). Code phải chạy được cả hai nền tảng, dùng `java.nio.file.Path`, không dùng đường dẫn kiểu `C:\...` trong code.
+
+## Kiến trúc và quy ước
+- Giao thức: khung length-prefixed (4 byte độ dài big-endian + JSON UTF-8). Message gồm type, requestId, timestamp, payload. Mọi message mới phải khai báo trong `common` và ghi vào `docs/PROTOCOL.md`.
+- Luồng server: `ClientHandler -> dispatcher -> handler -> service -> repository -> SQLite`.
+  - handler: nhận/kiểm tra message, gọi service.
+  - service: nghiệp vụ và kiểm tra quyền.
+  - repository: nơi DUY NHẤT chứa SQL.
+- Client: `ui/view` chỉ vẽ giao diện; `ui/controller` xử lý sự kiện; `service` gọi mạng; `session` giữ phiên hiện tại. View không gọi mạng trực tiếp.
+- Thay đổi cấu trúc DB phải qua migration có version, không sửa tay file .db.
+
+## Quy tắc bảo mật (bắt buộc)
+- SQL luôn dùng PreparedStatement, không nối chuỗi.
+- Server không tin client: kiểm tra đăng nhập, quyền thành viên/OWNER và kiểm tra dữ liệu ở mọi handler.
+- Mật khẩu chỉ lưu dạng băm (PBKDF2/BCrypt + salt). Không bao giờ log mật khẩu, token hay nội dung tin nhắn.
+- Không gửi dữ liệu nhạy cảm (đáp án quiz chưa hết giờ, hash mật khẩu...) xuống client.
+- Có rate limit cho các thao tác dễ bị lạm dụng (đăng nhập, chat...).
+
+## Quy tắc code
+- Mạng và DB tuyệt đối không chạy trên EDT; cập nhật UI bằng `SwingUtilities.invokeLater`.
+- Đóng tài nguyên bằng try-with-resources (socket, statement, connection, stream).
+- Cấu trúc dùng chung giữa các luồng phải an toàn đa luồng.
+- Xử lý ngoại lệ rõ ràng, không nuốt lỗi im lặng. Thông báo lỗi cho người dùng bằng tiếng Việt dễ hiểu.
+- Có Javadoc ngắn cho class chính. Đặt tên rõ ràng, hàm ngắn, không lặp code.
+- Không thêm thư viện mới nếu chưa cần; nếu thêm thì nêu lý do trong báo cáo.
+
+## Quy trình làm việc cho mỗi giai đoạn
+1. Trước mỗi yêu cầu mới, đọc lại AGENTS.md; đọc cấu trúc dự án và các file docs liên quan trước khi sửa.
+2. Chỉ làm ĐÚNG phạm vi trong prompt, không tự thêm tính năng của giai đoạn sau.
+3. Tự kiểm tra thật sự bằng cách chạy lệnh (không chỉ đọc code):
+   - `mvn clean package` phải thành công.
+   - Viết và chạy test cho nghiệp vụ mới, kể cả trường hợp lỗi và đồng thời (nhiều client).
+   - Lặp "chạy -> đọc lỗi -> sửa -> chạy lại" đến khi xanh.
+   - Không xóa hay làm yếu test để cho qua.
+4. Cập nhật `docs/PROTOCOL.md`, `docs/ARCHITECTURE.md` và mục "Tiến độ" bên dưới.
+5. Mỗi nhóm việc một commit rõ ràng, thông điệp commit nêu đúng nội dung.
+6. Báo cáo cuối gồm: đã làm gì, lỗi đã tìm thấy và đã sửa, kết quả test, việc chưa làm hoặc rủi ro còn lại, cách test thủ công. Nói thật nếu có phần chưa chạy được.
+7. Dừng lại để người dùng kiểm tra, không tự chuyển sang giai đoạn kế tiếp.
+
+## Không được làm
+- Không commit file `.db`, file keystore, mật khẩu, token thật.
+- Không xóa dữ liệu trong `runtime/` hoặc ghi đè file cấu hình của người dùng.
+- Không đổi giao thức theo cách làm hỏng tương thích mà không cập nhật version giao thức và docs.
+- Không dùng thư mục `src/` ở gốc (đã bỏ) và không tạo code ngoài các module.
+
+## Tiến độ
+- [x] Giai đoạn 1-2: giao thức length-prefixed + server lõi + SQLite
+- [x] Giai đoạn 3: tài khoản (đăng ký, đăng nhập, ẩn/hiện mật khẩu, ghi nhớ phiên)
+- [x] Giai đoạn 4: nhóm học, chat realtime, presence, tin nhắn riêng
+- [ ] Giai đoạn 5: tài liệu (gửi file theo chunk), lịch học, công việc, ghi chú, thông báo
+- [ ] Giai đoạn 6: Cuộc đua quiz (Study Duel) + bản đồ điểm yếu + ghép gia sư đồng đẳng
+- [ ] Giai đoạn 7: hoàn thiện giao diện client
+- [ ] Giai đoạn 8: TLS, bảo mật, sao lưu, deploy lên VPS
+
+Kiểm chứng GĐ3–4 ngày 15/10/2026: `mvn clean package` đạt 59/59 test (0 lỗi, 0 bỏ qua); đã chạy luồng hai tài khoản với AuthFrame/MainFrame mở thật, thử ngắt/nối lại và nhận tin bị lỡ. Giới hạn kiểm chứng và checklist thủ công ở `docs/PHASE3_4_VERIFICATION.md`; tiến độ tiếp tục ở `docs/PROGRESS.md`.

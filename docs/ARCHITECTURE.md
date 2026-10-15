@@ -1,30 +1,232 @@
-# Cấu trúc Java nhập môn
+# Kiến trúc StudyGroupApp — Giai đoạn 1–4
 
-```text
-ClientFrame → ChatClient → TCP → ClientHandler → Database (SQLite)
-                                    ↑
-                               ChatServer.accept()
+Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. Đợt hoàn tất này không thêm tính năng GĐ5 trở đi và không đổi logic server.
+
+## Sơ đồ tầng
+
+```mermaid
+flowchart TD
+    Entry[ClientApplication: đọc client.properties] --> Theme[FlatLaf / ThemeManager]
+    Theme --> Auth[AuthController / AuthFrame / AuthPanel]
+    Auth --> Main[MainController / MainFrame / MainPanel]
+    Auth --> Accounts[AccountService]
+    Main --> Collab[CollaborationService client]
+    Collab --> Accounts
+    Accounts --> Transport[ChatClient extends ProtocolClient]
+    Transport <-->|length prefix + JSON v2| Socket[ChatServer / ClientHandler]
+    Socket --> Dispatch[MessageDispatcher: handshake + phiên]
+    Dispatch --> Handlers[HelloHandler / PingHandler / AuthHandler / CollaborationHandler]
+    Handlers --> Services[HandshakeService / HeartbeatService / AuthService / CollaborationService]
+    Services --> Repo[AccountRepository / CollaborationRepository]
+    Repo --> JDBC[repository.impl: JDBC PreparedStatement]
+    JDBC --> DB[(SQLite WAL)]
+    Services --> Hub[RealtimeHub + ClientSession queue]
+    Hub --> Socket
 ```
 
-- `ClientApplication` mở `ClientFrame`.
-- `ChatClient` chứa Socket, BufferedReader, PrintWriter và các hàm connect/send/readLine/close.
-- `ServerApplication` mở `ServerFrame`, hoặc chạy `ChatServer` khi có tham số `--headless`.
-- `ChatServer` mở ServerSocket, nhận kết nối rồi tạo một Thread và ClientHandler cho mỗi Client.
-- `ClientHandler` đọc từng dòng, kiểm tra lệnh, lưu tin rồi phát đến các client.
-- `Database` tạo bảng và chạy SQL. Mỗi thao tác mở/đóng Connection bằng try-with-resources.
-- `Protocol` trong common chứa quy ước dòng và kiểm tra tên/tin nhắn.
-- `Style` chỉ là các hàm tạo panel, nút, nhãn với màu và font đồng nhất.
+`common` chứa codec, Message/MessageType, DTO, validation dùng chung và ErrorCode; client/server cùng phụ thuộc common, không phụ thuộc nhau khi chạy. Client chỉ phụ thuộc server ở scope test để chạy tích hợp thật, server và SQLite không được đóng gói vào client.jar.
 
-Không có framework web, JSON, ORM hoặc lớp controller/service riêng. Client không phụ thuộc code Server và không truy cập SQLite.
+## Package và trách nhiệm
 
-## Luồng xử lý
+| Package | Nội dung |
+| --- | --- |
+| common.protocol.message / codec | Envelope v2, type, length prefix, JSON UTF-8, kiểm tra giới hạn |
+| common.dto / error | DTO tài khoản, nhóm/chat/presence, mã lỗi và validation |
+| client.bootstrap / config | Main Swing; đọc properties trước khi vào EDT |
+| client.network | ChatClient/ProtocolClient: một reader, map requestId → future, push listeners, timeout, đóng socket |
+| client.service | AccountService thay kết nối, HELLO, auth/heartbeat; CollaborationService chuyển DTO và kiểm tra dữ liệu nhận |
+| client.session | CurrentSession giữ AuthResult trong RAM; SessionStore lưu duy nhất token theo endpoint dưới user.home |
+| client.ui.theme / component | Palette sáng/tối, icon tự vẽ, BrandPanel, FormField với nút con mắt riêng |
+| client.ui.view | AuthFrame/AuthPanel và MainFrame/MainPanel; render, model, dialog; không gọi mạng |
+| client.ui.controller | AuthController quản lý form, phiên, worker, heartbeat/reconnect/lifecycle; MainController quản lý nhóm/chat/history/push và các sự kiện Swing |
+| server.bootstrap / config | Đọc server.properties, log, shutdown hook |
+| server.network / dispatcher / handler | Accept, decode, kiểm tra handshake/phiên, route, đổi payload thành DTO |
+| server.service | Validation, quyền, PBKDF2, rate limit, nhóm, chat và idempotency |
+| server.repository / impl | Database migration; các repository JDBC, SQL chỉ nằm ở tầng này |
+| server.session | ClientSession, SessionManager, RealtimeHub: socket, deadline, nhiều kết nối/user, presence/typing |
 
-Thao tác connect/read/write và SQL chạy trên Thread nền. Cập nhật Client Swing dùng SwingUtilities.invokeLater. Server Swing dùng Timer đọc số liệu/nhật ký trong bộ nhớ; Timer không truy vấn database.
+ClientFrame, LegacyTextClient và các màn cũ được giữ làm mã chuyển tiếp; entry point không gọi giao thức dòng cũ. ChatClient hiện là transport v2.
 
-Danh sách Client và việc ghi cùng một PrintWriter dùng synchronized. Các lệnh SQL trên một đối tượng Database thực hiện lần lượt. Đóng socket giải phóng vòng đọc đang chờ; dừng Server đóng listener và các socket Client.
+## Luồng đăng nhập và khôi phục phiên
 
-## Lưu trữ
+```mermaid
+sequenceDiagram
+    participant V as AuthPanel (EDT)
+    participant C as AuthController
+    participant W as Worker / AccountService
+    participant S as Server
+    participant D as SQLite
+    V->>C: Submit đăng ký / đăng nhập
+    C->>C: Validate, char[], khóa nút, Đang xử lý
+    C->>W: Tác vụ nền
+    W->>S: HELLO v2 (khi kết nối mới)
+    S-->>W: HELLO_OK
+    W->>S: REGISTER / LOGIN
+    S->>D: Kiểm tra dữ liệu, hash / xác minh hash, lưu session fingerprint
+    S-->>W: REGISTER_OK / LOGIN_OK hoặc ERROR + fields
+    W->>W: Xóa char[] và payload nhạy cảm; lưu token nếu ghi nhớ
+    W-->>C: invokeLater kết quả
+    C-->>V: Lỗi dưới ô / chuyển tab / mở MainFrame
+    Note over W,S: Mở lại: HELLO → RESUME_SESSION → LOGIN_OK
+```
 
-Database mặc định: runtime/data/studygroup.db, nằm trên máy Server. Tệp này không nằm trong JAR và được Git bỏ qua. Tin cũ được giữ khi khởi động lại với cùng đường dẫn. Lịch sử chỉ trả 50 tin gần nhất; không xóa tin cũ.
+Username/email trùng hiển thị đúng ô. Đăng ký xong điền username ở tab đăng nhập. Nút reveal của từng JPasswordField độc lập; thanh độ mạnh cập nhật khi gõ; Caps Lock hỏi trạng thái từ toolkit khi focus/gõ. Enter submit, thứ tự component theo form để Tab chuyển ô. Các thao tác mạng không chạy trên EDT; transport có guard từ chối nếu bị gọi trên EDT.
 
-Trong bản demo, chạy một tiến trình Server cho một tệp database. Tên hiển thị tự nhập; mọi client đã JOIN cùng dùng một phòng chung.
+Token lưu ở `${user.home}/.studygroup/session-<hash-endpoint>.properties`, chỉ chứa khóa token; file quá lớn/sai định dạng bị bỏ. Ghi qua file tạm rồi atomic move nếu hỗ trợ; Unix đặt mode 0600. Không lưu mật khẩu. Đóng cửa sổ giữ token nếu đã chọn ghi nhớ; Đăng xuất gửi LOGOUT và xóa token địa phương.
+
+Mất socket/timeout → banner, khóa gửi, backoff 1/2/4/8/16/30 giây → kết nối mới + HELLO + RESUME_SESSION. Khôi phục danh sách, presence, thành viên và trang chat mới nhất; tin cũ tải tiếp theo beforeId. Token hết hạn quay về AuthFrame. Nút Thử lại ở màn auth bỏ chờ backoff. Heartbeat chạy riêng trên worker, theo khoảng server công bố.
+
+## Luồng chat và presence
+
+```mermaid
+sequenceDiagram
+    participant A as MainController A (EDT)
+    participant W as Worker / transport
+    participant S as Server service
+    participant D as SQLite
+    participant H as RealtimeHub
+    participant B as Client B
+    A->>A: Tin tạm + clientMsgId, trạng thái Đang gửi
+    A->>W: CHAT_SEND
+    W->>S: Request v2
+    S->>S: Phiên, thành viên/quyền DM, validation, rate limit
+    S->>D: Lưu tin với UNIQUE(sender_id,client_msg_id)
+    S->>H: CHAT_EVENT NEW sau khi lưu
+    H-->>B: Push cho đúng người nhận
+    H-->>W: Push cho người gửi
+    S-->>W: CHAT_SEND ACK cùng requestId
+    W-->>A: invokeLater: gộp event/ACK, hiển thị Đã gửi
+    Note over A,W: Lỗi → bấm gửi lại với cùng clientMsgId
+```
+
+MainFrame chia ba cột: nhóm và DM; nội dung chat; thành viên. Đúp chuột thành viên để nhắn riêng. Cài đặt nhóm có mã mời, đổi tên/mô tả, đổi mã, chuyển chủ, kick, lưu trữ/xóa/rời theo quyền. Menu chuột phải tin có sửa/xóa hoặc gửi lại/bỏ tin lỗi.
+
+Chat renderer dùng văn bản thuần, chia ngày và gom tin gần nhau của cùng người. Enter gửi, Shift+Enter xuống dòng. Khi đang xem tin cũ không ép cuộn xuống; hiện nút Có tin mới. Cuộn lên tải trang tối đa 50 tin; giữ tối đa 500 tin hiển thị, outbox tối đa 50 tin chưa xác nhận (chỉ RAM). ID từ server và clientMsgId tránh trùng khi ACK và push đến khác thứ tự. Phản hồi thuộc cuộc trò chuyện trước bị bỏ bằng số thế hệ khi đổi nhóm/mất kết nối.
+
+Huy hiệu nhóm dựa trên group_members.last_read_message_id ở server. DM hiện đếm push chưa đọc trong phiên chạy; chưa có mốc đọc DM bền vững trong API v2. Server push presence chỉ tới người chung nhóm, online khi còn ít nhất một kết nối. Typing có TTL 5 giây, client cũng xóa trạng thái quá hạn. Không giữ nội dung tin hay mật khẩu trong log.
+
+## Đồng thời và tài nguyên
+
+Server Java 17: accept thread + ThreadPoolExecutor giới hạn worker, một ClientHandler/kết nối; quá tải đóng kết nối mới. Mỗi session có outbound queue giới hạn 256 và writer riêng, client chậm bị đóng để không giữ luồng broadcast. SessionManager quét handshake/idle deadline; RealtimeHub quản lý nhiều session/user. Nghiệp vụ collaboration đồng bộ hóa để giữ thứ tự lưu/event; JDBC dùng connection/statement/resultset trong try-with-resources.
+
+Client có một reader/kết nối; yêu cầu chờ CompletableFuture ở worker, tối đa 32 yêu cầu chờ, ghi frame qua write lock. AuthController sở hữu pool hai luồng và backoff; UI/model chỉ cập nhật trên EDT. Khi đóng: dừng timer của MainController, shutdownNow worker, đóng socket ở luồng cleanup để đánh thức reader/pending futures. Tests kiểm tra worker/reader và server executor kết thúc. Không tạo executor riêng cho mỗi tab/cuộc trò chuyện.
+
+## SQLite và ER hiện có (schema 4)
+
+SQLite nằm trong tiến trình server, không có cổng DB riêng. `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. Migration chạy có transaction, tuần tự theo schema_version; DB version mới hơn code hoặc lịch sử version đứt đoạn bị từ chối. Đợt này không đổi migration hoặc xóa dữ liệu runtime.
+
+```mermaid
+erDiagram
+    users ||--o{ sessions : owns
+    users ||--o{ study_groups : owner_id
+    users ||--o{ group_members : user_id
+    study_groups ||--|{ group_members : group_id
+    study_groups o|--o{ messages : group_id
+    users ||--o{ messages : sender_id
+    users o|--o{ messages : recipient_id
+    users {
+        integer id PK
+        text username UK "NOCASE"
+        text email UK
+        text full_name
+        text student_id
+        text password_hash
+        integer created_at
+        integer failed_attempts
+        integer locked_until
+    }
+    sessions {
+        text token PK "SHA-256 fingerprint"
+        integer user_id FK
+        integer created_at
+        integer expires_at
+    }
+    study_groups {
+        integer id PK
+        text name
+        text description
+        text course_code
+        text invite_code UK
+        integer owner_id FK
+        integer created_at
+        integer is_archived
+    }
+    group_members {
+        integer group_id PK,FK
+        integer user_id PK,FK
+        text role
+        integer joined_at
+        integer last_read_message_id
+    }
+    messages {
+        integer id PK
+        integer group_id FK "nullable"
+        integer sender_id FK
+        integer recipient_id FK "nullable"
+        text content
+        integer created_at
+        integer edited_at "nullable"
+        integer deleted_at "nullable"
+        text client_msg_id
+        text request_hash
+    }
+    schema_version {
+        integer version PK
+        text applied_at
+    }
+    channels {
+        text name PK
+        text course_name
+        text class_name
+        text lecturer
+        text school
+    }
+    legacy_messages {
+        integer id PK
+        text sender
+        text content
+        text created_at
+        text channel
+    }
+    reviews {
+        text channel PK
+        text reviewer PK
+        integer stars
+        text comment
+        text created_at
+    }
+```
+
+Các bảng legacy channels/reviews/legacy_messages liên hệ theo tên channel trong nghiệp vụ cũ, không có FK khai báo nên sơ đồ không vẽ ràng buộc giả. schema_version độc lập. last_read_message_id là mốc, không FK. messages bắt buộc XOR(group_id,recipient_id), UNIQUE(sender_id,client_msg_id); group_members có đúng tối đa một OWNER nhờ partial unique index. Chỉ mục trên (group_id,id), (sender_id,recipient_id,id), group_members.user_id, sessions.user_id/expires_at phục vụ truy vấn.
+
+Migration 1 tạo dữ liệu học phần/chat cũ; 2 thêm tên môn/lớp/giảng viên/trường; 3 tạo users/sessions; 4 đổi messages cũ thành legacy_messages, tạo study_groups/group_members/messages mới. IDs và nội dung cũ được giữ. Xóa nhóm cascade membership và tin nhóm; xóa tin dùng deleted_at.
+
+## Cấu hình và chạy
+
+Server đọc mặc định trong JAR rồi override `server.properties` hoặc `--config <file>`; đường dẫn tương đối tính theo thư mục chứa config. Client đọc mặc định trong JAR rồi `client.properties` ở working directory hoặc `--config <file>`. Không ghi đè file cấu hình của người dùng.
+
+| Server | Mặc định |
+| --- | --- |
+| bind.address / port | 0.0.0.0 / 5050 |
+| db.path / log.directory | runtime/data/studygroup.db / runtime/logs |
+| max.message.bytes / worker.threads | 65536 / 32 |
+| handshake.timeout.ms / session.timeout.ms | 5000 / 30000 |
+| heartbeat.interval.ms / shutdown.timeout.ms | 10000 / 5000 |
+| login.limit.per.minute / register.limit.per.minute | 20 / 5 |
+| groups.max.per.user / groups.max.members | 20 / 50 |
+
+Client: server.host=127.0.0.1, server.port=5050, connect.timeout.ms=5000, request.timeout.ms=10000, theme=light (hoặc dark). Dùng Path, tương thích Windows/Linux. Logback xoay log theo ngày/10 MB, giữ 14 ngày, tổng 200 MB.
+
+Chạy `mvn clean package` với JAVA_HOME trỏ JDK 17+. Sau đó chạy run-server.cmd trước, run-client.cmd sau. Script dùng JAR sẵn có; thiếu JAR thì build cả reactor. Khi sửa code cần đóng ứng dụng rồi build lại. Không build lại server.jar khi mở thêm client, tránh khóa file trên Windows do dependency server ở scope test. Trên Linux chạy `java -jar server/target/server.jar --config server.properties` và `java -jar client/target/client.jar --config client.properties` (client cần desktop đồ họa).
+
+## Kiểm chứng
+
+Bộ test common/server hiện có được giữ nguyên. ClientFlowTest dùng ChatServer thật, SQLite tạm và Swing controller thật: form, auth, hai tài khoản, nhóm, chat/DM, typing, edit/delete, token, relay cắt mạng/khôi phục, gửi lại sau rate limit và lịch sử 510 tin với giới hạn 500. ClientSafetyTest kiểm tra token file, payload server bất thường và guard EDT. Dependency server ở scope test là để thực hiện các bài kiểm tra này, không thêm thư viện runtime mới.
+
+Mặc định test không mở JFrame nhưng vẫn dùng đúng panel/listener/controller trên EDT. Có thể chạy bài cửa sổ thật bằng PowerShell:
+
+```powershell
+mvn -pl client -am test '-Dtest=ClientFlowTest#twoUiControllersChatResumeAndRecoverMissedMessages' '-Dsurefire.failIfNoSpecifiedTests=false' '-Dstudygroup.test.windows=true'
+```
+
+Ảnh render kiểm tra nằm trong client/target/ui-preview. Các kiểm tra giao diện tự động không thay thế thử Tab/Enter, Caps Lock vật lý, chuột và tỷ lệ DPI trên màn hình của người dùng. Xem PHASE3_4_VERIFICATION.md để biết kết quả chạy cuối cùng và checklist thủ công.
