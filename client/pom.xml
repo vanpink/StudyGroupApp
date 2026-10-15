@@ -10,10 +10,24 @@
     </parent>
     <artifactId>studygroup-client</artifactId>
     <name>StudyGroup Client</name>
-    <properties>
-        <app.mainClass>vn.edu.studygroup.client.bootstrap.ClientApplication</app.mainClass>
-    </properties>
     <dependencies>
+        <!-- Real TCP end-to-end client tests reuse the server module; not shipped in client.jar. -->
+        <dependency>
+            <groupId>vn.edu.studygroup</groupId>
+            <artifactId>studygroup-server</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.6.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>vn.edu.studygroup</groupId>
             <artifactId>studygroup-common</artifactId>
@@ -25,6 +39,14 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
+                <configuration>
+                    <transformers>
+                        <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                            <mainClass>vn.edu.studygroup.client.bootstrap.ClientApplication</mainClass>
+                        </transformer>
+                    </transformers>
+                </configuration>
             </plugin>
         </plugins>
     </build>
