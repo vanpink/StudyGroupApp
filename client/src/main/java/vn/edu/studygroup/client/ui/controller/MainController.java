@@ -48,9 +48,10 @@ public final class MainController {
         refreshTimer = new javax.swing.Timer(150, event -> refresh()); refreshTimer.setRepeats(false);
         typingTimer = new javax.swing.Timer(500, event -> expireTyping()); typingTimer.start();
         view.logout.addActionListener(event -> logout.run());
-        view.theme.addActionListener(event -> { ThemeManager.install(!ThemeManager.isDark()); view.refreshTheme(); });
+        view.theme.addActionListener(event -> { boolean dark=!ThemeManager.isDark();ThemeManager.install(dark);view.refreshTheme();worker.execute(()->{try{vn.edu.studygroup.common.ui.theme.ThemePreference.save("client",dark);}catch(IOException failure){SwingUtilities.invokeLater(()->{if(!disposed)notice("Không lưu được lựa chọn giao diện.");});}}); });
+        if(windows)worker.execute(()->{try{boolean dark=vn.edu.studygroup.common.ui.theme.ThemePreference.load("client",ThemeManager.isDark());SwingUtilities.invokeLater(()->{if(!disposed&&dark!=ThemeManager.isDark()){ThemeManager.install(dark);view.refreshTheme();}});}catch(IOException failure){SwingUtilities.invokeLater(()->{if(!disposed)notice("Không đọc được lựa chọn giao diện đã lưu.");});}});
         view.create.addActionListener(event -> { var form = view.groupForm(view, null); if (form != null) createGroup(form); });
-        view.join.addActionListener(event -> { String code = JOptionPane.showInputDialog(view, "Nhập mã mời gồm 8 ký tự:", "Tham gia nhóm", JOptionPane.PLAIN_MESSAGE); if (code != null) joinGroup(code); });
+        view.join.addActionListener(event -> { String code = GroupDialogs.join(view); if (code != null) joinGroup(code); });
         view.settings.addActionListener(event -> settings());
         view.search.getDocument().addDocumentListener(AuthController.changes(this::renderGroups));
         view.groups.addListSelectionListener(event -> {
@@ -63,6 +64,8 @@ public final class MainController {
             }
         });
         view.members.addMouseListener(new MouseAdapter() {
+            @Override public void mousePressed(MouseEvent event){memberPopup(event);}
+            @Override public void mouseReleased(MouseEvent event){memberPopup(event);}
             @Override public void mouseClicked(MouseEvent event) {
                 MemberDto member = view.members.getSelectedValue();
                 if (event.getClickCount() == 2 && member != null && member.userId() != user.id()) selectDirect(member.userId(), member.fullName());
@@ -108,7 +111,7 @@ public final class MainController {
     }
     public void dispose() {
         requireEdt(); disposed = true; epoch++; refreshTimer.stop(); typingTimer.stop(); outbox.clear();
-        if (frame != null) frame.dispose();
+        view.shell.close(); if (frame != null) frame.dispose();
     }
     public CompletableFuture<GroupDto> createGroup(MainPanel.GroupForm form) {
         return run(() -> service.call(MessageType.GROUP_CREATE, new GroupCreate(form.name(), form.description(), form.courseCode()), GroupDto.class),
@@ -135,6 +138,7 @@ public final class MainController {
             view.groupModel.addElement(item); if (Objects.equals(groupId, item.id())) view.groups.setSelectedValue(item, true);
         }
         suppressSelection = false;
+        view.shell.searchMembers(query,member->selectDirect(member.userId(),member.fullName()));
     }
     public void selectGroup(long id) {
         requireEdt(); beginConversation(id, null); long version = epoch;
@@ -142,7 +146,7 @@ public final class MainController {
             if (epoch != version) return;
             group = detail.group(); view.title.setText(group.name()); view.subtitle.setText(group.description().isBlank() ? "Mã mời: " + group.inviteCode() : group.description());
             view.memberModel.clear(); detail.members().forEach(view.memberModel::addElement);
-            view.memberCaption.setText("THÀNH VIÊN · " + detail.members().size()); controls(); loadHistory(null);
+            view.shell.memberSummary(); controls(); loadHistory(null);
         });
     }
     public void selectDirect(long id, String name) {
@@ -151,6 +155,7 @@ public final class MainController {
         view.memberCaption.setText("TIN NHẮN RIÊNG"); directUnread.remove(id); view.directUnread(directUnread); controls(); loadHistory(null);
     }
     private void beginConversation(Long targetGroup, Long peer) {
+        view.shell.groupChanged(targetGroup);
         stopTyping(); epoch++; loading = false; markedRead = 0; groupId = targetGroup; recipientId = peer; group = null; hasMore = false;
         view.messageModel.clear(); view.memberModel.clear(); view.typing.setText(" "); view.composer.setText(""); typing.clear();
         suppressSelection = true; if (peer == null) view.conversations.clearSelection(); else view.groups.clearSelection(); suppressSelection = false;
@@ -263,7 +268,7 @@ public final class MainController {
                     run(() -> service.call(MessageType.GROUP_DETAIL, new GroupId(changed.groupId()), GroupDetail.class), detail -> {
                         if (version != epoch) return; group = detail.group(); view.title.setText(group.name());
                         view.subtitle.setText("Mã mời: " + group.inviteCode()); view.memberModel.clear(); detail.members().forEach(view.memberModel::addElement);
-                        view.memberCaption.setText("THÀNH VIÊN · " + detail.members().size()); controls();
+                        view.shell.memberSummary(); controls();
                     });
                 }
             }
@@ -321,7 +326,18 @@ public final class MainController {
             item(menu, "Xóa nhóm", () -> { if (confirm("Xóa nhóm và lịch sử của nhóm? Không thể hoàn tác.")) groupAction(MessageType.GROUP_DELETE, new GroupDelete(selected.id(), false), GroupChanged.class); });
         }
         item(menu, "Rời nhóm", () -> { if (confirm("Rời nhóm này? Chủ nhóm cần chuyển quyền trước.")) groupAction(MessageType.GROUP_LEAVE, new GroupId(selected.id()), GroupChanged.class); });
-        menu.show(view.settings, 0, view.settings.getHeight());
+        GroupDialogs.showSettings(view,selected,selected.ownerId()==user.id(),menu);
+    }
+    private void memberPopup(MouseEvent event){
+        if(!event.isPopupTrigger()||!connected)return;int index=view.members.locationToIndex(event.getPoint());
+        if(index<0||!view.members.getCellBounds(index,index).contains(event.getPoint()))return;
+        MemberDto member=view.memberModel.get(index);if(member.userId()==user.id())return;view.members.setSelectedIndex(index);JPopupMenu menu=new JPopupMenu();
+        item(menu,"Nhắn riêng",()->selectDirect(member.userId(),member.fullName()));
+        if(group!=null&&group.ownerId()==user.id()){
+            item(menu,"Chuyển quyền chủ nhóm",()->{if(confirm("Chuyển quyền cho "+member.fullName()+"? Bạn sẽ trở thành thành viên."))groupAction(MessageType.GROUP_TRANSFER_OWNER,new GroupMember(group.id(),member.userId()),GroupChanged.class);});
+            item(menu,"Mời rời nhóm",()->{if(confirm("Mời "+member.fullName()+" rời nhóm? Thành viên sẽ mất quyền đọc và gửi tin của nhóm."))groupAction(MessageType.GROUP_KICK,new GroupMember(group.id(),member.userId()),GroupChanged.class);});
+        }
+        menu.show(view.members,event.getX(),event.getY());
     }
     private void memberAction(MessageType type) {
         if (group == null) return;
@@ -335,7 +351,7 @@ public final class MainController {
         }
     }
     private <T> void groupAction(MessageType type, Object request, Class<T> response) { run(() -> service.call(type, request, response), ignored -> { notice("Đã cập nhật nhóm."); refresh(); if (groupId != null) selectGroup(groupId); }); }
-    private boolean confirm(String text) { return JOptionPane.showConfirmDialog(view, text, "Xác nhận", JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.OK_OPTION; }
+    private boolean confirm(String text) { return vn.edu.studygroup.common.ui.component.Dialogs.confirm(view,"Xác nhận",text,"Xác nhận"); }
     private void item(JPopupMenu menu, String label, Runnable action) { JMenuItem item = new JMenuItem(label); item.addActionListener(event -> action.run()); menu.add(item); }
     private <T> CompletableFuture<T> run(Callable<T> task, Consumer<T> success) {
         requireEdt(); CompletableFuture<T> result = new CompletableFuture<>();

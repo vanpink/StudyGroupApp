@@ -53,7 +53,7 @@ public final class AuthController {
             if (closed) return;
             try {
                 if (System.nanoTime() - lastPing >= TimeUnit.MILLISECONDS.toNanos(accounts.heartbeatMillis())) {
-                    if (accounts.connection().isConnected()) { accounts.ping(); lastPing = System.nanoTime(); }
+                    if (accounts.connection().isConnected()) { long start=System.nanoTime();accounts.ping();lastPing=System.nanoTime();long elapsed=TimeUnit.NANOSECONDS.toMillis(lastPing-start);SwingUtilities.invokeLater(()->{if(!closed&&main!=null)main.view().shell.latency(elapsed);}); }
                 }
             } catch (IOException failure) { SwingUtilities.invokeLater(() -> disconnected(failure)); }
         }, 1, 1, TimeUnit.SECONDS);
@@ -180,6 +180,7 @@ public final class AuthController {
     private void openMain() {
         authVisible(false); authView.clearPasswords();
         main = new MainController(session.get().user(), collaboration, worker, this::logout, this::shutdown, this::disconnected, windows);
+        main.view().shell.retry.addActionListener(event->{reconnectAttempts=0;connect(false);});
         main.show();
     }
     private void event(Message message) {
