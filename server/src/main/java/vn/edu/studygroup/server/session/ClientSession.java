@@ -19,6 +19,7 @@ public final class ClientSession implements AutoCloseable {
     private final Socket socket;
     private final MessageCodec codec;
     private final long acceptedAt = System.nanoTime();
+    private final long connectedAtMillis = System.currentTimeMillis();
     private final AtomicBoolean closed = new AtomicBoolean();
     private volatile long lastActivity = acceptedAt;
     private volatile boolean handshakeComplete;
@@ -31,6 +32,8 @@ public final class ClientSession implements AutoCloseable {
 
     public ClientSession(Socket socket, MessageCodec codec) { this.socket = socket; this.codec = codec; }
     public String id() { return id; }
+    public long connectedAtMillis() { return connectedAtMillis; }
+    public long lastActivityMillis() { return System.currentTimeMillis()-TimeUnit.NANOSECONDS.toMillis(System.nanoTime()-lastActivity); }
     public Socket socket() { return socket; }
     public boolean isClosed() { return closed.get(); }
     public boolean handshakeComplete() { return handshakeComplete; }

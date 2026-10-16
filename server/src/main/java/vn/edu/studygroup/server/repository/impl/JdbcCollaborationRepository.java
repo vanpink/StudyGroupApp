@@ -7,6 +7,8 @@ import java.util.*;
 
 /** Prepared SQLite statements; multi-row membership changes commit atomically. */
 public final class JdbcCollaborationRepository implements CollaborationRepository {
+    private java.util.function.LongConsumer committed = ignored -> { };
+    public void onMessageCommitted(java.util.function.LongConsumer observer) { committed=java.util.Objects.requireNonNull(observer); }
     private final Database database;
     public JdbcCollaborationRepository(Database database) { this.database = database; }
 
@@ -148,6 +150,7 @@ public final class JdbcCollaborationRepository implements CollaborationRepositor
             statement.setString(4, content); statement.setLong(5, now); statement.setString(6, clientMsgId); statement.setString(7, requestHash);
             try (ResultSet rows = statement.executeQuery()) { if (!rows.next()) throw new SQLException("Missing message id"); id = rows.getLong(1); }
         }
+        committed.accept(now);
         return message(id);
     }
     @Override public ChatMessageDto message(long messageId) throws SQLException {

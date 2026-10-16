@@ -13,5 +13,6 @@
         </rollingPolicy>
         <encoder><charset>UTF-8</charset><pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger - %msg%n</pattern></encoder>
     </appender>
-    <root level="INFO"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/></root>
+    <appender name="DASHBOARD" class="vn.edu.studygroup.server.ui.log.DashboardAppender"/>
+    <root level="INFO"><appender-ref ref="CONSOLE"/><appender-ref ref="FILE"/><appender-ref ref="DASHBOARD"/></root>
 </configuration>

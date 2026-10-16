@@ -51,7 +51,9 @@ public final class AuthService {
             if (account.lockedUntil() > now) {
                 // Wrong credentials always get the same code/message, even for locked accounts.
                 if (!matches) throw invalid();
-                throw new RequestException(ErrorCode.ACCOUNT_LOCKED, "Tài khoản tạm khóa. Vui lòng thử lại sau 5 phút.", false);
+                throw new RequestException(ErrorCode.ACCOUNT_LOCKED, account.lockedUntil()==Long.MAX_VALUE
+                        ? "Tài khoản đã bị quản trị viên khóa. Vui lòng liên hệ quản trị viên."
+                        : "Tài khoản tạm khóa. Vui lòng thử lại sau 5 phút.", false);
             }
             if (!matches) {
                 int attempts = (account.lockedUntil() != 0 ? 0 : account.failedAttempts()) + 1;
@@ -76,6 +78,11 @@ public final class AuthService {
         return stored;
     }
     public void logout(String fingerprint) throws SQLException { accounts.deleteSession(fingerprint); }
+    @FunctionalInterface public interface AccountAction { void run() throws SQLException; }
+    /** Serializes local admin lock/revocation with login for the same account. */
+    public void adminAccountAction(String username,AccountAction action) throws SQLException {
+        synchronized(loginLocks[Math.floorMod(username.toLowerCase(Locale.ROOT).hashCode(),loginLocks.length)]) { action.run(); }
+    }
     private String trim(String value) { return value == null ? "" : value.trim(); }
     private RequestException taken(ErrorCode code, String field, String detail) { return new RequestException(code, detail, false, Map.of(field, detail)); }
     private RequestException invalid() { return new RequestException(ErrorCode.INVALID_CREDENTIALS, INVALID_LOGIN, false); }

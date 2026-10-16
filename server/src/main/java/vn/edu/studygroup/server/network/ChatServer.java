@@ -41,6 +41,13 @@ public final class ChatServer implements AutoCloseable {
     private ScheduledExecutorService heartbeat;
     private Thread acceptThread;
     private StudyRepository repository;
+    private AuthService authentication;
+    private final vn.edu.studygroup.server.service.ServerMetrics metrics=new vn.edu.studygroup.server.service.ServerMetrics();
+    public vn.edu.studygroup.server.service.ServerMetrics metrics(){return metrics;}
+    public java.util.List<SessionManager.ConnectionInfo> connections(){return sessions.snapshot();}
+    public boolean disconnect(String id){return sessions.disconnect(id);}
+    public void disconnectUser(long id){sessions.disconnectUser(id);}
+    public void adminAccountAction(String username,AuthService.AccountAction action) throws SQLException {authentication.adminAccountAction(username,action);}
 
     public void start(ServerConfig configuration) throws IOException, SQLException {
         synchronized (lifecycle) {
@@ -54,7 +61,10 @@ public final class ChatServer implements AutoCloseable {
                 Database database = new Database(configuration.databasePath());
                 repository = new JdbcStudyRepository(database);
                 auth = new AuthService(new JdbcAccountRepository(database), new PasswordHasher(), java.time.Clock.systemUTC());
+                authentication=auth;
+                metrics.started(new vn.edu.studygroup.server.repository.impl.JdbcAdminRepository(database).messagesSince(metrics.dayStart()));
                 var collaborationRepository = new JdbcCollaborationRepository(database);
+                collaborationRepository.onMessageCommitted(metrics::messageCommitted);
                 realtime.setAudience(collaborationRepository::peerIds, collaborationRepository::memberIds);
                 sessions.onDisconnect(realtime::disconnect);
                 collaboration = new CollaborationService(collaborationRepository, realtime, configuration.maxGroupsPerUser(),
