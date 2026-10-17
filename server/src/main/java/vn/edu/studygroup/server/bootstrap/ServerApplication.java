@@ -22,7 +22,7 @@ public final class ServerApplication {
         return new Options(gui==null?!GraphicsEnvironment.isHeadless():gui,file);
     }
     public static void main(String[] args){
-        if(args.length==1&&args[0].equals("--help")){System.out.println("Usage: java -jar server.jar [--gui | --headless] [--config server.properties]");return;}
+        if(java.util.Arrays.asList(args).contains("--help")){System.out.println("Usage: java -jar server.jar [--gui | --headless] [--config server.properties]");return;}
         AdminService admin=null;
         try{Options options=options(args);ServerConfig config=ServerConfig.load(options.config());Files.createDirectories(config.logDirectory());System.setProperty("studygroup.logDir",config.logDirectory().toString());
             admin=new AdminService(config);AdminService running=admin;Runtime.getRuntime().addShutdownHook(new Thread(running::close,"studygroup-shutdown"));admin.start();

@@ -52,10 +52,16 @@ public final class UiPreview {
     }
     private static List<LogRing.Entry> logs(){return List.of(new LogRing.Entry(1,NOW-120000,"INFO","Admin started"),new LogRing.Entry(2,NOW-60000,"INFO","Session preview1 connected from /127.0.0.1"),new LogRing.Entry(3,NOW,"WARN","Session preview2 expired (idle timeout)"));}
     private static void capture(JFrame frame,JComponent dialog,int[] size,double dpi,Path path){
-        frame.setSize(size[0],size[1]);frame.setVisible(true);frame.validate();WorkspaceTest.layout(frame.getRootPane());
+        frame.setSize(size[0],size[1]);frame.setVisible(true);frame.validate();
+        // Windows can clamp a native window to the monitor at 150% DPI. Lay out the
+        // production root offscreen at the requested size before rendering it.
+        Insets insets=frame.getInsets();JRootPane root=frame.getRootPane();
+        int width=size[0]-insets.left-insets.right,height=size[1]-insets.top-insets.bottom;
+        root.setSize(width,height);WorkspaceTest.layout(root);
         if(frame instanceof ServerFrame server){server.view().fitOverview();WorkspaceTest.layout(server.getRootPane());}
         if(frame instanceof MainFrame client){client.view().reflowMessages();WorkspaceTest.layout(client.getRootPane());if(!client.view().messageModel.isEmpty())client.view().messages.ensureIndexIsVisible(client.view().messageModel.size()-1);}
-        JRootPane root=frame.getRootPane();BufferedImage image=new BufferedImage((int)Math.ceil(root.getWidth()*dpi),(int)Math.ceil(root.getHeight()*dpi),BufferedImage.TYPE_INT_RGB);Graphics2D graphics=image.createGraphics();graphics.scale(dpi,dpi);root.printAll(graphics);
+        if(root.getWidth()!=width||root.getHeight()!=height)throw new IllegalStateException("Preview dimensions changed during layout");
+        BufferedImage image=new BufferedImage((int)Math.ceil(width*dpi),(int)Math.ceil(height*dpi),BufferedImage.TYPE_INT_RGB);Graphics2D graphics=image.createGraphics();graphics.scale(dpi,dpi);root.printAll(graphics);
         if(dialog!=null){graphics.setColor(new Color(0,0,0,70));graphics.fillRect(0,0,root.getWidth(),root.getHeight());Dimension preferred=dialog.getPreferredSize();dialog.setSize(Math.min(root.getWidth()-48,preferred.width),Math.min(root.getHeight()-48,preferred.height));WorkspaceTest.layout(dialog);Graphics2D overlay=(Graphics2D)graphics.create((root.getWidth()-dialog.getWidth())/2,(root.getHeight()-dialog.getHeight())/2,dialog.getWidth(),dialog.getHeight());dialog.printAll(overlay);overlay.dispose();}
         graphics.dispose();try{ImageIO.write(image,"png",path.toFile());}catch(java.io.IOException failure){throw new java.io.UncheckedIOException(failure);}
     }
