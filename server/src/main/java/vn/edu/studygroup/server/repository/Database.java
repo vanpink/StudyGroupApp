@@ -9,7 +9,7 @@ import java.sql.*;
 
 /** Opens SQLite connections and applies ordered, transactional schema migrations. */
 public final class Database {
-    public static final int SCHEMA_VERSION = 4;
+    public static final int SCHEMA_VERSION = 5;
     private static final Logger LOG = LoggerFactory.getLogger(Database.class);
     private final Path file;
     private final String url;
@@ -52,6 +52,7 @@ public final class Database {
                     if (next == 2) migrateCourseDetails(connection);
                     if (next == 3) migrateAccounts(connection);
                     if (next == 4) migrateCollaboration(connection);
+                    if (next == 5) vn.edu.studygroup.server.repository.impl.LearningMigration.apply(connection);
                     try (PreparedStatement insert = connection.prepareStatement("INSERT INTO schema_version(version, applied_at) VALUES (?, ?)")) {
                         insert.setInt(1, next);
                         insert.setString(2, java.time.Instant.now().toString());

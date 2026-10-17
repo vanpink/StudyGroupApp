@@ -12,11 +12,22 @@ public record ServerConfig(String bindAddress, int port, Path databasePath, int 
                            int workerThreads, int handshakeTimeoutMillis, int sessionTimeoutMillis,
                            int heartbeatIntervalMillis, int shutdownTimeoutMillis, Path logDirectory,
                            int loginLimitPerMinute, int registerLimitPerMinute,
-                           int maxGroupsPerUser, int maxGroupMembers) {
+                           int maxGroupsPerUser, int maxGroupMembers, LearningConfig learning) {
     private static final Set<String> KEYS = Set.of("bind.address", "port", "db.path", "max.message.bytes",
             "worker.threads", "handshake.timeout.ms", "session.timeout.ms", "heartbeat.interval.ms",
             "shutdown.timeout.ms", "log.directory", "login.limit.per.minute", "register.limit.per.minute",
-            "groups.max.per.user", "groups.max.members");
+            "groups.max.per.user", "groups.max.members", "documents.directory", "documents.max.bytes",
+            "documents.extensions", "deadline.scan.ms");
+
+    public ServerConfig(String bindAddress, int port, Path databasePath, int maxMessageBytes,
+                        int workerThreads, int handshakeTimeoutMillis, int sessionTimeoutMillis,
+                        int heartbeatIntervalMillis, int shutdownTimeoutMillis, Path logDirectory,
+                        int loginLimitPerMinute, int registerLimitPerMinute, int maxGroupsPerUser, int maxGroupMembers) {
+        this(bindAddress, port, databasePath, maxMessageBytes, workerThreads, handshakeTimeoutMillis,
+                sessionTimeoutMillis, heartbeatIntervalMillis, shutdownTimeoutMillis, logDirectory,
+                loginLimitPerMinute, registerLimitPerMinute, maxGroupsPerUser, maxGroupMembers,
+                LearningConfig.defaults(databasePath));
+    }
 
     public ServerConfig(String bindAddress, int port, Path databasePath, int maxMessageBytes,
                         int workerThreads, int handshakeTimeoutMillis, int sessionTimeoutMillis,
@@ -35,6 +46,7 @@ public record ServerConfig(String bindAddress, int port, Path databasePath, int 
     }
 
     public ServerConfig {
+        if (learning == null) throw new IllegalArgumentException("Learning configuration is required");
         if (maxGroupsPerUser < 1 || maxGroupsPerUser > 1000 || maxGroupMembers < 2 || maxGroupMembers > 1000)
             throw new IllegalArgumentException("Group limits out of range");
         if (loginLimitPerMinute < 1 || loginLimitPerMinute > 10000 || registerLimitPerMinute < 1 || registerLimitPerMinute > 10000)
@@ -69,13 +81,16 @@ public record ServerConfig(String bindAddress, int port, Path databasePath, int 
                 number(properties, "session.timeout.ms"), number(properties, "heartbeat.interval.ms"),
                 number(properties, "shutdown.timeout.ms"), base.resolve(value(properties, "log.directory")),
                 number(properties, "login.limit.per.minute"), number(properties, "register.limit.per.minute"),
-                number(properties, "groups.max.per.user"), number(properties, "groups.max.members"));
+                number(properties, "groups.max.per.user"), number(properties, "groups.max.members"),
+                new LearningConfig(base.resolve(value(properties, "documents.directory")), number(properties, "documents.max.bytes"),
+                        new java.util.HashSet<>(java.util.Arrays.asList(value(properties, "documents.extensions").toLowerCase(java.util.Locale.ROOT).split("\\s*,\\s*"))),
+                        number(properties, "deadline.scan.ms")));
     }
 
     public ServerConfig withEndpoint(int newPort, Path file) {
         return new ServerConfig(bindAddress, newPort, file, maxMessageBytes, workerThreads, handshakeTimeoutMillis,
                 sessionTimeoutMillis, heartbeatIntervalMillis, shutdownTimeoutMillis, logDirectory, loginLimitPerMinute, registerLimitPerMinute,
-                maxGroupsPerUser, maxGroupMembers);
+                maxGroupsPerUser, maxGroupMembers, learning);
     }
 
     private static String value(Properties properties, String key) {
