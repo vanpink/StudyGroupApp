@@ -1,22 +1,22 @@
-# Kiểm tra Client–Server
+# Kiểm thử giai đoạn 1–2
 
-## Tự động
+> Bản ghi lịch sử GĐ1–2 được giữ lại khi chốt repo. Các lệnh client HELLO/PING dưới đây không phải cách chạy client hiện tại. Xem [hướng dẫn hiện tại](../../README.md), [kiểm chứng GĐ3–4](../../docs/PHASE3_4_VERIFICATION.md) và [kiểm chứng UI](../../docs/UI_REDESIGN_VERIFICATION.md).
 
-Chạy `mvn verify` từ thư mục gốc. Bài thử ở `server/src/test/java/vn/edu/studygroup/server/ChatServerTest.java`, dùng cổng TCP do hệ điều hành chọn và database tạm.
+Chạy `mvn clean package` bằng JDK 17+. JUnit chạy tự động trong common và server; báo cáo tại `common/target/surefire-reports` và `server/target/surefire-reports`.
 
-Bao gồm: hai client nhận cùng tin, tiếng Việt/emoji/dấu |/dấu nháy SQL, đọc lịch sử sau mở lại database, từ chối lệnh/tên/tin sai, giới hạn dòng, chờ dấu xuống dòng, bỏ dòng dở dang khi ngắt, chỉ trả 50 tin gần nhất.
+- MessageCodecTest: encode/decode Unicode, giới hạn byte chính xác, header quá lớn, frame thiếu byte, nhiều frame nối tiếp, đọc từng byte, JSON/UTF-8/envelope hỏng.
+- ChatServerTest: nhiều client HELLO/PING, version sai, bắt buộc handshake, lỗi phục hồi được, frame lỗi, timeout, PING gia hạn phiên, giới hạn worker và giải phóng socket/pool/cổng khi dừng.
+- DatabaseTest: migration mới/cũ, tính idempotent, rollback khi lỗi, schema tương lai, giữ dữ liệu và kiểm tra JDBC với nội dung Unicode/SQL.
+- ServerConfigTest: override, đường dẫn tương đối, thiếu file và giá trị sai.
 
-## Thử bằng giao diện
+Các test TCP dùng loopback và cổng ngẫu nhiên; DB dùng @TempDir, không sửa runtime/data/studygroup.db.
 
-1. Chạy server.jar, chọn cổng 5050 và đường dẫn database thử, nhấn Khởi động.
-2. Mở hai client.jar với tên khác nhau, kết nối 127.0.0.1:5050.
-3. Gửi tin từ cả hai phía, kiểm tra mỗi bên nhận đủ và Server tăng bộ đếm.
-4. Mở Lịch sử → Tải lịch sử, kiểm tra tin đã lưu.
-5. Dừng Server khi Client đang kết nối: Client phải cho phép kết nối lại.
-6. Khởi động lại Server với cùng tệp .db, kết nối Client rồi tải lịch sử: tin cũ còn nguyên.
-7. Thử sai cổng/IP, cổng Server bị chiếm và đường dẫn database không ghi được; cửa sổ phải vẫn phản hồi và hiển thị lỗi.
-8. Đóng các cửa sổ: không còn luồng socket giữ ứng dụng chạy.
+Thử thủ công sau build:
 
-## Thử bản deploy
+1. Terminal A: `.\run-server.cmd` (đợi Listening).
+2. Terminal B: `.\run-client.cmd 127.0.0.1 5050 5 1000`.
+3. Kiểm tra HELLO_OK và 5 PONG; có thể mở nhiều terminal client cùng lúc.
+4. Kiểm tra runtime/logs/server.log và runtime/data/studygroup.db.
+5. Ctrl+C server; xác nhận dòng Server stopped. Khởi động lại cùng config để dùng lại DB.
 
-Chạy `java -jar server.jar --headless 5050 runtime/data/test.db` trên máy chủ có Java 17+. Dùng Client trên máy khác, nhập IP Server và cổng TCP đã mở. Kiểm tra ngắt/kết nối lại và dữ liệu sau restart dịch vụ.
+Script .cmd tự build với -DskipTests, nên cần chạy mvn clean package trước khi báo kiểm thử đạt. Giao diện và các lệnh text cũ không nằm trong kiểm thử giao thức v1.

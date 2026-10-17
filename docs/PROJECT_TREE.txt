@@ -1,0 +1,114 @@
+CÂY THƯ MỤC STUDYGROUPAPP — GIAI ĐOẠN 1–2
+Bản ghi lịch sử, không phải cây thư mục hiện tại. Xem docs/ARCHITECTURE.md cho kiến trúc hiện hành; src/ ở gốc đã bỏ.
+Bỏ qua .git, IDE metadata, target, out, runtime và .gitkeep; giữ thư mục khung trống.
+Các thư mục trung gian chỉ có một thư mục con được gộp.
+
+StudyGroupApp/
+├── client/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/vn/edu/studygroup/client/
+│   │   │   │   ├── bootstrap/
+│   │   │   │   │   └── ClientApplication.java
+│   │   │   │   ├── config/ [khung trống]
+│   │   │   │   ├── network/
+│   │   │   │   │   ├── ChatClient.java
+│   │   │   │   │   └── ProtocolClient.java
+│   │   │   │   ├── service/ [khung trống]
+│   │   │   │   ├── session/ [khung trống]
+│   │   │   │   ├── ui/
+│   │   │   │   │   ├── component/ [khung trống]
+│   │   │   │   │   ├── controller/ [khung trống]
+│   │   │   │   │   ├── theme/ [khung trống]
+│   │   │   │   │   ├── view/
+│   │   │   │   │   │   └── ClientFrame.java
+│   │   │   │   │   └── Style.java
+│   │   │   │   └── package-info.java
+│   │   │   └── resources/icons/ [khung trống]
+│   │   └── test/java/vn/edu/studygroup/client/ [khung trống]
+│   └── pom.xml
+├── common/
+│   ├── src/
+│   │   ├── main/java/vn/edu/studygroup/common/
+│   │   │   ├── dto/ [khung trống]
+│   │   │   ├── error/
+│   │   │   │   ├── ErrorCode.java
+│   │   │   │   └── ProtocolException.java
+│   │   │   ├── protocol/
+│   │   │   │   ├── codec/
+│   │   │   │   │   └── MessageCodec.java
+│   │   │   │   ├── message/
+│   │   │   │   │   ├── Message.java
+│   │   │   │   │   └── MessageType.java
+│   │   │   │   ├── Course.java
+│   │   │   │   └── Protocol.java
+│   │   │   └── package-info.java
+│   │   └── test/java/vn/edu/studygroup/common/protocol/codec/
+│   │       └── MessageCodecTest.java
+│   └── pom.xml
+├── deploy/
+│   └── studygroup.service
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── DEPLOY.md
+│   ├── FEATURE_PROPOSALS.md
+│   ├── PROJECT_TREE.txt
+│   ├── PROTOCOL.md
+│   └── UI_DIRECTION.md
+├── server/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/vn/edu/studygroup/server/
+│   │   │   │   ├── bootstrap/
+│   │   │   │   │   └── ServerApplication.java
+│   │   │   │   ├── config/
+│   │   │   │   │   └── ServerConfig.java
+│   │   │   │   ├── dispatcher/
+│   │   │   │   │   └── MessageDispatcher.java
+│   │   │   │   ├── domain/ [khung trống]
+│   │   │   │   ├── handler/
+│   │   │   │   │   ├── HelloHandler.java
+│   │   │   │   │   ├── MessageHandler.java
+│   │   │   │   │   └── PingHandler.java
+│   │   │   │   ├── network/
+│   │   │   │   │   ├── ChatServer.java
+│   │   │   │   │   └── ClientHandler.java
+│   │   │   │   ├── repository/
+│   │   │   │   │   ├── impl/
+│   │   │   │   │   │   └── JdbcStudyRepository.java
+│   │   │   │   │   ├── Database.java
+│   │   │   │   │   └── StudyRepository.java
+│   │   │   │   ├── service/
+│   │   │   │   │   ├── HandshakeService.java
+│   │   │   │   │   ├── HeartbeatService.java
+│   │   │   │   │   └── RequestException.java
+│   │   │   │   ├── session/
+│   │   │   │   │   ├── ClientSession.java
+│   │   │   │   │   └── SessionManager.java
+│   │   │   │   ├── ui/
+│   │   │   │   │   ├── component/ [khung trống]
+│   │   │   │   │   ├── controller/ [khung trống]
+│   │   │   │   │   ├── theme/ [khung trống]
+│   │   │   │   │   ├── view/
+│   │   │   │   │   │   └── ServerFrame.java
+│   │   │   │   │   └── Style.java
+│   │   │   │   └── package-info.java
+│   │   │   └── resources/
+│   │   │       ├── icons/ [khung trống]
+│   │   │       ├── logback.xml
+│   │   │       └── server.properties
+│   │   └── test/java/vn/edu/studygroup/server/
+│   │       ├── ChatServerTest.java
+│   │       ├── DatabaseTest.java
+│   │       └── ServerConfigTest.java
+│   └── pom.xml
+├── src/ [khung trống]
+├── tests/integration/
+│   └── README.md
+├── .gitignore
+├── pom.xml
+├── README.md
+├── run-app.cmd
+├── run-client.cmd
+├── run-server.cmd
+└── server.properties
