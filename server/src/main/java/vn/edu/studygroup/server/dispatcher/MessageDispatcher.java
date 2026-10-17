@@ -20,6 +20,9 @@ public final class MessageDispatcher {
     private final IpRateLimiter loginLimit;
     private final IpRateLimiter registerLimit;
     public MessageDispatcher(ServerConfig config, AuthService auth, CollaborationService collaboration) {
+        this(config, auth, collaboration, null);
+    }
+    public MessageDispatcher(ServerConfig config, AuthService auth, CollaborationService collaboration, LearningService learning) {
         this.auth = auth;
         loginLimit = new IpRateLimiter(config.loginLimitPerMinute(), Clock.systemUTC());
         registerLimit = new IpRateLimiter(config.registerLimitPerMinute(), Clock.systemUTC());
@@ -32,6 +35,10 @@ public final class MessageDispatcher {
         for (String type : Set.of("GROUP_CREATE", "GROUP_JOIN", "GROUP_LEAVE", "GROUP_LIST", "GROUP_DETAIL", "GROUP_UPDATE",
                 "GROUP_KICK", "GROUP_TRANSFER_OWNER", "GROUP_DELETE", "GROUP_REGEN_INVITE", "CHAT_SEND", "CHAT_HISTORY",
                 "CHAT_EDIT", "CHAT_DELETE", "CHAT_MARK_READ", "CHAT_CONVERSATIONS", "PRESENCE_SNAPSHOT", "TYPING_START", "TYPING_STOP")) routes.put(type, groups);
+        if (learning != null) {
+            LearningHandler resources = new LearningHandler(learning);
+            for (String type : LearningHandler.TYPES) routes.put(type, resources);
+        }
         handlers = Map.copyOf(routes);
     }
 
