@@ -1,10 +1,28 @@
 # Kiểm chứng tái thiết kế giao diện
 
-Cập nhật 17/10/2026, Asia/Saigon. Hoàn tất phạm vi AppShell/ServerFrame; dừng để người dùng kiểm tra các tương tác thủ công bên dưới.
+Cập nhật 17/10/2026, Asia/Saigon. Chốt đợt UI và kiểm tra build có/không có display; dừng chờ người dùng xác nhận trước GĐ5.
 
 ## Phạm vi
 
 MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager của đăng nhập giữ nguyên. Không đổi DTO, frame TCP, protocol v2, schema hoặc test cũ. Tệp/Lịch/Việc/Ghi chú/Duel/Điểm yếu là placeholder. Chỉ thêm hạ tầng quản trị cục bộ và các thao tác được yêu cầu.
+
+Đợt chốt chỉ sửa assumption của DashboardFlowTest theo yêu cầu; không sửa mã sản phẩm hoặc các test còn lại.
+
+## Kết quả thủ công do người dùng cung cấp
+
+Người dùng cho biết đã kiểm tra thủ công ngày 17/10/2026, nhưng cả yêu cầu ban đầu và mẫu trả lời bổ sung vẫn để các mục Đạt là `?`, môi trường là `___`, lỗi là `...`. Chưa có kết quả cụ thể hay bước tái hiện, nên chưa đánh dấu đạt mục nào và cũng không kết luận rằng không có lỗi. Các bằng chứng tự động và ảnh ở dưới giữ nguyên, không thay thế nghiệm thu thủ công.
+
+| Hạng mục | Xác nhận thủ công |
+|---|---|
+| Chat hai chiều, Ctrl+K, Ctrl+1..7, Enter/Shift+Enter | Chưa xác nhận |
+| Tạo/Tham gia/Cài đặt: Tab, Enter, Esc, dữ liệu sai, xác nhận phá hủy | Chưa xác nhận |
+| Menu avatar, sáng/tối và mở lại | Chưa xác nhận |
+| 1000×640 / 1280×720 / 1600×900, composer/taskbar | Chưa xác nhận |
+| Dashboard: ngắt/nối, khóa/mở khóa, log, backup, dừng/chạy, giải phóng cổng | Chưa xác nhận |
+| run-server.cmd, headless và Ctrl+C | Chưa xác nhận |
+| Windows 125%, đa màn hình, taskbar cạnh khác, Linux/systemd | Giữ trạng thái chưa kiểm chứng |
+
+Phiên bản Windows, DPI, số màn hình, vị trí taskbar và độ phân giải của lần kiểm tra thủ công chưa được điền. Chưa có lỗi UI cụ thể để sửa hoặc tạo ảnh UiPreview chứng minh trong lượt này.
 
 ## Các lỗi đã tìm và sửa
 
@@ -20,6 +38,7 @@ MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager c�
 | Bảng server chiếm hết chiều cao | Split bảng/log; cả nhật ký và bảng có vùng cuộn riêng |
 | Dashboard cũ chỉ có điều khiển cơ bản | Metric thật, bảng/lọc, log ring, khóa/ngắt, config chỉ đọc, sao lưu |
 | Test headless giữ file stdout tạm trên Windows | Drain pipe bằng luồng riêng, đóng pipe và chờ tiến trình/luồng kết thúc |
+| DashboardFlowTest thất bại khi không có display vì dùng assertFalse cho điều kiện môi trường | Đổi sang assumeFalse trước khi tạo server/cửa sổ; headless bỏ qua có lý do, có display vẫn chạy toàn bộ assertion của luồng GUI |
 | Windows giới hạn cửa sổ preview 1600×900 ở DPI 150% | Tiện ích layout root pane ngoài màn hình đúng kích thước yêu cầu; kiểm tra kích thước trước khi ghi PNG |
 | Gạch dưới tab thay border FlatLaf gây lỗi style arc | Vẽ gạch dưới trong paintComponent, giữ border của Look and Feel |
 | run-server.cmd --help không nhận cờ headless do script thêm | Entry point nhận --help cùng các cờ khởi động; không mở server khi xem trợ giúp |
@@ -28,6 +47,40 @@ MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager c�
 Ảnh trước: [client](ui-reference/before/client.png). Thiết kế: [client](ui-reference/design/client.png), [server](ui-reference/design/server.png). Ảnh sau: [client sáng](ui-reference/after/client-populated-light-1280x720-dpi1.0.png), [client tối](ui-reference/after/client-populated-dark-1280x720-dpi1.0.png), [server](ui-reference/after/server-populated-light-1280x720-dpi1.0.png). Fixture trong UiPreview chỉ dùng kiểm tra trình bày, không phải số liệu thật của hệ thống.
 
 ## Kết quả kỹ thuật
+
+### Kiểm tra lại khi chốt UI
+
+Nguyên nhân lỗi headless là assertion môi trường trong DashboardFlowTest, không phải lỗi TCP/controller. Thay đúng điều kiện đầu test bằng `assumeFalse(GraphicsEnvironment.isHeadless())`; các assertion nghiệp vụ và cleanup giữ nguyên. Không sửa LauncherSmokeTest hoặc các test khác.
+
+`mvn -B -ntp clean package -Djava.awt.headless=true` với JDK 17: **BUILD SUCCESS**, hoàn tất 12:00:22 ngày 17/10/2026 (Asia/Saigon), 2 phút 02 giây. JUnit XML ghi nhận **65 đạt, 2 bỏ qua, 0 thất bại, 0 lỗi**: common 8 đạt, server 46 đạt, client 11 đạt và 2 bỏ qua. Hai ca bỏ qua là DashboardFlowTest.dashboardDisconnectShowsBannerReconnectAndLiveCounts và LauncherSmokeTest.applicationLoadsPropertiesAndShowsConnectedAuthWindow. Log: ui-headless-build.log (không commit).
+
+Không tạo thêm ảnh UiPreview: lượt này không đổi view và chưa nhận được mô tả lỗi UI cụ thể. Bằng chứng của thay đổi là kết quả JUnit ở hai chế độ chạy.
+
+`mvn -B -ntp clean package` trên máy có display với JDK 17: **BUILD SUCCESS**, hoàn tất 12:02:41 ngày 17/10/2026 (Asia/Saigon), 2 phút 02 giây. JUnit XML ghi nhận **67 đạt, 0 bỏ qua, 0 thất bại, 0 lỗi**. DashboardFlowTest chạy đạt trong 6,200 giây; LauncherSmokeTest chạy đạt trong 0,635 giây. Log: ui-display-build.log (không commit).
+
+| Chế độ | common đạt | server đạt | client đạt | Bỏ qua | Thất bại / lỗi |
+|---|---:|---:|---:|---:|---:|
+| Headless | 8 | 46 | 11 | 2 | 0 / 0 |
+| Có display | 8 | 46 | 13 | 0 | 0 / 0 |
+
+Các lượt `clean` thay báo cáo JUnit của lượt trước; đã đối chiếu XML headless trước khi chạy lại có display. Cả hai log build được giữ cục bộ. Chạy lại hai lệnh trên để kiểm tra assumption; kiểm tra UI thủ công theo checklist phía dưới và điền kết quả cụ thể.
+
+## Commit và trạng thái chốt
+
+Các commit sau mốc `4a7353c`, từ cũ đến mới:
+
+- `a112cce` — token, component và SVG dùng chung.
+- `c08af10` — dashboard server, metrics và vòng đời headless.
+- `ab29eb2` — AppShell client và test luồng cửa sổ.
+- `2cec4bb` — kích thước UiPreview và trợ giúp script.
+- `c03c22c` — tài liệu kiểm chứng và bộ ảnh UI.
+- `3248164` — lưu hai tài liệu GĐ1–2 có sẵn chưa commit; ghi rõ là tài liệu lịch sử.
+- `007a577` — assumption headless cho DashboardFlowTest.
+- Commit tài liệu chốt hiện tại: `git log -1 --oneline -- docs/UI_REDESIGN_VERIFICATION.md` (không tự ghi hash của chính commit vào file).
+
+Không sửa mã sản phẩm trong lượt chốt, không thêm thư viện và không bắt đầu GĐ5. Bản sửa test chỉ đổi điều kiện môi trường; không bỏ assertion nghiệp vụ. Sau commit tài liệu, kiểm tra `git status` và `git log --oneline 4a7353c..HEAD`; kết quả cuối được báo trong phản hồi. Các mục thủ công chưa xác nhận vẫn để nguyên trạng thái chờ.
+
+### Kết quả đợt thiết kế trước khi chốt
 
 `mvn -B -ntp clean package` với JDK 17, hoàn tất 11:50 ngày 17/10/2026 (Asia/Saigon): BUILD SUCCESS, 2 phút 05 giây. Tổng **67 đạt, 0 thất bại, 0 lỗi, 0 bỏ qua**.
 
@@ -42,7 +95,7 @@ MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager c�
 - WorkspaceTest: đăng ký/lifecycle tab, không cho đăng ký trùng; composer/ô tìm kiếm trong khung nhỏ; các cặp token chữ/nền chính đạt tương phản 4.5:1 ở hai theme.
 - DashboardFlowTest: server GUI và hai AuthFrame/MainFrame mở thật, đăng nhập, count lên 2; chọn dòng và bấm ngắt, xác nhận modal; client hiện banner rồi tự resume, session ID thay đổi và count trở lại 2; đóng client thứ hai thì count về 1; có audit log, đóng controller/server sạch.
 - 59 test cũ chạy lại nguyên vẹn, gồm luồng đăng ký/đăng nhập, tạo/tham gia nhóm, chat/DM hai chiều, sửa/xóa, token, relay ngắt mạng rồi nhận tin bị lỡ và dọn worker/socket. Git đối chiếu với 4a7353c không có sửa/xóa test cũ, DTO/protocol hay AuthFrame/AuthPanel.
-- Log build: ui-final-build.log; báo cáo JUnit trong mỗi module/target/surefire-reports (đầu ra máy, không commit). Bộ test đầy đủ cần display cho DashboardFlowTest; chạy server headless không cần display.
+- Log đợt thiết kế: ui-final-build.log; báo cáo JUnit trong mỗi module/target/surefire-reports (đầu ra máy, không commit). Khi headless, DashboardFlowTest và LauncherSmokeTest bỏ qua có chủ đích; muốn chạy đủ cả hai cần display. Server headless không cần display.
 - Kiểm tra script trên JAR cuối: run-server.cmd --help và run-client.cmd --help trả mã 0. run-server.cmd --config server/target/ui-script-smoke/server.properties chạy headless trên cổng loopback ngẫu nhiên, dùng DB riêng trong target; HELLO → HELLO_OK, PING → PONG; Ctrl+C ghi Server stopped và Admin stopped qua shutdown hook. Không chạm DB/config runtime của người dùng.
 
 ## Kiểm tra thị giác

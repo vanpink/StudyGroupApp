@@ -2,6 +2,15 @@
 
 Cập nhật 17/10/2026 (Asia/Saigon). Hoàn tất phạm vi MainFrame/AppShell và ServerFrame; dừng để người dùng kiểm tra. Giữ nguyên AuthFrame, protocol và test cũ; các tab GĐ5–6 chỉ là placeholder.
 
+## Đợt chốt sau thiết kế — 17/10/2026
+
+- Đã sửa DashboardFlowTest: dùng `assumeFalse(GraphicsEnvironment.isHeadless())` trước khi tạo server/cửa sổ; giữ nguyên kiểm tra nghiệp vụ và toàn bộ test khác. Không đổi mã sản phẩm.
+- `mvn -B -ntp clean package -Djava.awt.headless=true`: BUILD SUCCESS lúc 12:00:22, 65 đạt / 2 bỏ qua / 0 thất bại hoặc lỗi. Bỏ qua DashboardFlowTest và LauncherSmokeTest (test thứ hai đã có assumption từ trước).
+- `mvn -B -ntp clean package` với display: BUILD SUCCESS lúc 12:02:41, 67 đạt / 0 bỏ qua / 0 thất bại hoặc lỗi. Đã đọc báo cáo JUnit từng module; log cục bộ ui-headless-build.log và ui-display-build.log.
+- `3248164`: lưu hai tài liệu GĐ1–2 tồn từ trước, giữ nội dung và thêm chú thích lịch sử để không nhầm với hiện trạng. `007a577`: sửa assumption test. Báo cáo, hướng dẫn headless và tiến độ nằm trong commit tài liệu chốt tiếp theo.
+- Chưa có lỗi UI cụ thể hoặc kết quả thủ công đã điền: người dùng gửi lại mẫu còn `?`, `___`, `...`. Không suy ra các mục đã đạt hoặc không có lỗi; bảng trạng thái chi tiết trong UI_REDESIGN_VERIFICATION giữ các mục là chưa xác nhận.
+- Dừng tại đây để người dùng cung cấp kết quả và xác nhận; chưa bắt đầu GĐ5, chưa tick GĐ7/GĐ8. Không có phần sửa code đang dở trong lượt chốt này.
+
 ## Đã làm và kiểm chứng
 
 - Bộ token sáng/tối, component và SVG dùng chung ở common/ui; menu avatar, tìm kiếm, cột co giãn, tabs/ServiceLoader, banner, RTT, composer ghim đáy, dialog và menu theo quyền.
@@ -26,7 +35,7 @@ Cập nhật 17/10/2026 (Asia/Saigon). Hoàn tất phạm vi MainFrame/AppShell 
 - Chưa thử chuột/bàn phím vật lý, toàn bộ Tab/focus/hover, DPI Windows 125%, đổi DPI khi đang chạy, đa màn hình/taskbar khác vị trí hoặc Linux/systemd/VPS thật.
 - Dashboard danh sách users/groups tối đa 1.000 dòng; backup 30 bản hiển thị; chưa phân trang quản trị hay khôi phục. Tìm thành viên giới hạn nhóm đang mở. Các giới hạn GĐ4 trước đây vẫn còn.
 - Chạy checklist trong docs/UI_REDESIGN_VERIFICATION.md và xem ảnh trước/sau. Chưa tick toàn bộ GĐ7/GĐ8 và không tự làm tiếp GĐ5+.
-- Hai thay đổi có trước, ngoài phạm vi vẫn giữ nguyên: tests/integration/README.md và docs/PROJECT_TREE.txt.
+- Hai thay đổi có trước ở tests/integration/README.md và docs/PROJECT_TREE.txt đã được lưu trong commit 3248164 của đợt chốt, kèm ghi chú lịch sử; không xóa nội dung cũ.
 
 ---
 # Tiến độ tiếp tục Giai đoạn 3–4

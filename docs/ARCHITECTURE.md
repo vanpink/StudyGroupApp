@@ -260,3 +260,5 @@ flowchart LR
 AdminService là ranh giới quản trị cục bộ: khóa + xóa token trong transaction; đồng bộ với khóa đăng nhập cùng username để tránh login tạo lại token khi đang khóa; ngắt phiên qua SessionManager nên presence/cleanup vẫn đi qua RealtimeHub. Không sửa quy tắc tài khoản/chat, schema hoặc protocol. Backup dùng VACUUM INTO, không sao chép thô file .db đang WAL.
 
 ServerApplication hỗ trợ --gui/--headless, tự phát hiện headless nếu không truyền. Script Windows và systemd mặc định console. Test tiến trình headless dùng cấu hình/DB tạm. DashboardFlowTest mở server và 2 cửa sổ client thật, gọi nút Swing và xác nhận modal trên EDT; không phải mô phỏng bàn phím/chuột của hệ điều hành.
+
+DashboardFlowTest kiểm tra `assumeFalse(GraphicsEnvironment.isHeadless())` trước khi tạo server/cửa sổ. Cùng với assumption đã có của LauncherSmokeTest, điều này cho phép build không có display bỏ qua đúng hai test GUI; các test nghiệp vụ, TCP, controller và server headless vẫn chạy. Không thay đổi kiến trúc hoặc logic sản phẩm trong đợt chốt này.

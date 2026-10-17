@@ -42,7 +42,7 @@ Trên Linux: `java -jar server/target/server.jar --headless --config server.prop
 - [PHASE3_4_VERIFICATION.md](docs/PHASE3_4_VERIFICATION.md): kết quả kiểm chứng, giới hạn và checklist chạy tay.
 - [AGENTS.md](AGENTS.md): quy ước và tiến độ.
 
-`mvn clean package` chạy toàn bộ test. Tests dùng SQLite tạm và TCP localhost, không xóa runtime. DashboardFlowTest mở server GUI và hai client thật, vì vậy bộ test đầy đủ cần desktop hoặc display ảo, cùng quyền mở socket localhost. Test server headless chạy trong JVM riêng với `java.awt.headless=true`; server triển khai không cần màn hình.
+`mvn clean package` chạy bộ test với SQLite tạm và TCP localhost, không xóa runtime; cần quyền mở socket localhost. Khi không có display, DashboardFlowTest và LauncherSmokeTest được bỏ qua có chủ đích bằng JUnit assumption. Dùng `mvn -B -ntp clean package -Djava.awt.headless=true` để kiểm tra chế độ này. Muốn chạy cả hai test cửa sổ thật, dùng desktop hoặc display ảo và chạy `mvn -B -ntp clean package` không ép headless. Test server headless vẫn chạy trong JVM riêng; server triển khai không cần màn hình.
 
 ## Giao diện mới
 

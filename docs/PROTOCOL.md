@@ -164,4 +164,6 @@ v2 không chấp nhận HELLO v1 hoặc giao thức dòng JOIN/MSG cũ. Dữ li�
 
 ## Đợt tái thiết kế giao diện
 
+Đợt chốt UI ngày 17/10/2026 chỉ sửa điều kiện chạy test GUI và tài liệu; giao thức v2 và schema giữ nguyên.
+
 Giữ nguyên v2, 34 loại message và 29 mã lỗi. Không thêm message cho tab giữ chỗ hoặc dashboard. Dashboard quản trị là chức năng cục bộ của tiến trình server qua AdminService, không có giao thức quản trị từ xa. Ngắt phiên làm đóng TCP như mất kết nối thông thường; client tiếp tục HELLO / RESUME_SESSION và tải lại lịch sử. Khóa tài khoản thu hồi các token hiện có; RESUME_SESSION tiếp theo trả SESSION_EXPIRED theo quy tắc hiện hành.
