@@ -17,12 +17,13 @@ import java.nio.file.Path;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /** Real server dashboard and two visible production clients; buttons invoked on EDT, not OS input. */
 class DashboardFlowTest {
     @TempDir Path directory;
     @Test void dashboardDisconnectShowsBannerReconnectAndLiveCounts() throws Exception {
-        assertFalse(GraphicsEnvironment.isHeadless(),"This verification requires a display");
+        assumeFalse(GraphicsEnvironment.isHeadless(),"This verification requires a display");
         AdminService admin=new AdminService(new ServerConfig("127.0.0.1",0,directory.resolve("gui.db"),65536,16,5000,30000,500,5000,directory.resolve("logs"),1000,1000));
         AuthController[] clients=new AuthController[2];ServerController[] dashboard=new ServerController[1];
         try{admin.start();int port=admin.snapshot().metrics().port();ClientConfig config=new ClientConfig("127.0.0.1",port,3000,5000,false);
