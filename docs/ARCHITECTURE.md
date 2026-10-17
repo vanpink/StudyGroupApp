@@ -217,7 +217,7 @@ Server đọc mặc định trong JAR rồi override `server.properties` hoặc 
 
 Client: server.host=127.0.0.1, server.port=5050, connect.timeout.ms=5000, request.timeout.ms=10000, theme=light (hoặc dark). Dùng Path, tương thích Windows/Linux. Logback xoay log theo ngày/10 MB, giữ 14 ngày, tổng 200 MB.
 
-Chạy `mvn clean package` với JAVA_HOME trỏ JDK 17+. Sau đó chạy run-server.cmd trước, run-client.cmd sau. Script dùng JAR sẵn có; thiếu JAR thì build cả reactor. Khi sửa code cần đóng ứng dụng rồi build lại. Không build lại server.jar khi mở thêm client, tránh khóa file trên Windows do dependency server ở scope test. Trên Linux chạy `java -jar server/target/server.jar --config server.properties` và `java -jar client/target/client.jar --config client.properties` (client cần desktop đồ họa).
+Chạy `mvn clean package` với JAVA_HOME trỏ JDK 17+. Sau đó chạy run-server.cmd trước, run-client.cmd sau. Script dùng JAR sẵn có; thiếu JAR thì build cả reactor. Khi sửa code cần đóng ứng dụng rồi build lại. Không build lại server.jar khi mở thêm client, tránh khóa file trên Windows do dependency server ở scope test. Trên Linux chạy `java -jar server/target/server.jar --headless --config server.properties` và `java -jar client/target/client.jar --config client.properties` (client cần desktop đồ họa).
 
 ## Kiểm chứng
 
@@ -230,3 +230,33 @@ mvn -pl client -am test '-Dtest=ClientFlowTest#twoUiControllersChatResumeAndReco
 ```
 
 Ảnh render kiểm tra nằm trong client/target/ui-preview. Các kiểm tra giao diện tự động không thay thế thử Tab/Enter, Caps Lock vật lý, chuột và tỷ lệ DPI trên màn hình của người dùng. Xem PHASE3_4_VERIFICATION.md để biết kết quả chạy cuối cùng và checklist thủ công.
+
+## Dashboard và AppShell (đợt UI tháng 10/2026)
+
+```mermaid
+flowchart LR
+  MainFrame --> AppShell
+  AppShell --> WorkspaceTabs
+  WorkspaceTabs --> Chat[Chat hiện có]
+  WorkspaceTabs --> Placeholder[Tab giữ chỗ / ServiceLoader]
+  MainController --> CollaborationService
+  ServerFrame --> ServerController
+  ServerController -->|worker nền mỗi 1 giây| AdminService
+  AdminService -->|5 giây| JdbcAdminRepository
+  JdbcAdminRepository --> SQLite
+  AdminService --> SessionManager
+  SessionManager --> RealtimeHub
+  ChatServer --> ServerMetrics
+  DashboardAppender --> LogRing
+  LogRing --> ServerController
+```
+
+`common/ui` chứa token, SVG và component dùng chung. Không đổi DTO, khung TCP hay version. FlatLaf Extras 3.6.1 dùng để render SVG; FlatLaf 3.6.1 được khai báo tại common để cả server/client dùng cùng phiên bản. Các class giao thức không khởi tạo UI. AuthFrame, AuthPanel và bảng màu AuthFrame được giữ nguyên.
+
+`WorkspaceTab` có id/title/icon/createView/onGroupChanged/close. Registry dựng các tab mặc định và đọc provider ServiceLoader để thêm hoặc thay placeholder; AppShell không phụ thuộc lớp tính năng tương lai. Controller giữ nguyên xử lý gửi/nhận, outbox, lịch sử và quyền; chỉ thêm ánh xạ thao tác UI, trạng thái RTT và theme.
+
+`ServerMetrics` đếm tin sau khi JDBC commit, khởi tạo số tin hôm nay từ DB một lần lúc start, reset theo ngày của timezone server, giữ 60 mẫu kết nối. ServerController dùng một scheduled executor, đọc snapshot rồi invokeLater; view không truy cập DB/socket. Nhật ký dashboard chỉ lấy mẫu log vận hành được cho phép và giữ tối đa 2.000 dòng. Bộ lọc/tạm dừng cuộn/sao chép/xóa chỉ tác động vùng hiển thị, không xóa audit file.
+
+AdminService là ranh giới quản trị cục bộ: khóa + xóa token trong transaction; đồng bộ với khóa đăng nhập cùng username để tránh login tạo lại token khi đang khóa; ngắt phiên qua SessionManager nên presence/cleanup vẫn đi qua RealtimeHub. Không sửa quy tắc tài khoản/chat, schema hoặc protocol. Backup dùng VACUUM INTO, không sao chép thô file .db đang WAL.
+
+ServerApplication hỗ trợ --gui/--headless, tự phát hiện headless nếu không truyền. Script Windows và systemd mặc định console. Test tiến trình headless dùng cấu hình/DB tạm. DashboardFlowTest mở server và 2 cửa sổ client thật, gọi nút Swing và xác nhận modal trên EDT; không phải mô phỏng bàn phím/chuột của hệ điều hành.

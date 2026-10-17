@@ -65,3 +65,5 @@ Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và gh
 - [ ] Giai đoạn 8: TLS, bảo mật, sao lưu, deploy lên VPS
 
 Kiểm chứng GĐ3–4 ngày 15/10/2026: `mvn clean package` đạt 59/59 test (0 lỗi, 0 bỏ qua); đã chạy luồng hai tài khoản với AuthFrame/MainFrame mở thật, thử ngắt/nối lại và nhận tin bị lỡ. Giới hạn kiểm chứng và checklist thủ công ở `docs/PHASE3_4_VERIFICATION.md`; tiến độ tiếp tục ở `docs/PROGRESS.md`.
+
+Kiểm chứng đợt tái thiết kế MainFrame/AppShell và ServerFrame ngày 17/10/2026: `mvn clean package` đạt 67/67 test (59 cũ + 8 mới, 0 lỗi/bỏ qua); đã mở server GUI + 2 client trong test TCP/controller, kiểm tra ngắt/nối lại, count và audit log; đã xem 120 ảnh sáng/tối, 3 khung, DPI 100%/150%. AuthFrame và protocol giữ nguyên. Chi tiết giới hạn tương tác thật và checklist ở `docs/UI_REDESIGN_VERIFICATION.md`. Chưa tick toàn bộ GĐ7: các tab GĐ5–6 vẫn là placeholder và chưa nghiệm thu thủ công trên máy người dùng; chưa triển khai GĐ8.

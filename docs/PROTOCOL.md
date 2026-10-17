@@ -161,3 +161,7 @@ Lỗi frame chưa biết requestId dùng `unavailable` nếu còn gửi được
 ## Tương thích và giới hạn phạm vi
 
 v2 không chấp nhận HELLO v1 hoặc giao thức dòng JOIN/MSG cũ. Dữ liệu cũ vẫn được migration giữ lại; mã UI/transport legacy chỉ để tham khảo và không được entry point gọi. GĐ3–4 dùng TCP hiện tại, chưa TLS; TLS/deploy/hardening thuộc GĐ8. Không có file, lịch học, quiz hoặc tính năng GĐ5+ trong danh sách này.
+
+## Đợt tái thiết kế giao diện
+
+Giữ nguyên v2, 34 loại message và 29 mã lỗi. Không thêm message cho tab giữ chỗ hoặc dashboard. Dashboard quản trị là chức năng cục bộ của tiến trình server qua AdminService, không có giao thức quản trị từ xa. Ngắt phiên làm đóng TCP như mất kết nối thông thường; client tiếp tục HELLO / RESUME_SESSION và tải lại lịch sử. Khóa tài khoản thu hồi các token hiện có; RESUME_SESSION tiếp theo trả SESSION_EXPIRED theo quy tắc hiện hành.

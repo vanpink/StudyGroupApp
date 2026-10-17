@@ -6,7 +6,7 @@
 
 1. Cài JDK 17+ và Maven; đặt JAVA_HOME về thư mục JDK 17 trở lên. Kiểm tra `java -version` và `mvn -version` phải cùng dùng Java 17+.
 2. Tại thư mục chứa pom.xml gốc, chạy `mvn clean package`.
-3. Chạy `run-server.cmd` trước. Đợi thông báo Listening.
+3. Chạy `run-server.cmd` trước (console/headless). Đợi thông báo Listening. Muốn dashboard, dùng `java -jar server/target/server.jar --gui --config server.properties`.
 4. Chạy `run-client.cmd`. Màn hình đăng nhập/đăng ký sẽ mở.
 5. Để thử hai tài khoản, mở run-client.cmd hai lần; không chọn ghi nhớ ở cửa sổ thứ hai nếu dùng chung thư mục người dùng.
 
@@ -33,7 +33,7 @@ Chọn Ghi nhớ đăng nhập để lưu duy nhất token trên máy. Đóng/m�
 - Token nhớ phiên: `${user.home}/.studygroup/session-<hash-endpoint>.properties`.
 - Không có src/ ở gốc để chạy riêng; code nằm trong ba module.
 
-Trên Linux: `java -jar server/target/server.jar --config server.properties`; client dùng `java -jar client/target/client.jar --config client.properties` trên môi trường desktop. Hướng dẫn TLS/deploy hoàn chỉnh thuộc GĐ8, chưa thuộc phạm vi này.
+Trên Linux: `java -jar server/target/server.jar --headless --config server.properties`; client dùng `java -jar client/target/client.jar --config client.properties` trên môi trường desktop. Hướng dẫn TLS/deploy hoàn chỉnh thuộc GĐ8, chưa thuộc phạm vi này.
 
 ## Tài liệu và kiểm thử
 
@@ -42,4 +42,12 @@ Trên Linux: `java -jar server/target/server.jar --config server.properties`; cl
 - [PHASE3_4_VERIFICATION.md](docs/PHASE3_4_VERIFICATION.md): kết quả kiểm chứng, giới hạn và checklist chạy tay.
 - [AGENTS.md](AGENTS.md): quy ước và tiến độ.
 
-`mvn clean package` chạy toàn bộ test. Tests dùng SQLite tạm và TCP localhost, không xóa runtime. Client tests dùng cùng controller/Swing panel; có tùy chọn mở cửa sổ thật như mô tả trong ARCHITECTURE.md. Cần môi trường cho phép socket localhost.
+`mvn clean package` chạy toàn bộ test. Tests dùng SQLite tạm và TCP localhost, không xóa runtime. DashboardFlowTest mở server GUI và hai client thật, vì vậy bộ test đầy đủ cần desktop hoặc display ảo, cùng quyền mở socket localhost. Test server headless chạy trong JVM riêng với `java.awt.headless=true`; server triển khai không cần màn hình.
+
+## Giao diện mới
+
+MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..7 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Các tab Tệp/Lịch/Việc/Ghi chú/Duel/Điểm yếu là vùng giữ chỗ, chưa triển khai nghiệp vụ.
+
+ServerApplication nhận --gui hoặc --headless; mặc định tự chọn theo môi trường có màn hình. Dashboard cập nhật mỗi giây, DB tổng hợp mỗi 5 giây, có ngắt kết nối, khóa/mở khóa và sao lưu. Đọc [DEPLOY.md](docs/DEPLOY.md) và [UI_REDESIGN_VERIFICATION.md](docs/UI_REDESIGN_VERIFICATION.md).
+
+Lựa chọn theme của khung chính được lưu riêng tại thư mục người dùng .studygroup/client-theme.properties hoặc server-theme.properties; không sửa client.properties và không chứa mật khẩu/token.
