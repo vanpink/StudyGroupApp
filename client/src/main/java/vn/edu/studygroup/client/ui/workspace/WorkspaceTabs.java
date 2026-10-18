@@ -24,6 +24,9 @@ public final class WorkspaceTabs implements AutoCloseable {
     private void placeholder(String id,String title,String icon,String detail){register(new Entry(id,title,icon,Ui.empty(icon,"Tính năng sắp có",detail)));}
     public List<WorkspaceTab> all(){return List.copyOf(tabs.values());}
     public void groupChanged(Long id){tabs.values().forEach(tab->tab.onGroupChanged(id));}
+    public void bind(WorkspaceContext context){tabs.values().forEach(tab->tab.bind(context));}
+    public void connectionChanged(boolean connected){tabs.values().forEach(tab->tab.onConnectionChanged(connected));}
+    public WorkspaceTab get(String id){return tabs.get(id);}
     @Override public void close(){tabs.values().forEach(WorkspaceTab::close);}
     private record Entry(String id,String title,String icon,JComponent view) implements WorkspaceTab {public JComponent createView(){return view;}}
 }

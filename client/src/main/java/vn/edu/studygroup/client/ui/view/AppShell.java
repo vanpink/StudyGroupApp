@@ -30,6 +30,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private JProgressBar loadingProgress;
     private JButton notifications;
     private boolean directUnread;
+    private long notificationCount;
 
     public AppShell(MainPanel view,UserDto user) {
         super(new BorderLayout());this.view=view;putClientProperty("app.background","background");
@@ -67,7 +68,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
         right=Ui.surface(new BorderLayout(0,12),"surface",12);right.setPreferredSize(new Dimension(164,0));
         view.memberCaption.setText("Thành viên");view.memberCaption.setFont(AppTheme.font(12));right.add(view.memberCaption,BorderLayout.NORTH);
         JPanel memberBody=Ui.panel(new BorderLayout());memberBody.add(Ui.scroll(view.members));memberBody.add(memberHint,BorderLayout.SOUTH);right.add(memberBody);
-        JPanel upcoming=Ui.surface(new GridLayout(0,1,0,8),"soft",12);upcoming.add(Ui.label("Sắp tới",12,"warning"));upcoming.add(Ui.label("Lịch học và Duel",12,"text"));upcoming.add(Ui.label("Tính năng sắp có",11,"muted"));right.add(upcoming,BorderLayout.SOUTH);
+        JPanel upcoming=Ui.surface(new GridLayout(0,1,0,8),"soft",12);upcoming.add(Ui.label("Sắp tới",12,"warning"));upcoming.add(Ui.label("Cuộc đua quiz",12,"text"));upcoming.add(Ui.label("Tính năng sắp có",11,"muted"));right.add(upcoming,BorderLayout.SOUTH);
         JPanel main=Ui.panel(new BorderLayout(1,0));main.add(workspace);main.add(right,BorderLayout.EAST);
         JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,context,main);split.setBorder(null);split.setDividerSize(4);split.setDividerLocation(172);split.setResizeWeight(0);main.setMinimumSize(new Dimension(550,0));
         JPanel body=Ui.panel(new BorderLayout(1,0));body.add(rail,BorderLayout.WEST);body.add(split);add(body);
@@ -113,6 +114,11 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private void menuItem(JPopupMenu menu,String text,Runnable action){JMenuItem item=new JMenuItem(text);item.addActionListener(e->action.run());menu.add(item);}
     public void selectTab(String id){selected=id;((CardLayout)cards.getLayout()).show(cards,id);int i=0;for(WorkspaceTab tab:registry.all()){boolean active=tab.id().equals(id);tabs.get(i).putClientProperty("app.activeTab",active); tabs.get(i).repaint();railButtons.get(i).setBackground(AppTheme.color(active?"primary":"nav"));railButtons.get(i).setIcon(Icons.get(tab.icon(),18,active?"onPrimary":tab.id().equals("duel")?"warning":"navText"));i++;}}
     public String selectedTab(){return selected;}
+    public WorkspaceTabs workspaceTabs(){return registry;}
+    public void bind(WorkspaceContext context){registry.bind(context);}
+    public void connectionChanged(boolean connected){registry.connectionChanged(connected);}
+    public void notificationAction(Runnable action){for(var listener:notifications.getActionListeners())notifications.removeActionListener(listener);notifications.addActionListener(e->action.run());notifications.setToolTipText("Thông báo");notifications.getAccessibleContext().setAccessibleName("Thông báo");}
+    public void notificationCount(long count){notificationCount=count;notifications.setText(count==0?"":count>99?"99+":Long.toString(count));notifications.setPreferredSize(new Dimension(count==0?32:64,32));notification();}
     public void searchMembers(String query,java.util.function.Consumer<MemberDto> selectedMember){
         searchResults.setVisible(false);searchResults.removeAll();if(query.length()<2||!view.search.isShowing())return;
         for(int i=0;i<view.memberModel.size();i++){MemberDto member=view.memberModel.get(i);if(member.fullName().toLowerCase(Locale.ROOT).contains(query)||member.username().toLowerCase(Locale.ROOT).contains(query)){JMenuItem item=new JMenuItem(member.fullName()+" · @"+member.username());item.putClientProperty("html.disable",true);item.addActionListener(e->selectedMember.accept(member));searchResults.add(item);}}

@@ -23,6 +23,7 @@ public final class MainController {
     private final Consumer<Exception> disconnected;
     private final MainFrame frame;
     private final MainPanel view;
+    private final NotificationsController notifications;
     private final Set<Long> online = new HashSet<>();
     private final Map<Long, TypingEvent> typing = new HashMap<>();
     private final Map<String, MainPanel.MessageRow> outbox = new LinkedHashMap<>();
@@ -45,6 +46,9 @@ public final class MainController {
         requireEdt(); this.user = user; this.service = service; this.worker = worker; this.disconnected = disconnected;
         frame = windows ? new MainFrame(user) : null;
         view = frame == null ? new MainPanel(user) : frame.view();
+        var resources=service.resources();
+        view.shell.bind(new vn.edu.studygroup.client.ui.workspace.WorkspaceContext(user.id(),resources,service,disconnected));
+        notifications=new NotificationsController(resources,view.shell,disconnected);
         refreshTimer = new javax.swing.Timer(150, event -> refresh()); refreshTimer.setRepeats(false);
         typingTimer = new javax.swing.Timer(500, event -> expireTyping()); typingTimer.start();
         view.logout.addActionListener(event -> logout.run());
@@ -95,9 +99,12 @@ public final class MainController {
         if (frame != null) frame.addWindowListener(new WindowAdapter() { @Override public void windowClosing(WindowEvent event) { shutdown.run(); } });
     }
     public MainPanel view() { return view; }
-    public void show() { requireEdt(); if (frame != null) frame.setVisible(true); refresh(); snapshot(); }
+    public void show() { requireEdt(); if (frame != null) frame.setVisible(true); refresh(); snapshot(); notifications.refresh(); }
+    public void resourceEvent(){requireEdt();notifications.refresh();}
+    public NotificationsController notifications(){return notifications;}
     public void notice(String text) { view.toast.setText(text == null ? " " : text); }
     public void offline() {
+        view.shell.connectionChanged(false);notifications.connection(false);
         requireEdt(); connected = false; epoch++; loading = false; typing.clear(); online.clear();
         view.presence(online); view.typing.setText(" "); view.banner.setText("● Mất kết nối · Đang tự kết nối lại…"); controls();
         for (var entry : new ArrayList<>(outbox.entrySet())) if (entry.getValue().delivery() == PENDING) {
@@ -105,13 +112,14 @@ public final class MainController {
         }
     }
     public void reconnected() {
+        view.shell.connectionChanged(true);notifications.connection(true);
         requireEdt(); connected = true; view.banner.setText("● Đã kết nối lại · Đang đồng bộ tin nhắn");
         refresh(); snapshot(); if (groupId != null) selectGroup(groupId); else if (recipientId != null) selectDirect(recipientId, view.title.getText());
         controls();
     }
     public void dispose() {
         requireEdt(); disposed = true; epoch++; refreshTimer.stop(); typingTimer.stop(); outbox.clear();
-        view.shell.close(); if (frame != null) frame.dispose();
+        notifications.close();view.shell.close(); if (frame != null) frame.dispose();
     }
     public CompletableFuture<GroupDto> createGroup(MainPanel.GroupForm form) {
         return run(() -> service.call(MessageType.GROUP_CREATE, new GroupCreate(form.name(), form.description(), form.courseCode()), GroupDto.class),

@@ -11,6 +11,7 @@ import java.util.*;
 public final class CollaborationService {
     private final AccountService accounts;
     public CollaborationService(AccountService accounts) { this.accounts = accounts; }
+    public LearningService resources() { return new LearningService(accounts); }
     public <T> T call(MessageType type, Object data, Class<T> result) throws IOException {
         var payload = data == null ? JsonNodeFactory.instance.objectNode() : StudyJson.write(data);
         var response = accounts.connection().request(type, payload, type);
