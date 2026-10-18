@@ -22,6 +22,7 @@ public final class UiPreview {
     private static final long NOW=java.time.Instant.parse("2026-10-15T12:04:00Z").toEpochMilli();
     private static final GroupDto GROUP=new GroupDto(1,"Lập trình mạng – N01","Ôn tập TCP Socket","NET101","ABCD2345",1,NOW,false,4,0);
     public static void main(String[] args) throws Exception {
+        if(args.length>2&&args[2].equals("phase5")){LearningPreview.render(Path.of(args[0]),Double.parseDouble(args[1]));return;}
         Path output=Path.of(args[0]);double dpi=Double.parseDouble(args[1]);Files.createDirectories(output);
         for(boolean dark:new boolean[]{false,true})for(int[] size:new int[][]{{1000,640},{1280,720},{1600,900}}){
             SwingUtilities.invokeAndWait(()->ThemeManager.install(dark));
@@ -51,7 +52,7 @@ public final class UiPreview {
         return new AdminService.Snapshot(new ServerMetrics.Snapshot(running,5050,8040,sessions.size(),users.size(),populated?1:0,populated?3:0,245760,List.of(0,0,1,1,2,2,1,2)),sessions,users,List.of(),List.of());
     }
     private static List<LogRing.Entry> logs(){return List.of(new LogRing.Entry(1,NOW-120000,"INFO","Admin started"),new LogRing.Entry(2,NOW-60000,"INFO","Session preview1 connected from /127.0.0.1"),new LogRing.Entry(3,NOW,"WARN","Session preview2 expired (idle timeout)"));}
-    private static void capture(JFrame frame,JComponent dialog,int[] size,double dpi,Path path){
+    static void capture(JFrame frame,JComponent dialog,int[] size,double dpi,Path path){
         frame.setSize(size[0],size[1]);frame.setVisible(true);frame.validate();
         // Windows can clamp a native window to the monitor at 150% DPI. Lay out the
         // production root offscreen at the requested size before rendering it.
