@@ -19,6 +19,36 @@ run-client.cmd --config client.properties
 
 Trong IntelliJ, mở pom.xml gốc như Maven Project, Project SDK 17+. Chạy ServerApplication trước, ClientApplication sau; working directory là thư mục gốc dự án. Main class client: `vn.edu.studygroup.client.bootstrap.ClientApplication`.
 
+### Chạy từ Terminal của IntelliJ
+
+Mở tab **Terminal** trong IntelliJ tại thư mục chứa pom.xml gốc. Nếu terminal là PowerShell, chạy:
+
+```powershell
+.\run-server.cmd
+```
+
+Giữ terminal này mở, đợi dòng `Listening on ...:5050`. Mở terminal thứ hai trong cùng thư mục rồi chạy:
+
+```powershell
+.\run-client.cmd
+```
+
+Server qua script mặc định chỉ có console; dừng bằng Ctrl+C. Muốn dashboard, chạy class `vn.edu.studygroup.server.bootstrap.ServerApplication` bằng nút Run của IntelliJ (không truyền `--headless`), hoặc dùng lệnh `java -jar server/target/server.jar --gui` với Java 17+. Chạy một server cho cùng cổng; không bật đồng thời hai cách trên.
+
+Mở file .cmd trong editor chỉ hiển thị nội dung, chưa thực thi. Các dòng “Typo: setlocal/errorlevel” là kiểm tra chính tả của IDE, không phải lỗi Windows batch; không cần cài plugin .cmd để chạy lệnh trong Terminal.
+
+### IntelliJ báo không tìm thấy FlatLightLaf
+
+Server khai báo trực tiếp `com.formdev:flatlaf:3.6.1` trong server/pom.xml vì ServerApplication dùng lớp này. Thư viện đã được dùng ở common/client; đây không phải dependency hoặc phiên bản mới.
+
+1. Bấm biểu tượng **Maven (m)** bên phải, chọn **Reload All Maven Projects** hoặc **Sync Maven Changes** khi IDE báo thay đổi pom.xml; đợi tải và lập chỉ mục xong.
+2. Project SDK và JRE của cấu hình Run chọn JDK 17+; Maven Runner cũng dùng JDK 17+. Classpath của cấu hình ServerApplication chọn module server (`studygroup-server`), working directory là thư mục dự án gốc.
+3. Sau khi reload, thử Run ServerApplication. Nếu Maven build thành công nhưng editor vẫn đỏ, đóng/mở lại project từ pom.xml gốc rồi reload Maven; không thêm JAR thủ công và không xóa dữ liệu runtime.
+
+Tham khảo: [JetBrains — import Maven dependencies](https://www.jetbrains.com/help/idea/work-with-maven-dependencies.html), [Maven Runner JRE](https://www.jetbrains.com/help/idea/maven-runner.html).
+
+Script ưu tiên `%JAVA_HOME%\bin`. `java -version` trong terminal có thể vẫn trỏ Java 8 do PATH, dù Maven/JAVA_HOME đang dùng 17; kiểm tra `mvn -version` và cấu hình SDK khi chạy trực tiếp class hoặc JAR. Đóng ứng dụng trước khi `mvn clean package` để tránh khóa JAR trên Windows.
+
 ## Cách dùng
 
 Đăng ký → đăng nhập → Tạo nhóm → gửi mã mời cho tài khoản thứ hai → Tham gia bằng mã. Chọn nhóm để chat. Đúp chuột thành viên để nhắn riêng. Enter gửi, Shift+Enter xuống dòng; cuộn lên tải lịch sử. Chuột phải tin để sửa/xóa; bấm tin lỗi để gửi lại. Cài đặt nhóm quản lý tên/mô tả/mã mời, thành viên, chuyển chủ, lưu trữ, xóa hoặc rời nhóm theo quyền.

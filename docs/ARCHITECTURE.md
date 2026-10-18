@@ -26,6 +26,8 @@ flowchart TD
 
 `common` chứa codec, Message/MessageType, DTO, validation dùng chung và ErrorCode; client/server cùng phụ thuộc common, không phụ thuộc nhau khi chạy. Client chỉ phụ thuộc server ở scope test để chạy tích hợp thật, server và SQLite không được đóng gói vào client.jar.
 
+Server khai báo trực tiếp FlatLaf 3.6.1 trong pom.xml vì entry point dashboard import FlatLightLaf. Đây là cùng thư viện/phiên bản đã dùng ở common/client; không đổi kiến trúc hoặc thêm thư viện runtime mới. Sau thay đổi POM cần reload Maven trong IntelliJ để cập nhật mô hình dependency.
+
 ## Package và trách nhiệm
 
 | Package | Nội dung |

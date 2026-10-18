@@ -1,3 +1,13 @@
+# Hỗ trợ chạy IntelliJ và FlatLaf — 19/10/2026
+
+- ServerApplication dùng FlatLightLaf trực tiếp nhưng server/pom.xml trước đây nhận thư viện gián tiếp qua common. Đã khai báo dependency trực tiếp cùng phiên bản 3.6.1 đang có; không thay mã Java hoặc test.
+- Ảnh lỗi của IntelliJ chưa đủ để xác định nguyên nhân mô hình dependency trong IDE bị thiếu/cũ. Đã xác nhận lớp FlatLightLaf tồn tại trong JAR đóng gói; cần người dùng reload Maven rồi kiểm tra dấu đỏ và cấu hình Run trong IntelliJ. Chưa thao tác IDE để xác nhận hết dấu đỏ.
+- Build kiểm chứng sau sửa POM: `mvn -B -ntp clean package`, kết thúc 11:26:39 ngày 18/10 theo log `launch-flatlaf-build.log`: **81 đạt / 0 bỏ qua / 0 lỗi** (common 8, server 57, client 16), gồm DashboardFlowTest và LauncherSmokeTest có display.
+- Kiểm tra tiếp hai lệnh `.\run-server.cmd --help` và `.\run-client.cmd --help`: đều thoát với mã 0. Đây là kiểm tra khởi chạy script; các luồng GUI/TCP được kiểm chứng bằng bộ test phía trên, chưa xác nhận nút Run trong IntelliJ của người dùng.
+- README bổ sung cách chạy server console rồi client bằng hai terminal, chạy dashboard qua ServerApplication, chọn JDK 17+ và reload Maven. Cảnh báo Typo trong file .cmd chỉ là kiểm tra chính tả, không phải lỗi thực thi.
+- Đã cập nhật ARCHITECTURE, PROTOCOL và AGENTS; không đổi protocol/schema, cấu hình người dùng hoặc dữ liệu runtime. Không còn phần sửa đang dở của yêu cầu này; dừng để người dùng reload Maven và chạy thử, không sang GĐ6.
+
+---
 # Giai đoạn 5 — hoàn tất phần triển khai và kiểm chứng tự động
 
 Cập nhật 18/10/2026 (Asia/Saigon). Chỉ làm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel, Điểm yếu vẫn là placeholder.
