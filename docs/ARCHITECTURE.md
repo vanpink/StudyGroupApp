@@ -1,6 +1,6 @@
-# Kiến trúc StudyGroupApp — Giai đoạn 1–4
+# Kiến trúc StudyGroupApp — Giai đoạn 1–5
 
-Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. Đợt hoàn tất này không thêm tính năng GĐ5 trở đi và không đổi logic server.
+Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel, Điểm yếu vẫn là placeholder. Không đổi AuthFrame/AuthPanel, DTO cũ hoặc frame TCP.
 
 ## Sơ đồ tầng
 
@@ -109,11 +109,11 @@ Huy hiệu nhóm dựa trên group_members.last_read_message_id ở server. DM h
 
 Server Java 17: accept thread + ThreadPoolExecutor giới hạn worker, một ClientHandler/kết nối; quá tải đóng kết nối mới. Mỗi session có outbound queue giới hạn 256 và writer riêng, client chậm bị đóng để không giữ luồng broadcast. SessionManager quét handshake/idle deadline; RealtimeHub quản lý nhiều session/user. Nghiệp vụ collaboration đồng bộ hóa để giữ thứ tự lưu/event; JDBC dùng connection/statement/resultset trong try-with-resources.
 
-Client có một reader/kết nối; yêu cầu chờ CompletableFuture ở worker, tối đa 32 yêu cầu chờ, ghi frame qua write lock. AuthController sở hữu pool hai luồng và backoff; UI/model chỉ cập nhật trên EDT. Khi đóng: dừng timer của MainController, shutdownNow worker, đóng socket ở luồng cleanup để đánh thức reader/pending futures. Tests kiểm tra worker/reader và server executor kết thúc. Không tạo executor riêng cho mỗi tab/cuộc trò chuyện.
+Client có một reader/kết nối; yêu cầu chờ CompletableFuture ở worker, tối đa 32 yêu cầu chờ, ghi frame qua write lock. AuthController sở hữu pool hai luồng và backoff; UI/model chỉ cập nhật trên EDT. Khi đóng: dừng timer của MainController, shutdownNow worker, đóng socket ở luồng cleanup để đánh thức reader/pending futures. Tests kiểm tra worker/reader và server executor kết thúc. GĐ5 có ba worker tuần tự cho ba controller tài nguyên và một worker inbox; chúng dùng chung transport, khởi tạo luồng khi có việc và đóng theo vòng đời MainController. Không tạo executor theo từng lần đổi nhóm.
 
-## SQLite và ER hiện có (schema 4)
+## SQLite và ER (schema 5; phần bảng có trước GĐ5)
 
-SQLite nằm trong tiến trình server, không có cổng DB riêng. `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. Migration chạy có transaction, tuần tự theo schema_version; DB version mới hơn code hoặc lịch sử version đứt đoạn bị từ chối. Đợt này không đổi migration hoặc xóa dữ liệu runtime.
+SQLite nằm trong tiến trình server, không có cổng DB riêng. `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. Migration chạy có transaction, tuần tự theo schema_version; DB version mới hơn code hoặc lịch sử version đứt đoạn bị từ chối. Migration 5 chỉ thêm bốn bảng ở sơ đồ GĐ5 bên dưới; không sửa cấu trúc hay xóa dữ liệu bảng cũ.
 
 ```mermaid
 erDiagram
@@ -262,3 +262,117 @@ AdminService là ranh giới quản trị cục bộ: khóa + xóa token trong t
 ServerApplication hỗ trợ --gui/--headless, tự phát hiện headless nếu không truyền. Script Windows và systemd mặc định console. Test tiến trình headless dùng cấu hình/DB tạm. DashboardFlowTest mở server và 2 cửa sổ client thật, gọi nút Swing và xác nhận modal trên EDT; không phải mô phỏng bàn phím/chuột của hệ điều hành.
 
 DashboardFlowTest kiểm tra `assumeFalse(GraphicsEnvironment.isHeadless())` trước khi tạo server/cửa sổ. Cùng với assumption đã có của LauncherSmokeTest, điều này cho phép build không có display bỏ qua đúng hai test GUI; các test nghiệp vụ, TCP, controller và server headless vẫn chạy. Không thay đổi kiến trúc hoặc logic sản phẩm trong đợt chốt này.
+
+## GĐ5: tài nguyên nhóm và thông báo
+
+```mermaid
+flowchart LR
+    Shell[AppShell / WorkspaceTabs] -->|ServiceLoader| Tabs[DocumentsTab / SchedulesTab / TasksTab]
+    Tabs --> LC[LearningController]
+    LC --> LS[LearningService client]
+    Bell[NotificationsPanel] --> NC[NotificationsController]
+    NC --> LS
+    LS --> Account[AccountService / transport v2]
+    Account --> Handler[LearningHandler]
+    Handler --> Service[LearningService server]
+    Service --> Repo[JdbcLearningRepository]
+    Repo --> SQLite[(SQLite)]
+    Service --> Files[FileTransfers / UUID.blob]
+    Scanner[studygroup-deadlines] --> Service
+    Service -->|hint sau commit| Subscribers[ClientSession đã đăng ký inbox]
+    Subscribers --> NC
+```
+
+Client dùng WorkspaceContext để truyền service, user ID và callback mất kết nối vào provider; view chỉ giữ Swing component/model. LearningController đọc form trên EDT, thực hiện gọi mạng/tính hash/đọc ghi tệp trên worker, rồi invokeLater kết quả. Epoch loại bỏ phản hồi của nhóm cũ. Đổi nhóm, mất mạng hoặc đóng cửa sổ hủy transfer; đóng MainController đóng ba provider và controller inbox. JFileChooser/Dialog chỉ chọn dữ liệu trên EDT, nội dung tệp được xử lý ở worker. Không thêm thư viện.
+
+Server LearningHandler giải mã DTO mới trong LearningData và gọi service. Tất cả tài nguyên yêu cầu đăng nhập, kiểm tra thành viên ngay trong transaction cùng thao tác metadata; nhóm lưu trữ chỉ đọc. Thành viên sửa lịch/việc, người tạo/người tải hoặc OWNER mới được xóa. Người được giao phải thuộc nhóm. Repository chứa toàn bộ SQL và dùng PreparedStatement; transaction BEGIN IMMEDIATE lấy quyền ghi trước khi kiểm tra để tránh nâng transaction đọc thành ghi trong SQLite WAL. Transaction được tuần tự hóa trong một repository; UNIQUE và khóa SQLite bảo vệ cả hai repository/quét đồng thời.
+
+### ER bổ sung của migration 5
+
+```mermaid
+erDiagram
+    study_groups ||--o{ documents : group_id
+    study_groups ||--o{ schedules : group_id
+    study_groups ||--o{ tasks : group_id
+    study_groups ||--o{ notifications : group_id
+    users ||--o{ documents : uploader_id
+    users ||--o{ schedules : creator_id
+    users ||--o{ tasks : creator_id
+    users o|--o{ tasks : assignee_id
+    users ||--o{ notifications : user_id
+    documents {
+        integer id PK
+        integer group_id FK
+        integer uploader_id FK
+        text name
+        integer size
+        text sha256
+        text storage_key UK
+        integer created_at
+    }
+    schedules {
+        integer id PK
+        integer group_id FK
+        integer creator_id FK
+        text title
+        integer starts_at
+        integer ends_at
+        text location
+        text notes
+        integer created_at
+    }
+    tasks {
+        integer id PK
+        integer group_id FK
+        integer creator_id FK
+        text title
+        text description
+        integer assignee_id FK "nullable"
+        integer due_at
+        text status
+        integer created_at
+        integer revision
+    }
+    notifications {
+        integer id PK
+        integer group_id FK
+        integer user_id FK
+        text kind
+        text title
+        integer entity_id
+        text dedup_key
+        integer created_at
+        integer read_at "nullable"
+    }
+```
+
+Bốn FK group_id đều cascade khi xóa nhóm. assignee_id là nullable và SET NULL khi xóa user. UNIQUE(user_id,dedup_key) ngăn thông báo trùng; entity_id là ID đa loại, **không** giả lập FK tới cả ba bảng. Xóa mục giữ thông báo lịch sử, xóa nhóm xóa thông báo. Index phục vụ group/id, lịch theo starts_at, deadline/status và inbox user/id/read_at. Không thay đổi bảng/schema 1–4.
+
+### Luồng truyền tệp
+
+1. Worker client tính SHA-256 rồi BEGIN. Server kiểm tra thành viên, kích thước, allowlist đuôi, tên an toàn; sinh UUID và giới hạn khối.
+2. CHUNK tuần tự, kiểm tra phiên sở hữu, offset và tổng byte; không giữ toàn bộ tệp trong RAM. Tệp tạm UUID.part nằm dưới thư mục cấu hình.
+3. COMMIT đủ byte/hash: đổi tên thành UUID.blob, lưu metadata và notification trong một DB transaction; nếu DB thất bại thì dọn blob vừa tạo.
+4. DOWNLOAD kiểm tra quyền từng khối. Client ghi tệp tạm ở thư mục đích, kiểm hash đầy đủ trước khi đổi tên; không ghi đè tệp đích đã tồn tại.
+5. Hủy/ngắt phiên/đóng server dọn upload đang mở; part cũ quá 5 phút và blob do server sinh không còn metadata quá 10 phút được dọn bởi worker bảo trì. Không quét xóa tệp tùy ý hoặc tệp còn metadata. Khoảng đệm tránh đụng commit đang diễn ra.
+
+File system và SQLite không có transaction chung: crash giữa đổi tên và DB commit có thể để lại blob mồ côi, được bảo trì dọn sau. Xóa nhóm cascade metadata; blob cũ được dọn tương tự. Không hỗ trợ resume upload. Quyền OS của thư mục dữ liệu phải dành riêng cho server. Allowlist đuôi không phải bộ quét nội dung độc hại.
+
+### Thông báo và deadline
+
+Notification được ghi cùng transaction tạo tài liệu/lịch/giao việc; gửi hint sau commit. Client đăng ký bằng NOTIFICATION_LIST (cũng đăng ký lại sau resume/reconnect). Server chỉ gửi type push mới tới kết nối đã opt-in, giữ client v2 cũ dùng auth/chat bình thường. Hint chỉ có changed=true; client tải inbox lại qua kiểm tra quyền. Controller gộp hint liên tiếp, có polling 30 giây dự phòng, phân trang và đánh dấu đọc riêng user. Số badge là tổng chưa đọc, không chỉ số dòng trang đầu.
+
+Scanner riêng chạy định kỳ deadline.scan.ms (mặc định 60.000), chọn tối đa 200 task đủ điều kiện chưa nhắc mỗi lượt. Không nhắc task DONE, quá hạn, nhóm lưu trữ hoặc người đã rời nhóm. Khóa bền vững gồm task ID/deadline/assignee/mốc 24h hoặc 1h; UNIQUE chống trùng khi restart hay hai scanner. Khi mở server trong khoảng <=1h chỉ sinh mốc 1h. Đổi hạn/người được giao tạo khóa nhắc mới.
+
+ChatServer đóng socket/worker trước khi đóng LearningService để không tạo upload sau cleanup. Service dừng scanner, dọn transfer và subscription. AdminService đọc thêm tổng tài liệu/công việc trong lượt tổng hợp 5 giây; ServerPanel hiển thị ở footer, không đổi DTO dashboard cũ hay log nội dung.
+
+### Cấu hình, kiểm chứng và giới hạn
+
+| Khóa mới | Mặc định |
+|---|---|
+| documents.directory | runtime/data/documents (đường dẫn tương đối theo file config) |
+| documents.max.bytes | 10485760; cho phép cấu hình 1 byte–1 GiB |
+| documents.extensions | pdf,txt,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,zip |
+| deadline.scan.ms | 60000; hợp lệ 100–3600000 ms |
+
+ServerConfig giữ các constructor cũ; cấu hình bổ sung không ghi đè server.properties người dùng. Tệp ngoài DB cần sao lưu cùng DB; nút backup hiện có vẫn chỉ tạo bản sao SQLite. Triển khai TLS/backup tự động vẫn thuộc GĐ8. Test, ảnh và checklist chi tiết: [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md).

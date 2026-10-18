@@ -1,6 +1,6 @@
-# Giao thức TCP v2 — Giai đoạn 1–4
+# Giao thức TCP v2 — Giai đoạn 1–5
 
-Nguồn chuẩn: `Message`, `MessageType`, `StudyRequests`, `StudyResponses`, `AuthJson` và dispatcher trong mã nguồn. Client và server phải cùng `protocolVersion = 2`.
+Nguồn chuẩn: `Message`, `MessageType`, `StudyRequests`, `StudyResponses`, `LearningData`, `AuthJson` và dispatcher trong mã nguồn. Client và server phải cùng `protocolVersion = 2`. GĐ5 chỉ thêm 16 type (tổng 50), không đổi envelope, codec, DTO cũ hoặc 29 mã lỗi hiện có.
 
 ## Khung và envelope
 
@@ -146,10 +146,10 @@ ERROR có `{code,message}` và có thể thêm `fields` (map tên ô → thông 
 | INVALID_CREDENTIALS | Tên đăng nhập hoặc mật khẩu không đúng |
 | ACCOUNT_LOCKED | Mật khẩu đúng nhưng tài khoản đang tạm khóa |
 | WEAK_PASSWORD / VALIDATION_FAILED | Mật khẩu yếu/dữ liệu không hợp lệ |
-| RATE_LIMITED | Giới hạn LOGIN/REGISTER theo IP hoặc chat theo user |
+| RATE_LIMITED | Giới hạn LOGIN/REGISTER theo IP, chat/tài nguyên theo user hoặc số upload đang mở |
 | GROUP_NOT_FOUND / INVALID_INVITE_CODE | Không có nhóm/mã mời không hợp lệ |
 | ALREADY_MEMBER / NOT_MEMBER | Đã tham gia/chưa hoặc không còn là thành viên |
-| NOT_OWNER | Thiếu quyền chủ nhóm/chủ tin nhắn |
+| NOT_OWNER | Thiếu quyền chủ nhóm/người tạo tài nguyên hoặc chủ tin nhắn |
 | GROUP_FULL / LIMIT_REACHED | Nhóm đầy/đạt số nhóm tối đa |
 | MESSAGE_TOO_LONG / MESSAGE_NOT_FOUND | Tin quá dài/tin không truy cập được |
 | EDIT_WINDOW_EXPIRED | Quá 15 phút sửa/xóa tin của mình |
@@ -160,10 +160,72 @@ Lỗi frame chưa biết requestId dùng `unavailable` nếu còn gửi được
 
 ## Tương thích và giới hạn phạm vi
 
-v2 không chấp nhận HELLO v1 hoặc giao thức dòng JOIN/MSG cũ. Dữ liệu cũ vẫn được migration giữ lại; mã UI/transport legacy chỉ để tham khảo và không được entry point gọi. GĐ3–4 dùng TCP hiện tại, chưa TLS; TLS/deploy/hardening thuộc GĐ8. Không có file, lịch học, quiz hoặc tính năng GĐ5+ trong danh sách này.
+v2 không chấp nhận HELLO v1 hoặc giao thức dòng JOIN/MSG cũ. Dữ liệu cũ vẫn được migration giữ lại; mã UI/transport legacy chỉ để tham khảo và không được entry point gọi. GĐ5 chỉ bổ sung các type/payload mới ở phần dưới, giữ envelope, framing và DTO cũ. Chưa có quiz, ghi chú hay TLS; TLS/deploy/hardening thuộc GĐ8.
 
 ## Đợt tái thiết kế giao diện
 
-Đợt chốt UI ngày 17/10/2026 chỉ sửa điều kiện chạy test GUI và tài liệu; giao thức v2 và schema giữ nguyên.
+Đợt chốt UI ngày 17/10/2026 chỉ sửa điều kiện chạy test GUI và tài liệu; giao thức v2 và schema giữ nguyên ở thời điểm đó.
 
-Giữ nguyên v2, 34 loại message và 29 mã lỗi. Không thêm message cho tab giữ chỗ hoặc dashboard. Dashboard quản trị là chức năng cục bộ của tiến trình server qua AdminService, không có giao thức quản trị từ xa. Ngắt phiên làm đóng TCP như mất kết nối thông thường; client tiếp tục HELLO / RESUME_SESSION và tải lại lịch sử. Khóa tài khoản thu hồi các token hiện có; RESUME_SESSION tiếp theo trả SESSION_EXPIRED theo quy tắc hiện hành.
+Tại thời điểm chốt UI, giữ nguyên v2, 34 loại message và 29 mã lỗi; GĐ5 sau đó thêm 16 type (tổng 50), không thêm mã lỗi. Dashboard quản trị là chức năng cục bộ của tiến trình server qua AdminService, không có giao thức quản trị từ xa. Ngắt phiên làm đóng TCP như mất kết nối thông thường; client tiếp tục HELLO / RESUME_SESSION và tải lại lịch sử. Khóa tài khoản thu hồi các token hiện có; RESUME_SESSION tiếp theo trả SESSION_EXPIRED theo quy tắc hiện hành.
+
+## Tài nguyên nhóm và thông báo — GĐ5
+
+Các yêu cầu bên dưới đều cần đăng nhập, trả cùng type/requestId. Timestamp dùng epoch milliseconds UTC; client hiển thị múi giờ máy. Group ID trỏ tới study_groups hiện có. Chỉ thành viên được xem/sửa; nhóm lưu trữ chỉ đọc; xóa cần người tạo/người tải hoặc OWNER. Mọi kiểm tra ở server, trong transaction SQLite cùng thao tác metadata.
+
+| Type | Payload yêu cầu | Payload phản hồi |
+|---|---|---|
+| DOCUMENT_UPLOAD_BEGIN | groupId, name, size, sha256 | uploadId, chunkBytes |
+| DOCUMENT_UPLOAD_CHUNK | uploadId, offset, data (base64) | received |
+| DOCUMENT_UPLOAD_COMMIT | uploadId | Document |
+| DOCUMENT_UPLOAD_CANCEL | uploadId | ok |
+| DOCUMENT_LIST | groupId, beforeId | items: Document[], nextCursor |
+| DOCUMENT_DOWNLOAD | groupId, id, offset | offset, data (base64), last, size, sha256 |
+| DOCUMENT_DELETE | groupId, id | ok |
+| SCHEDULE_SAVE | groupId, id, title, startsAt, endsAt, location, notes | Schedule |
+| SCHEDULE_LIST | groupId, from, to, beforeId | items: Schedule[], nextCursor |
+| SCHEDULE_DELETE | groupId, id | ok |
+| TASK_SAVE | groupId, id, title, description, assigneeId (nullable), dueAt, status | Task |
+| TASK_LIST | groupId, status (nullable), assigneeId (nullable), beforeId | items: Task[], nextCursor |
+| TASK_DELETE | groupId, id | ok |
+| NOTIFICATION_LIST | beforeId | items: Notification[], nextCursor, unreadCount |
+| NOTIFICATION_READ | id | ok |
+| NOTIFICATION_EVENT (push) | — | changed: true |
+
+- Document: id, groupId, name, uploaderId, uploaderName, size, sha256, createdAt. Không có đường dẫn lưu trữ server.
+- Schedule: id, groupId, creatorId, title, startsAt, endsAt, location, notes, createdAt.
+- Task: id, groupId, creatorId, title, description, assigneeId, assigneeName (nullable), dueAt, status, createdAt, revision.
+- Notification: id, groupId, kind, title, entityId, createdAt, readAt (nullable). kind: DOCUMENT_NEW, SCHEDULE_NEW, TASK_ASSIGNED, TASK_DUE.
+- SAVE: id=0 tạo mới, id>0 sửa. Tiêu đề 1–120 ký tự; notes/description tối đa 1.000; location tối đa 300. endsAt phải lớn hơn startsAt. Thời gian dương và không quá 01/01/2100 UTC. TaskStatus: TODO / IN_PROGRESS / DONE. Người được giao phải thuộc nhóm.
+- beforeId=0 lấy trang đầu; trang sau gửi nextCursor. Tối đa 20 mục, ID giảm dần; nextCursor=0 là hết. Với khung nhỏ, server giảm trang cho vừa max.message.bytes. Lịch lọc startsAt trong [from,to), khoảng truy vấn tối đa 366 ngày; client sắp xếp trang đã tải theo thời gian. Badge unreadCount đếm toàn bộ thông báo chưa đọc còn quyền truy cập, không chỉ trang hiện tại.
+- NOTIFICATION_READ chỉ đổi thông báo của chính người gọi còn là thành viên nhóm. Không tìm thấy thì trả ok để thao tác lặp an toàn.
+
+### Truyền tệp
+
+Mặc định 10 MiB/tệp; cấu hình documents.max.bytes, documents.directory, documents.extensions trong server.properties. Defaults nằm trong resource của server, file cấu hình bên ngoài chỉ cần khai báo phần muốn ghi đè. Đuôi mặc định: pdf, txt, doc, docx, ppt, pptx, xls, xlsx, png, jpg, jpeg, zip.
+
+1. Client tính SHA-256 bằng luồng nền; BEGIN gửi số byte thật và hash 64 ký tự hex chữ thường.
+2. Server trả uploadId UUID và chunkBytes (tối đa 16.384 byte, giảm theo kích thước frame).
+3. CHUNK gửi base64 của byte gốc, offset phải đúng số byte đã nhận. Không cho khối rỗng, lặp hoặc vượt kích thước khai báo.
+4. COMMIT chỉ thành công khi đủ byte và đúng hash. Metadata và thông báo tài liệu mới được commit cùng transaction.
+5. CANCEL hủy phần đang tải, không tạo metadata. Client hủy download bằng cách ngừng yêu cầu và xóa tệp tạm trên máy; chỉ đổi sang tên đích khi đủ byte/hash, không ghi đè tệp đã có.
+
+Upload gắn với user và kết nối TCP cụ thể; ngắt kết nối/hủy/đóng server dọn phần tạm. Mỗi user tối đa 2 upload đồng thời, toàn server 32; upload không hoạt động 5 phút hết hạn. Không hỗ trợ resume upload: khi mất kết nối phải tải lại. Tên hiển thị 1–160 ký tự, chuẩn hóa NFKC, thay ký tự điều khiển/ký tự tên Windows cấm bằng _, từ chối slash/backslash, '..', tên thiết bị và đuôi ngoài allowlist. Tên lưu trữ là UUID.blob do server sinh, không dùng tên/path từ client.
+
+Ví dụ tệp ASCII ba byte 'abc' (tài khoản/ID minh họa):
+
+```json
+{"type":"DOCUMENT_UPLOAD_BEGIN","requestId":"file-1","timestamp":1792281600000,"payload":{"groupId":1,"name":"notes.txt","size":3,"sha256":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"}}
+{"type":"DOCUMENT_UPLOAD_BEGIN","requestId":"file-1","timestamp":1792281600001,"payload":{"uploadId":"00000000-0000-0000-0000-000000000001","chunkBytes":16384}}
+{"type":"DOCUMENT_UPLOAD_CHUNK","requestId":"file-2","timestamp":1792281600002,"payload":{"uploadId":"00000000-0000-0000-0000-000000000001","offset":0,"data":"YWJj"}}
+{"type":"DOCUMENT_UPLOAD_COMMIT","requestId":"file-3","timestamp":1792281600003,"payload":{"uploadId":"00000000-0000-0000-0000-000000000001"}}
+{"type":"TASK_SAVE","requestId":"task-1","timestamp":1792281600004,"payload":{"groupId":1,"id":0,"title":"Ôn TCP","description":"","assigneeId":2,"dueAt":1792454400000,"status":"TODO"}}
+{"type":"NOTIFICATION_EVENT","requestId":"event:example","timestamp":1792281600005,"payload":{"changed":true}}
+```
+
+### Thông báo, tương thích và lỗi
+
+NOTIFICATION_LIST vừa tải inbox bền vững vừa đăng ký nhận hint realtime cho kết nối. Client cũ không gửi lệnh này nên không nhận type push mới. Client GĐ5 gọi lại sau LOGIN/RESUME_SESSION/reconnect và làm mới mỗi 30 giây; hint realtime chỉ yêu cầu tải lại các dòng đã được server kiểm tra quyền. Token hoặc nội dung tệp không xuất hiện trong hint.
+
+Thông báo mới được tạo cho thành viên khác người tạo khi có tài liệu/buổi học; giao việc thông báo người được giao. Scanner chạy riêng, mặc định 60 giây, tạo nhắc khi còn <=24 giờ hoặc <=1 giờ và chưa quá hạn/chưa DONE. Khi bắt đầu trong mốc 1 giờ chỉ sinh mốc 1h, không gửi bù cả 24h. Dedupe bền vững theo task ID + dueAt + assignee + mốc; thay deadline/người nhận tạo khóa mới. Mỗi lượt tối đa 200 task chưa thông báo; các lượt sau tiếp tục phần còn lại. UNIQUE(user_id,dedup_key) và transaction chống trùng khi quét đồng thời/restart.
+
+Dùng lại lỗi hiện có: NOT_MEMBER (không có quyền nhóm), NOT_OWNER (không có quyền xóa), VALIDATION_FAILED (metadata/thời gian/tên/hash/khối sai, mục đã mất), RATE_LIMITED (upload đang mở hoặc 120 thao tác tạo/sửa/xóa mỗi phút/user), MESSAGE_TOO_LARGE (khung không chứa nổi một mục), INTERNAL_ERROR (lỗi lưu trữ/tệp, không lộ chẩn đoán). Client cũ có thể tiếp tục tài khoản/chat; client GĐ5 cần server GĐ5 để dùng các tab mới.

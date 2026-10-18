@@ -1,3 +1,26 @@
+# Giai đoạn 5 — hoàn tất phần triển khai và kiểm chứng tự động
+
+Cập nhật 18/10/2026 (Asia/Saigon). Chỉ làm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel, Điểm yếu vẫn là placeholder.
+
+- `db31ed5`: thêm payload/message v2, cấu hình và migration 5 (bốn bảng mới, không sửa bảng cũ).
+- `9ea392f`: repository/service/TCP, truyền file chia khối, quyền nhóm, thông báo bền vững và bộ quét chống trùng; 10 test mới server ban đầu.
+- `3de9c91`: orphan cleanup, thứ tự shutdown, số liệu dashboard, thêm test GC.
+- `b658260`: chặn tên Unicode vượt giới hạn sau NFKC và bổ sung test.
+- `5a83f1b`: ba provider ServiceLoader, client controller/service, tiến trình/hủy file và inbox; ba test client TCP/controller.
+- `29dd3fc`: UiPreview GĐ5 và 24 ảnh cuối đã mở xem từng ảnh.
+- `6e0053e`: dọn dòng trắng thừa cuối sáu file mới, không thay logic/assertion.
+- Commit tài liệu chốt chứa PROTOCOL/ARCHITECTURE, PHASE5_VERIFICATION, README, AGENTS và mục tiến độ này; lấy hash bằng git log.
+
+Đã kiểm chứng:
+- `mvn -B -ntp clean package` có display kết thúc 11:06:41 ngày 18/10: **81 đạt / 0 bỏ qua / 0 lỗi** (common 8, server 57, client 16).
+- Lệnh thêm `-Djava.awt.headless=true` kết thúc 11:10:19: **79 đạt / 2 bỏ qua / 0 lỗi**; đúng DashboardFlowTest và LauncherSmokeTest. Đã đọc log và XML Surefire; 67 test cũ giữ nguyên.
+- TCP thật và controller: file/chunk/hash/progress/cancel, hai tài khoản giao việc và nhận thông báo realtime, offline/login/resume; scanner đồng thời/restart không trùng; kiểm tra quyền người ngoài nhóm. 14 test mới.
+- 24 ảnh production view, đủ Tệp/Lịch/Việc × rỗng/có dữ liệu × sáng/tối × 100%/150%, khung 1280×720; header/bộ lọc/bảng/nút cuối khung và trạng thái quá hạn đọc được.
+- Đối chiếu 42 file được bảo vệ với e27be8a không có thay đổi. AuthFrame/AuthPanel, DTO cũ, codec/frame và test cũ giữ nguyên; UiPreview chỉ thêm chế độ GĐ5. Không thêm dependency, không ghi đè cấu hình hoặc xóa runtime.
+
+Không còn phần code đang làm dở trong phạm vi được giao. Chờ người dùng chạy checklist ở [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md). Chưa nghiệm thu bằng chuột/bàn phím/file chooser/DPI Windows thật, đa màn hình hoặc Linux/VPS. Upload chưa resume, backup dashboard chỉ gồm DB (phải sao lưu thêm blob), nội dung tab dùng Làm mới; các giới hạn khác ghi rõ trong báo cáo. Không triển khai Ghi chú/Duel/Điểm yếu hoặc sang GĐ6.
+
+---
 # Tiến độ đợt tái thiết kế giao diện
 
 Cập nhật 17/10/2026 (Asia/Saigon). Hoàn tất phạm vi MainFrame/AppShell và ServerFrame; dừng để người dùng kiểm tra. Giữ nguyên AuthFrame, protocol và test cũ; các tab GĐ5–6 chỉ là placeholder.

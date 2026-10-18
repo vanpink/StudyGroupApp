@@ -59,7 +59,7 @@ Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và gh
 - [x] Giai đoạn 1-2: giao thức length-prefixed + server lõi + SQLite
 - [x] Giai đoạn 3: tài khoản (đăng ký, đăng nhập, ẩn/hiện mật khẩu, ghi nhớ phiên)
 - [x] Giai đoạn 4: nhóm học, chat realtime, presence, tin nhắn riêng
-- [ ] Giai đoạn 5: tài liệu (gửi file theo chunk), lịch học, công việc, ghi chú, thông báo
+- [x] Giai đoạn 5 (phạm vi 18/10/2026): tài liệu theo chunk, lịch học, công việc/deadline, thông báo; Ghi chú vẫn là placeholder theo yêu cầu
 - [ ] Giai đoạn 6: Cuộc đua quiz (Study Duel) + bản đồ điểm yếu + ghép gia sư đồng đẳng
 - [ ] Giai đoạn 7: hoàn thiện giao diện client
 - [ ] Giai đoạn 8: TLS, bảo mật, sao lưu, deploy lên VPS
@@ -69,3 +69,5 @@ Kiểm chứng GĐ3–4 ngày 15/10/2026: `mvn clean package` đạt 59/59 test 
 Kiểm chứng đợt tái thiết kế MainFrame/AppShell và ServerFrame ngày 17/10/2026: `mvn clean package` đạt 67/67 test (59 cũ + 8 mới, 0 lỗi/bỏ qua); đã mở server GUI + 2 client trong test TCP/controller, kiểm tra ngắt/nối lại, count và audit log; đã xem 120 ảnh sáng/tối, 3 khung, DPI 100%/150%. AuthFrame và protocol giữ nguyên. Chi tiết giới hạn tương tác thật và checklist ở `docs/UI_REDESIGN_VERIFICATION.md`. Chưa tick toàn bộ GĐ7: các tab GĐ5–6 vẫn là placeholder và chưa nghiệm thu thủ công trên máy người dùng; chưa triển khai GĐ8.
 
 Chốt kiểm chứng ngày 17/10/2026: DashboardFlowTest dùng assumption khi headless. `mvn -B -ntp clean package -Djava.awt.headless=true` đạt 65 test, bỏ qua có chủ đích 2 test GUI (DashboardFlowTest và LauncherSmokeTest), 0 lỗi; lệnh không ép headless trên máy có display đạt 67/67, 0 bỏ qua/lỗi. Không sửa mã sản phẩm hoặc test khác. Mẫu nghiệm thu thủ công chưa được điền kết quả cụ thể, nên các mục chưa xác nhận trong báo cáo vẫn giữ nguyên. Dừng chờ người dùng xác nhận, chưa bắt đầu GĐ5.
+
+Kiểm chứng GĐ5 ngày 18/10/2026 theo yêu cầu tiếp theo: migration 5 thêm bốn bảng, protocol v2 thêm 16 type (tổng 50), ba tab ServiceLoader và inbox/deadline bền vững. `mvn -B -ntp clean package` có display đạt 81/81 (67 cũ + 14 mới), 0 lỗi/bỏ qua; headless đạt 79, bỏ qua đúng 2 test GUI, 0 lỗi. Đã chạy hai client TCP/controller: file đúng SHA-256, thông báo realtime/offline và resume; quét deadline đồng thời/restart không trùng. Đã mở xem đủ 24 ảnh tab mới sáng/tối, rỗng/có dữ liệu, 1280×720 ở JVM scale 100%/150%. AuthFrame/AuthPanel, DTO/codec và test cũ giữ nguyên. Chi tiết giới hạn (chưa thao tác chuột/bàn phím/DPI Windows thật, backup DB chưa gồm blob), commit và checklist ở `docs/PHASE5_VERIFICATION.md`, `docs/PROGRESS.md`. Ghi chú/Duel/Điểm yếu vẫn là placeholder. Dừng chờ người dùng kiểm tra, không chuyển GĐ6.

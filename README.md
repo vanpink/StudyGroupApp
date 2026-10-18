@@ -1,6 +1,6 @@
-# StudyGroupApp — Giai đoạn 1–4
+# StudyGroupApp — Giai đoạn 1–5
 
-Ứng dụng Java TCP Client–Server: tài khoản, nhóm học, chat nhóm/tin nhắn riêng, presence và khôi phục phiên. Maven gồm common, server và client (Swing + FlatLaf). SQLite chỉ được truy cập từ server.
+Ứng dụng Java TCP Client–Server: tài khoản, nhóm học, chat nhóm/tin nhắn riêng, presence, tài liệu, lịch học, công việc/deadline và thông báo. Maven gồm common, server và client (Swing + FlatLaf). SQLite chỉ được truy cập từ server.
 
 ## Chạy trên Windows
 
@@ -25,11 +25,15 @@ Trong IntelliJ, mở pom.xml gốc như Maven Project, Project SDK 17+. Chạy S
 
 Chọn Ghi nhớ đăng nhập để lưu duy nhất token trên máy. Đóng/mở lại ứng dụng sẽ RESUME_SESSION; nút Đăng xuất thu hồi token. Mất kết nối hiện banner và tự thử lại. Hai tài khoản cần cùng nhóm để nhắn riêng.
 
+Trong nhóm, mở **Tệp** để tải lên/tải xuống (có tiến trình và Hủy), **Lịch** để tạo buổi học và lọc ngày/tuần, **Việc** để giao việc, đặt hạn và đổi trạng thái qua Sửa. Chuông ở góc trên mở thông báo, có số chưa đọc và Đánh dấu đã đọc. Chỉ người tạo hoặc chủ nhóm được xóa tài nguyên; nhóm lưu trữ chỉ đọc. Bấm Làm mới để lấy thay đổi nội dung từ thành viên khác.
+
 ## Cấu hình và dữ liệu
 
 - `client.properties`: server.host, server.port, connect.timeout.ms, request.timeout.ms, theme (light/dark).
 - `server.properties`: địa chỉ/cổng, DB/log, timeout, giới hạn kết nối/rate limit/nhóm. Đường dẫn tương đối tính từ thư mục chứa config server.
 - DB mặc định: `runtime/data/studygroup.db`; log: `runtime/logs`. Không commit dữ liệu runtime hoặc token.
+- Tệp nhóm lưu ngoài DB, mặc định `runtime/data/documents`; `documents.max.bytes=10485760` (10 MiB), `documents.extensions=pdf,txt,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,zip`, `deadline.scan.ms=60000`. Đổi thư mục bằng `documents.directory`. Các mặc định mới nằm trong JAR; không cần ghi đè file cấu hình đang dùng.
+- Sao lưu ở dashboard hiện chỉ sao lưu SQLite. Để có bản sao đầy đủ cả tài liệu, dừng server và sao lưu thêm thư mục `documents.directory`; khi khôi phục phải dùng DB và thư mục tệp tương ứng.
 - Token nhớ phiên: `${user.home}/.studygroup/session-<hash-endpoint>.properties`.
 - Không có src/ ở gốc để chạy riêng; code nằm trong ba module.
 
@@ -38,15 +42,16 @@ Trên Linux: `java -jar server/target/server.jar --headless --config server.prop
 ## Tài liệu và kiểm thử
 
 - [PROTOCOL.md](docs/PROTOCOL.md): đầy đủ message, mã lỗi và ví dụ v2.
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): tầng, luồng đăng nhập/chat/presence, ER schema 4.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): tầng, luồng đăng nhập/chat/presence/tài nguyên, ER schema 5.
 - [PHASE3_4_VERIFICATION.md](docs/PHASE3_4_VERIFICATION.md): kết quả kiểm chứng, giới hạn và checklist chạy tay.
+- [PHASE5_VERIFICATION.md](docs/PHASE5_VERIFICATION.md): test GĐ5, ảnh ba tab và checklist thử thủ công.
 - [AGENTS.md](AGENTS.md): quy ước và tiến độ.
 
 `mvn clean package` chạy bộ test với SQLite tạm và TCP localhost, không xóa runtime; cần quyền mở socket localhost. Khi không có display, DashboardFlowTest và LauncherSmokeTest được bỏ qua có chủ đích bằng JUnit assumption. Dùng `mvn -B -ntp clean package -Djava.awt.headless=true` để kiểm tra chế độ này. Muốn chạy cả hai test cửa sổ thật, dùng desktop hoặc display ảo và chạy `mvn -B -ntp clean package` không ép headless. Test server headless vẫn chạy trong JVM riêng; server triển khai không cần màn hình.
 
 ## Giao diện mới
 
-MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..7 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Các tab Tệp/Lịch/Việc/Ghi chú/Duel/Điểm yếu là vùng giữ chỗ, chưa triển khai nghiệp vụ.
+MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..7 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Tệp/Lịch/Việc được đăng ký qua ServiceLoader; Ghi chú/Duel/Điểm yếu vẫn là vùng giữ chỗ.
 
 ServerApplication nhận --gui hoặc --headless; mặc định tự chọn theo môi trường có màn hình. Dashboard cập nhật mỗi giây, DB tổng hợp mỗi 5 giây, có ngắt kết nối, khóa/mở khóa và sao lưu. Đọc [DEPLOY.md](docs/DEPLOY.md) và [UI_REDESIGN_VERIFICATION.md](docs/UI_REDESIGN_VERIFICATION.md).
 
