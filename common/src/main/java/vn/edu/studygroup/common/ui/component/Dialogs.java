@@ -1,5 +1,6 @@
 package vn.edu.studygroup.common.ui.component;
 
+import vn.edu.studygroup.common.ui.theme.AppTheme;
 import javax.swing.*;
 import java.awt.*;
 import java.util.function.BooleanSupplier;
@@ -17,8 +18,8 @@ public final class Dialogs {
     }
     /** Also used by the visual harness, so screenshots render production dialog content. */
     public static JPanel content(String title,JComponent body,JButton cancel,JButton ok){
-        JPanel root=Ui.surface(new BorderLayout(0,24),"surface",24);root.add(Ui.label(title,18,"text"),BorderLayout.NORTH);
-        root.add(body,BorderLayout.CENTER);JPanel buttons=Ui.panel(new FlowLayout(FlowLayout.RIGHT,8,0));buttons.add(cancel);buttons.add(ok);root.add(buttons,BorderLayout.SOUTH);return root;
+        JPanel root=Ui.surface(new BorderLayout(0,AppTheme.XL),"surface",AppTheme.XL);root.add(Ui.label(title,AppTheme.TITLE,"text"),BorderLayout.NORTH);
+        root.add(body,BorderLayout.CENTER);JPanel buttons=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S,0));buttons.add(cancel);buttons.add(ok);root.add(buttons,BorderLayout.SOUTH);return root;
     }
-    public static boolean confirm(Component owner,String title,String consequence,String action){return show(owner,title,Ui.label(consequence,12,"text"),action,true,()->true);}
+    public static boolean confirm(Component owner,String title,String consequence,String action){return show(owner,title,Ui.label(consequence,AppTheme.CAPTION,"text"),action,true,()->true);}
 }

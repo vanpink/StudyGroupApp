@@ -4,6 +4,7 @@ import vn.edu.studygroup.client.network.LegacyTextClient;
 import vn.edu.studygroup.client.ui.Style;
 import vn.edu.studygroup.common.protocol.Protocol;
 import vn.edu.studygroup.common.protocol.Course;
+import vn.edu.studygroup.common.ui.theme.AppTheme;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -22,27 +23,27 @@ public class ClientFrame extends JFrame {
     private final JButton historyButton = Style.button("Xem lịch sử", false);
     private final JTextArea chatArea = Style.textArea();
     private final JTextArea historyArea = Style.textArea();
-    private final JLabel statusLabel = Style.label("Kết nối để chọn học phần và bắt đầu trao đổi.", 12, false);
-    private final JLabel connectionLabel = Style.label("Chưa kết nối", 12, false);
+    private final JLabel statusLabel = Style.label("Kết nối để chọn học phần và bắt đầu trao đổi.",AppTheme.CAPTION,false);
+    private final JLabel connectionLabel = Style.label("Chưa kết nối",AppTheme.CAPTION,false);
     private final JTabbedPane tabs = Style.tabs();
     private final DefaultListModel<Course> courseModel = new DefaultListModel<>();
     private final JList<Course> courseList = new JList<>(courseModel);
     private final JButton createChannelButton = Style.button("+ Thêm học phần", true);
     private final JButton refreshChannelsButton = Style.button("Làm mới", false);
     private final JButton completeCourseButton = Style.button("Bổ sung thông tin", false);
-    private final JLabel channelLabel = Style.label("Phòng chung", 26, true);
-    private final JLabel courseHint = Style.label("Trao đổi chung với mọi người", 12, false);
+    private final JLabel channelLabel = Style.label("Phòng chung",AppTheme.TITLE,true);
+    private final JLabel courseHint = Style.label("Trao đổi chung với mọi người",AppTheme.CAPTION,false);
     private final JTextArea classLabel = detailValue();
     private final JTextArea lecturerLabel = detailValue();
     private final JTextArea schoolLabel = detailValue();
-    private final JPanel detailsPanel = Style.panel(new GridLayout(1, 3, 24, 0));
-    private final JLabel listHint = Style.label("Kết nối để tải danh sách", 12, false);
+    private final JPanel detailsPanel = Style.panel(new GridLayout(1, 3,AppTheme.XL, 0));
+    private final JLabel listHint = Style.label("Kết nối để tải danh sách",AppTheme.CAPTION,false);
     private final JComboBox<Integer> starsBox = new JComboBox<>(new Integer[]{1, 2, 3, 4, 5});
     private final JTextField reviewField = new JTextField();
     private final JButton rateButton = Style.button("Lưu đánh giá", true);
     private final JButton reviewsButton = Style.button("Làm mới", false);
     private final JTextArea reviewsArea = Style.textArea();
-    private final JLabel reviewSummary = Style.label("Chưa tải đánh giá", 22, true);
+    private final JLabel reviewSummary = Style.label("Chưa tải đánh giá",AppTheme.TITLE,true);
     private Course currentCourse = Course.general();
     private String currentChannel = Protocol.DEFAULT_CHANNEL;
     private boolean courseBusy;
@@ -58,18 +59,18 @@ public class ClientFrame extends JFrame {
     public ClientFrame() {
         setTitle("StudyGroup · Học phần của bạn");
         setSize(1120, 760);
-        setMinimumSize(new Dimension(960, 700));
+        setMinimumSize(new Dimension(AppTheme.LEGACY_WINDOW_WIDTH,AppTheme.LEGACY_WINDOW_HEIGHT));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-        JPanel root = new JPanel(new BorderLayout(0, 18));
-        root.setBorder(new EmptyBorder(0, 0, 8, 0));
+        JPanel root = new JPanel(new BorderLayout(0,AppTheme.L));
+        root.setBorder(new EmptyBorder(0, 0,AppTheme.S, 0));
         root.add(createTopBar(), BorderLayout.NORTH);
-        JPanel body = Style.panel(new BorderLayout(20, 0));
-        body.setBorder(new EmptyBorder(0, 20, 0, 20));
+        JPanel body = Style.panel(new BorderLayout(AppTheme.XL, 0));
+        body.setBorder(new EmptyBorder(0,AppTheme.XL, 0,AppTheme.XL));
         body.add(createCourseSidebar(), BorderLayout.WEST);
         body.add(createChatPanel(), BorderLayout.CENTER);
         root.add(body, BorderLayout.CENTER);
-        statusLabel.setBorder(new EmptyBorder(0, 24, 2, 24));
+        statusLabel.setBorder(new EmptyBorder(0,AppTheme.XL,AppTheme.XS,AppTheme.XL));
         statusLabel.setForeground(Style.MUTED);
         root.add(statusLabel, BorderLayout.SOUTH);
         setContentPane(root);
@@ -106,14 +107,14 @@ public class ClientFrame extends JFrame {
 
     private JPanel createTopBar() {
         JPanel bar = Style.surface(new BorderLayout());
-        bar.setBorder(new EmptyBorder(16, 24, 16, 24));
+        bar.setBorder(new EmptyBorder(AppTheme.L,AppTheme.XL,AppTheme.L,AppTheme.XL));
         JPanel brand = Style.panel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        brand.add(Style.label("StudyGroup", 22, true));
-        JLabel subtitle = Style.label("   /   Góc học tập", 13, false);
+        brand.add(Style.label("StudyGroup",AppTheme.TITLE,true));
+        JLabel subtitle = Style.label("   /   Góc học tập",AppTheme.SMALL,false);
         subtitle.setForeground(Style.MUTED);
         brand.add(subtitle);
         bar.add(brand, BorderLayout.WEST);
-        JPanel actions = Style.panel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
+        JPanel actions = Style.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S, 0));
         actions.add(connectionLabel);
         actions.add(connectButton);
         actions.add(disconnectButton);
@@ -122,29 +123,29 @@ public class ClientFrame extends JFrame {
     }
 
     private JPanel createCourseSidebar() {
-        JPanel sidebar = Style.surface(new BorderLayout(0, 18));
-        sidebar.setPreferredSize(new Dimension(264, 0));
-        JPanel heading = Style.panel(new BorderLayout(0, 10));
+        JPanel sidebar = Style.surface(new BorderLayout(0,AppTheme.L));
+        sidebar.setPreferredSize(new Dimension(AppTheme.LEGACY_SIDEBAR_WIDTH,0));
+        JPanel heading = Style.panel(new BorderLayout(0,AppTheme.S));
         JPanel row = Style.panel(new BorderLayout());
-        row.add(Style.label("Học phần", 17, true), BorderLayout.WEST);
+        row.add(Style.label("Học phần",AppTheme.TITLE,true), BorderLayout.WEST);
         row.add(refreshChannelsButton, BorderLayout.EAST);
         heading.add(row, BorderLayout.NORTH);
         listHint.setForeground(Style.MUTED);
         heading.add(listHint, BorderLayout.SOUTH);
         sidebar.add(heading, BorderLayout.NORTH);
         courseList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        courseList.setFixedCellHeight(94);
+        courseList.setFixedCellHeight(AppTheme.LEGACY_COURSE_ROW);
         courseList.setFixedCellWidth(208);
-        courseList.setBackground(Color.WHITE);
+        courseList.setBackground(AppTheme.color("surface"));
         courseList.setCellRenderer((list, course, index, selected, focus) -> {
-            JPanel rowPanel = new JPanel(new GridLayout(3, 1, 0, 3));
-            rowPanel.setBackground(selected ? Style.SOFT : Color.WHITE);
+            JPanel rowPanel = new JPanel(new GridLayout(3, 1, 0,AppTheme.XS));
+            rowPanel.setBackground(selected ? Style.SOFT : AppTheme.color("surface"));
             rowPanel.setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, selected ? 3 : 0, 1, 0, selected ? Style.BLUE : Style.LINE),
-                    new EmptyBorder(12, 12, 12, 8)));
-            JLabel subject = Style.label(course.id.equals(Protocol.DEFAULT_CHANNEL) ? "Phòng chung" : course.subject, 14, true);
-            JLabel className = Style.label(course.className.isEmpty() ? "Trao đổi chung" : "Lớp " + course.className, 12, false);
-            JLabel school = Style.label(course.school.isEmpty() ? "" : course.school, 11, false);
+                    new EmptyBorder(AppTheme.M,AppTheme.M,AppTheme.M,AppTheme.S)));
+            JLabel subject = Style.label(course.id.equals(Protocol.DEFAULT_CHANNEL) ? "Phòng chung" : course.subject,AppTheme.BODY,true);
+            JLabel className = Style.label(course.className.isEmpty() ? "Trao đổi chung" : "Lớp " + course.className,AppTheme.CAPTION,false);
+            JLabel school = Style.label(course.school.isEmpty() ? "" : course.school,AppTheme.CAPTION,false);
             className.setForeground(Style.MUTED); school.setForeground(Style.MUTED);
             rowPanel.add(subject); rowPanel.add(className); rowPanel.add(school);
             rowPanel.setToolTipText(course.subject + " · " + course.className + " · " + course.lecturer + " · " + course.school);
@@ -158,9 +159,9 @@ public class ClientFrame extends JFrame {
     }
 
     private JPanel createChatPanel() {
-        JPanel main = Style.panel(new BorderLayout(0, 16));
-        JPanel heading = Style.surface(new BorderLayout(0, 14));
-        JPanel title = Style.panel(new BorderLayout(12, 6));
+        JPanel main = Style.panel(new BorderLayout(0,AppTheme.L));
+        JPanel heading = Style.surface(new BorderLayout(0,AppTheme.L));
+        JPanel title = Style.panel(new BorderLayout(AppTheme.M,AppTheme.S));
         title.add(channelLabel, BorderLayout.CENTER);
         title.add(completeCourseButton, BorderLayout.EAST);
         courseHint.setForeground(Style.MUTED);
@@ -171,9 +172,9 @@ public class ClientFrame extends JFrame {
         detailsPanel.add(detail("TRƯỜNG", schoolLabel));
         heading.add(detailsPanel, BorderLayout.CENTER);
         main.add(heading, BorderLayout.NORTH);
-        JPanel comments = Style.surface(new BorderLayout(0, 12));
+        JPanel comments = Style.surface(new BorderLayout(0,AppTheme.M));
         JPanel commentsHeading = Style.panel(new BorderLayout());
-        JLabel commentHint = Style.label("Trao đổi, đặt câu hỏi và chia sẻ tài liệu.", 12, false);
+        JLabel commentHint = Style.label("Trao đổi, đặt câu hỏi và chia sẻ tài liệu.",AppTheme.CAPTION,false);
         commentHint.setForeground(Style.MUTED);
         commentsHeading.add(commentHint, BorderLayout.CENTER);
         commentsHeading.add(historyButton, BorderLayout.EAST);
@@ -184,7 +185,7 @@ public class ClientFrame extends JFrame {
         Style.input(messageField);
         messageField.setToolTipText("Viết bình luận, nhấn Enter để gửi (tối đa 2000 ký tự)");
         messageField.getAccessibleContext().setAccessibleName("Bình luận");
-        JPanel composer = Style.panel(new BorderLayout(10, 0));
+        JPanel composer = Style.panel(new BorderLayout(AppTheme.S, 0));
         composer.add(messageField, BorderLayout.CENTER);
         composer.add(sendButton, BorderLayout.EAST);
         comments.add(composer, BorderLayout.SOUTH);
@@ -203,8 +204,8 @@ public class ClientFrame extends JFrame {
     }
 
     private JPanel detail(String title, JTextArea value) {
-        JPanel panel = Style.panel(new BorderLayout(0, 6));
-        JLabel caption = Style.label(title, 10, true);
+        JPanel panel = Style.panel(new BorderLayout(0,AppTheme.S));
+        JLabel caption = Style.label(title,AppTheme.CAPTION,true);
         caption.setForeground(Style.MUTED);
         panel.add(caption, BorderLayout.NORTH);
         JScrollPane scroll = Style.scroll(value);
@@ -214,33 +215,33 @@ public class ClientFrame extends JFrame {
     }
 
     private JPanel createReviewsPanel() {
-        JPanel panel = Style.surface(new BorderLayout(0, 10));
-        JPanel heading = Style.panel(new BorderLayout(12, 4));
+        JPanel panel = Style.surface(new BorderLayout(0,AppTheme.S));
+        JPanel heading = Style.panel(new BorderLayout(AppTheme.M,AppTheme.XS));
         heading.add(reviewSummary, BorderLayout.CENTER);
         heading.add(reviewsButton, BorderLayout.EAST);
-        JLabel note = Style.label("Cảm nhận từ những người đã học môn này", 12, false);
+        JLabel note = Style.label("Cảm nhận từ những người đã học môn này",AppTheme.CAPTION,false);
         note.setForeground(Style.MUTED);
         heading.add(note, BorderLayout.SOUTH);
         panel.add(heading, BorderLayout.NORTH);
         JScrollPane reviews = Style.scroll(reviewsArea);
         reviews.setBorder(null);
         panel.add(reviews, BorderLayout.CENTER);
-        JPanel form = Style.panel(new BorderLayout(0, 6));
+        JPanel form = Style.panel(new BorderLayout(0,AppTheme.S));
         form.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Style.LINE));
-        JLabel caption = Style.label("Nhận xét của bạn", 12, true);
-        caption.setBorder(new EmptyBorder(12, 0, 0, 0));
+        JLabel caption = Style.label("Nhận xét của bạn",AppTheme.CAPTION,true);
+        caption.setBorder(new EmptyBorder(AppTheme.M, 0, 0, 0));
         caption.setLabelFor(reviewField);
         form.add(caption, BorderLayout.NORTH);
-        JPanel row = Style.panel(new BorderLayout(8, 0));
+        JPanel row = Style.panel(new BorderLayout(AppTheme.S, 0));
         Style.input(reviewField);
         row.add(reviewField, BorderLayout.CENTER);
-        JPanel actions = Style.panel(new BorderLayout(8, 0));
-        starsBox.setPreferredSize(new Dimension(80, 38));
+        JPanel actions = Style.panel(new BorderLayout(AppTheme.S, 0));
+        starsBox.setPreferredSize(new Dimension(AppTheme.LEGACY_ACTION_WIDTH,AppTheme.COMPOSER_MIN_HEIGHT));
         starsBox.setToolTipText("Chọn số sao từ 1 đến 5");
         starsBox.setRenderer((list, value, index, selected, focus) -> {
-            JLabel label = Style.label("  " + value + " sao", 13, false);
+            JLabel label = Style.label("  " + value + " sao",AppTheme.SMALL,false);
             label.setOpaque(true);
-            label.setBackground(selected ? Style.SOFT : Color.WHITE);
+            label.setBackground(selected ? Style.SOFT : AppTheme.color("surface"));
             return label;
         });
         starsBox.getAccessibleContext().setAccessibleName("Số sao đánh giá");
@@ -248,7 +249,7 @@ public class ClientFrame extends JFrame {
         actions.add(rateButton, BorderLayout.EAST);
         row.add(actions, BorderLayout.EAST);
         form.add(row, BorderLayout.CENTER);
-        JLabel hint = Style.label("Gửi lại để cập nhật đánh giá của bạn.", 11, false);
+        JLabel hint = Style.label("Gửi lại để cập nhật đánh giá của bạn.",AppTheme.CAPTION,false);
         hint.setForeground(Style.MUTED);
         form.add(hint, BorderLayout.SOUTH);
         panel.add(form, BorderLayout.SOUTH);
@@ -256,8 +257,8 @@ public class ClientFrame extends JFrame {
     }
 
     private void showConnectionDialog() {
-        JPanel form = Style.panel(new GridLayout(3, 1, 0, 14));
-        form.setPreferredSize(new Dimension(380, 225));
+        JPanel form = Style.panel(new GridLayout(3, 1, 0,AppTheme.L));
+        form.setPreferredSize(new Dimension(AppTheme.GROUP_FORM_WIDTH,AppTheme.LEGACY_FORM_HEIGHT));
         form.add(Style.field("Tên của bạn", nameField));
         form.add(Style.field("Địa chỉ máy chủ", hostField));
         form.add(Style.field("Cổng", portField));
@@ -273,8 +274,8 @@ public class ClientFrame extends JFrame {
         JTextField school = new JTextField();
         subject.setName("courseSubject"); className.setName("courseClass");
         lecturer.setName("courseLecturer"); school.setName("courseSchool");
-        JPanel form = Style.panel(new GridLayout(4, 1, 0, 14));
-        form.setPreferredSize(new Dimension(440, 300));
+        JPanel form = Style.panel(new GridLayout(4, 1, 0,AppTheme.L));
+        form.setPreferredSize(new Dimension(AppTheme.FORM_WIDTH,AppTheme.LEGACY_DETAIL_HEIGHT));
         form.add(Style.field("Tên môn học", subject));
         form.add(Style.field("Lớp học phần", className));
         form.add(Style.field("Giảng viên", lecturer));

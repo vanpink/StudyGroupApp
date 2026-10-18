@@ -20,20 +20,20 @@ public final class MainPanel extends JPanel {
     public record MessageRow(ChatMessageDto message, Delivery delivery, String failure) { }
     public record GroupForm(String name, String description, String courseCode) { }
     public final JTextField search = new JTextField();
-    public final JButton create = Style.authButton("+  Tạo nhóm", true);
-    public final JButton join = Style.authButton("Tham gia bằng mã", false);
-    public final JButton settings = Style.authButton("Cài đặt nhóm", false);
-    public final JButton send = Style.authButton("Gửi", true);
-    public final JButton logout = Style.authButton("Đăng xuất", false);
-    public final JButton theme = Style.authButton("Sáng / Tối", false);
-    public final JButton newMessages = Style.authButton("Có tin mới ↓", false);
-    public final JLabel title = Style.authLabel("Không gian học tập", 22, "title");
-    public final JLabel subtitle = Style.authLabel("Chọn nhóm hoặc tạo nhóm để bắt đầu", 12, "muted");
-    public final JLabel banner = Style.authLabel(" ", 12, "muted");
-    public final JLabel typing = Style.authLabel(" ", 12, "muted");
-    public final JLabel toast = Style.authLabel(" ", 12, "success");
-    public final JLabel historyStatus = Style.authLabel(" ", 11, "muted");
-    public final JLabel memberCaption = Style.authLabel("THÀNH VIÊN", 11, "muted");
+    public final JButton create = Ui.button("+  Tạo nhóm",null,"primary");
+    public final JButton join = Ui.button("Tham gia bằng mã",null,"secondary");
+    public final JButton settings = Ui.button("Cài đặt nhóm",null,"secondary");
+    public final JButton send = Ui.button("Gửi",null,"primary");
+    public final JButton logout = Ui.button("Đăng xuất",null,"secondary");
+    public final JButton theme = Ui.button("Sáng / Tối",null,"secondary");
+    public final JButton newMessages = Ui.button("Có tin mới ↓",null,"secondary");
+    public final JLabel title = Ui.label("Không gian học tập",AppTheme.TITLE,"text");
+    public final JLabel subtitle = Ui.label("Chọn nhóm hoặc tạo nhóm để bắt đầu",AppTheme.CAPTION,"muted");
+    public final JLabel banner = Ui.label(" ",AppTheme.CAPTION,"muted");
+    public final JLabel typing = Ui.label(" ",AppTheme.CAPTION,"muted");
+    public final JLabel toast = Ui.label(" ",AppTheme.CAPTION,"success");
+    public final JLabel historyStatus = Ui.label(" ",AppTheme.CAPTION,"muted");
+    public final JLabel memberCaption = Ui.label("THÀNH VIÊN",AppTheme.CAPTION,"muted");
     public final JTextArea composer = new JTextArea(3, 20);
     public final DefaultListModel<GroupDto> groupModel = new DefaultListModel<>();
     public final DefaultListModel<Conversation> conversationModel = new DefaultListModel<>();
@@ -52,9 +52,9 @@ public final class MainPanel extends JPanel {
 
     public MainPanel(UserDto user) {
         super(new BorderLayout()); currentUser = user.id(); setName("mainPanel"); putClientProperty("studygroup.role", "surface");
-        groups.setCellRenderer(new GroupRenderer()); groups.setFixedCellHeight(52);
-        conversations.setCellRenderer(new ConversationRenderer()); conversations.setFixedCellHeight(48);
-        members.setCellRenderer(new MemberRenderer()); members.setFixedCellHeight(42);
+        groups.setCellRenderer(new GroupRenderer()); groups.setFixedCellHeight(AppTheme.GROUP_ROW);
+        conversations.setCellRenderer(new ConversationRenderer()); conversations.setFixedCellHeight(AppTheme.CONVERSATION_ROW);
+        members.setCellRenderer(new MemberRenderer()); members.setFixedCellHeight(AppTheme.MEMBER_ROW);
         messages.setCellRenderer(new MessageRenderer());
         messages.addComponentListener(new java.awt.event.ComponentAdapter(){@Override public void componentResized(java.awt.event.ComponentEvent event){reflowMessages();}});
         for(JList<?> list:List.of(groups,conversations,members,messages))list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -68,7 +68,7 @@ public final class MainPanel extends JPanel {
     public void activeGroups(Set<Long> ids) { activeGroups.clear(); activeGroups.addAll(ids); groups.repaint(); }
     public boolean online(long id) { return online.contains(id); }
     public void directUnread(Map<Long, Integer> counts) { directUnread.clear(); directUnread.putAll(counts); conversations.repaint(); shell.directUnread(counts.values().stream().anyMatch(value->value>0)); }
-    public boolean atBottom() { JScrollBar bar = chatScroll.getVerticalScrollBar(); return bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum() - 35; }
+    public boolean atBottom() { JScrollBar bar = chatScroll.getVerticalScrollBar(); return bar.getValue() + bar.getVisibleAmount() >= bar.getMaximum() - AppTheme.BOTTOM_TOLERANCE; }
     public void scrollBottom() {
         SwingUtilities.invokeLater(() -> { if (!messageModel.isEmpty()) messages.ensureIndexIsVisible(messageModel.size() - 1); newMessages.setVisible(false); });
     }
@@ -91,14 +91,14 @@ public final class MainPanel extends JPanel {
         JPanel panel = new JPanel(layout); panel.putClientProperty("studygroup.role", "surface"); panel.setBorder(new EmptyBorder(padding, padding, padding, padding)); return panel;
     }
     private static JScrollPane scroll(Component component) {
-        JScrollPane scroll = new JScrollPane(component); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(20); return scroll;
+        JScrollPane scroll = new JScrollPane(component); scroll.setBorder(null); scroll.getVerticalScrollBar().setUnitIncrement(AppTheme.LIST_SCROLL_STEP); return scroll;
     }
     public GroupForm groupForm(Component owner, GroupDto group) {
         return GroupDialogs.group(owner, group);
     }
-    private JLabel label(String text, int size, String role) { return Ui.label(text, Math.max(11, size), role.equals("link") ? "primary" : role); }
+    private JLabel label(String text, int size, String role) { return Ui.label(text, Math.max(AppTheme.CAPTION, size), role.equals("link") ? "primary" : role); }
     private JPanel row(boolean selected) {
-        JPanel row = new JPanel(new BorderLayout(8, 2)); row.setBorder(new EmptyBorder(6, 4, 6, 4));
+        JPanel row = new JPanel(new BorderLayout(AppTheme.S,AppTheme.FOCUS_WIDTH)); row.setBorder(new EmptyBorder(AppTheme.S,AppTheme.XS,AppTheme.S,AppTheme.XS));
         row.setBackground(selected ? AppTheme.color("soft") : AppTheme.color("surface")); return row;
     }
     private JLabel avatar(String name) {
@@ -107,22 +107,22 @@ public final class MainPanel extends JPanel {
     private final class GroupRenderer implements ListCellRenderer<GroupDto> {
         @Override public Component getListCellRendererComponent(JList<? extends GroupDto> list, GroupDto value, int index, boolean selected, boolean focus) {
             JPanel row = row(selected); row.add(avatar(value.name()), BorderLayout.WEST);
-            JPanel content = Style.panel(new GridLayout(2, 1, 0, 2)); content.add(label(value.name(), 13, "text"));
-            content.add(label(value.memberCount() + " thành viên" + (value.archived() ? " · Lưu trữ" : ""), 10, "muted")); row.add(content, BorderLayout.CENTER);
+            JPanel content = Ui.panel(new GridLayout(2, 1, 0,AppTheme.FOCUS_WIDTH)); content.add(label(value.name(),AppTheme.SMALL,"text"));
+            content.add(label(value.memberCount() + " thành viên" + (value.archived() ? " · Lưu trữ" : ""),AppTheme.CAPTION,"muted")); row.add(content, BorderLayout.CENTER);
             if (value.unreadCount() > 0) row.add(Ui.badge(value.unreadCount()), BorderLayout.EAST); return row;
         }
     }
     private final class ConversationRenderer implements ListCellRenderer<Conversation> {
         @Override public Component getListCellRendererComponent(JList<? extends Conversation> list, Conversation value, int index, boolean selected, boolean focus) {
             JPanel row = row(selected); row.add(avatar(value.fullName()), BorderLayout.WEST);
-            JPanel info = Style.panel(new GridLayout(2, 1, 0, 2)); info.add(label(value.fullName(), 13, "text")); info.add(label(online.contains(value.userId()) ? "● Đang online" : "○ Offline", 10, "muted")); row.add(info);
+            JPanel info = Ui.panel(new GridLayout(2, 1, 0,AppTheme.FOCUS_WIDTH)); info.add(label(value.fullName(),AppTheme.SMALL,"text")); info.add(label(online.contains(value.userId()) ? "● Đang online" : "○ Offline",AppTheme.CAPTION,"muted")); row.add(info);
             int unread = directUnread.getOrDefault(value.userId(), 0); if (unread > 0) row.add(Ui.badge(unread), BorderLayout.EAST); return row;
         }
     }
     private final class MemberRenderer implements ListCellRenderer<MemberDto> {
         @Override public Component getListCellRendererComponent(JList<? extends MemberDto> list, MemberDto value, int index, boolean selected, boolean focus) {
             JPanel row = row(selected); row.add(Ui.dot(online.contains(value.userId())), BorderLayout.WEST);
-            row.add(label(value.fullName(), 12, "text"));if("OWNER".equals(value.role()))row.add(Ui.chip("Chủ"),BorderLayout.EAST);return row;
+            row.add(label(value.fullName(),AppTheme.CAPTION,"text"));if("OWNER".equals(value.role()))row.add(Ui.chip("Chủ"),BorderLayout.EAST);return row;
         }
     }
     private final class MessageRenderer implements ListCellRenderer<MessageRow> {
@@ -131,20 +131,20 @@ public final class MainPanel extends JPanel {
             LocalDate day = date(message.createdAt()); ChatMessageDto prior = index > 0 ? list.getModel().getElementAt(index - 1).message() : null;
             boolean dayBreak = prior == null || !day.equals(date(prior.createdAt()));
             boolean grouped = !dayBreak && prior.senderId() == message.senderId() && message.createdAt() - prior.createdAt() < 300000;
-            JPanel outer = new JPanel(new BorderLayout(0, 6)); outer.setBackground(AppTheme.color("background")); outer.setBorder(new EmptyBorder(grouped ? 1 : 10, 3, 2, 3));
-            if (dayBreak) { JLabel separator = label(day.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), 10, "muted"); separator.setHorizontalAlignment(SwingConstants.CENTER); separator.setBorder(new EmptyBorder(5, 0, 12, 0)); outer.add(separator, BorderLayout.NORTH); }
-            JPanel alignment = Style.panel(new BorderLayout()); JPanel bubble = Ui.card(new BorderLayout(0,5),mine?"mine":"other",12);
-            bubble.setBackground(mine ? AppTheme.color("primary") : AppTheme.color("surface")); bubble.setBorder(new EmptyBorder(10, 13, 8, 13));
-            if (!grouped && !mine) { JLabel sender = label(message.senderName(), 11, "link"); bubble.add(sender, BorderLayout.NORTH); }
+            JPanel outer = new JPanel(new BorderLayout(0,AppTheme.S)); outer.setBackground(AppTheme.color("background")); outer.setBorder(new EmptyBorder(grouped ? AppTheme.XS : AppTheme.S,AppTheme.XS,AppTheme.FOCUS_WIDTH,AppTheme.XS));
+            if (dayBreak) { JLabel separator = label(day.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),AppTheme.CAPTION,"muted"); separator.setHorizontalAlignment(SwingConstants.CENTER); separator.setBorder(new EmptyBorder(AppTheme.S, 0,AppTheme.M, 0)); outer.add(separator, BorderLayout.NORTH); }
+            JPanel alignment = Ui.panel(new BorderLayout()); JPanel bubble = Ui.card(new BorderLayout(0,AppTheme.S),mine?"mine":"other",AppTheme.L);
+            bubble.setBackground(mine ? AppTheme.color("primary") : AppTheme.color("surface")); bubble.setBorder(new EmptyBorder(AppTheme.S,AppTheme.L,AppTheme.S,AppTheme.L));
+            if (!grouped && !mine) { JLabel sender = label(message.senderName(),AppTheme.CAPTION,"link"); bubble.add(sender, BorderLayout.NORTH); }
             JTextArea text = new JTextArea(message.deletedAt() != null ? "Tin nhắn đã bị xóa" : message.content()); text.setEditable(false); text.setOpaque(false); text.setLineWrap(true); text.setWrapStyleWord(true);
-            text.setFont(new Font("Segoe UI", Font.PLAIN, 14)); text.setForeground(mine ? AppTheme.color("onPrimary") : AppTheme.color("text"));
+            text.setFont(AppTheme.font(AppTheme.BODY)); text.setForeground(mine ? AppTheme.color("onPrimary") : AppTheme.color("text"));
             if (message.deletedAt() != null) text.setFont(text.getFont().deriveFont(Font.ITALIC));
-            int natural=java.util.Arrays.stream(text.getText().split("\n",-1)).mapToInt(line->text.getFontMetrics(text.getFont()).stringWidth(line)).max().orElse(130)+12;
-            int width = Math.max(130, Math.min(Math.min(440,natural), Math.max(200, list.getWidth()) - 90)); text.setSize(width, Short.MAX_VALUE);
-            Dimension preferred = text.getPreferredSize(); text.setPreferredSize(new Dimension(width, Math.max(20, preferred.height))); bubble.add(text, BorderLayout.CENTER);
+            int natural=java.util.Arrays.stream(text.getText().split("\n",-1)).mapToInt(line->text.getFontMetrics(text.getFont()).stringWidth(line)).max().orElse(AppTheme.MESSAGE_MIN_WIDTH)+AppTheme.M;
+            int width = Math.max(AppTheme.MESSAGE_MIN_WIDTH, Math.min(Math.min(AppTheme.MESSAGE_MAX_WIDTH,natural), Math.max(AppTheme.MESSAGE_LIST_MIN_WIDTH, list.getWidth()) - AppTheme.MESSAGE_GUTTER)); text.setSize(width, Short.MAX_VALUE);
+            Dimension preferred = text.getPreferredSize(); text.setPreferredSize(new Dimension(width, Math.max(AppTheme.TEXT_LINE_HEIGHT, preferred.height))); bubble.add(text, BorderLayout.CENTER);
             String state = row.delivery() == Delivery.PENDING ? " · Đang gửi…" : row.delivery() == Delivery.ERROR ? " · Lỗi — bấm để gửi lại" : mine ? " · Đã gửi" : "";
             String time = Instant.ofEpochMilli(message.createdAt()).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm"));
-            JLabel meta = label(time + (message.editedAt() == null ? "" : " · Đã sửa") + state, 10, "muted"); if (mine) meta.setForeground(AppTheme.color("onPrimary"));
+            JLabel meta = label(time + (message.editedAt() == null ? "" : " · Đã sửa") + state,AppTheme.CAPTION,"muted"); if (mine) meta.setForeground(AppTheme.color("onPrimary"));
             if (row.delivery() == Delivery.ERROR) meta.setForeground(AppTheme.color("onPrimary")); bubble.add(meta, BorderLayout.SOUTH);
             alignment.add(bubble, mine ? BorderLayout.EAST : BorderLayout.WEST); outer.add(alignment, BorderLayout.CENTER); return outer;
         }

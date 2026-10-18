@@ -1,5 +1,6 @@
 package vn.edu.studygroup.client.ui;
 
+import vn.edu.studygroup.common.ui.theme.AppTheme;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
@@ -46,27 +47,27 @@ public class Style {
         }
         if (component instanceof Container container) for (Component child : container.getComponents()) refresh(child);
     }
-    public static final Color NAVY = new Color(0x243A34);
-    public static final Color BLUE = new Color(0x257563);
-    public static final Color BACKGROUND = new Color(0xF4F6F3);
-    public static final Color TEXT = new Color(0x24312C);
-    public static final Color MUTED = new Color(0x738078);
-    public static final Color LINE = new Color(0xDEE5DE);
-    public static final Color SOFT = new Color(0xEAF3ED);
+    public static final Color NAVY = AppTheme.color("nav");
+    public static final Color BLUE = AppTheme.color("primary");
+    public static final Color BACKGROUND = AppTheme.color("background");
+    public static final Color TEXT = AppTheme.color("onSurface");
+    public static final Color MUTED = AppTheme.color("muted");
+    public static final Color LINE = AppTheme.color("border");
+    public static final Color SOFT = AppTheme.color("soft");
 
     public static void install() {
-        Font font = new Font("Segoe UI", Font.PLAIN, 14);
+        Font font = AppTheme.font(AppTheme.BODY);
         for (String key : new String[]{"Label.font", "Button.font", "TextField.font", "TextArea.font",
                 "TabbedPane.font", "ToolTip.font", "ComboBox.font", "List.font", "OptionPane.messageFont", "OptionPane.buttonFont"}) UIManager.put(key, font);
         UIManager.put("Panel.background", BACKGROUND);
         UIManager.put("Label.foreground", TEXT);
         UIManager.put("TextField.caretForeground", BLUE);
-        UIManager.put("TabbedPane.selected", Color.WHITE);
-        UIManager.put("TabbedPane.contentAreaColor", Color.WHITE);
-        UIManager.put("TabbedPane.focus", Color.WHITE);
+        UIManager.put("TabbedPane.selected", AppTheme.color("surface"));
+        UIManager.put("TabbedPane.contentAreaColor", AppTheme.color("surface"));
+        UIManager.put("TabbedPane.focus", AppTheme.color("surface"));
         UIManager.put("TabbedPane.tabInsets", new Insets(10, 18, 10, 18));
         UIManager.put("ScrollBar.width", 10);
-        UIManager.put("ComboBox.background", Color.WHITE);
+        UIManager.put("ComboBox.background", AppTheme.color("surface"));
         UIManager.put("OptionPane.okButtonText", "Xác nhận");
         UIManager.put("OptionPane.cancelButtonText", "Hủy");
     }
@@ -74,7 +75,7 @@ public class Style {
     public static JLabel label(String text, int size, boolean bold) {
         JLabel label = new JLabel(text);
         label.putClientProperty("html.disable", Boolean.TRUE);
-        label.setFont(new Font("Segoe UI", bold ? Font.BOLD : Font.PLAIN, size));
+        label.setFont(AppTheme.font(size).deriveFont(bold ? Font.BOLD : Font.PLAIN));
         label.setForeground(TEXT);
         return label;
     }
@@ -87,7 +88,7 @@ public class Style {
 
     public static JTabbedPane tabs() {
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        tabs.setFont(AppTheme.font(AppTheme.BODY).deriveFont(Font.BOLD));
         tabs.setUI(new javax.swing.plaf.basic.BasicTabbedPaneUI() {
             @Override protected Insets getContentBorderInsets(int placement) { return new Insets(0, 0, 0, 0); }
             @Override protected void paintContentBorder(Graphics g, int placement, int selected) { }
@@ -107,7 +108,7 @@ public class Style {
 
     public static JPanel surface(LayoutManager layout) {
         JPanel panel = new JPanel(layout);
-        panel.setBackground(Color.WHITE);
+        panel.setBackground(AppTheme.color("surface"));
         panel.setBorder(BorderFactory.createCompoundBorder(new LineBorder(LINE), new EmptyBorder(20, 22, 20, 22)));
         return panel;
     }
@@ -128,8 +129,8 @@ public class Style {
     }
 
     public static void input(JTextField field) {
-        field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        field.setBackground(Color.WHITE);
+        field.setFont(AppTheme.font(AppTheme.BODY));
+        field.setBackground(AppTheme.color("surface"));
         field.setForeground(TEXT);
         field.setDisabledTextColor(MUTED);
         field.setBorder(BorderFactory.createCompoundBorder(new LineBorder(LINE), new EmptyBorder(9, 11, 9, 11)));
@@ -150,7 +151,7 @@ public class Style {
             @Override protected void paintComponent(Graphics graphics) {
                 Graphics2D g = (Graphics2D) graphics.create();
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                Color fill = !isEnabled() ? BACKGROUND : primary ? BLUE : Color.WHITE;
+                Color fill = !isEnabled() ? BACKGROUND : primary ? BLUE : AppTheme.color("surface");
                 if (isEnabled() && getModel().isRollover()) fill = primary ? BLUE.darker() : SOFT;
                 g.setColor(fill);
                 g.fillRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 10, 10);
@@ -160,14 +161,14 @@ public class Style {
                 super.paintComponent(graphics);
             }
         };
-        button.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        button.setForeground(primary ? Color.WHITE : TEXT);
+        button.setFont(AppTheme.font(AppTheme.SMALL).deriveFont(Font.BOLD));
+        button.setForeground(primary ? AppTheme.color("surface") : TEXT);
         button.setContentAreaFilled(false);
         button.setBorderPainted(false);
         button.setFocusPainted(false);
         button.setBorder(new EmptyBorder(10, 16, 10, 16));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.addPropertyChangeListener("enabled", event -> button.setForeground(!button.isEnabled() ? MUTED : primary ? Color.WHITE : TEXT));
+        button.addPropertyChangeListener("enabled", event -> button.setForeground(!button.isEnabled() ? MUTED : primary ? AppTheme.color("surface") : TEXT));
         return button;
     }
 
@@ -176,10 +177,10 @@ public class Style {
         area.setEditable(false);
         area.setLineWrap(true);
         area.setWrapStyleWord(true);
-        area.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        area.setFont(AppTheme.font(AppTheme.BODY));
         area.setMargin(new Insets(16, 18, 16, 18));
         area.setForeground(TEXT);
-        area.setBackground(Color.WHITE);
+        area.setBackground(AppTheme.color("surface"));
         return area;
     }
 

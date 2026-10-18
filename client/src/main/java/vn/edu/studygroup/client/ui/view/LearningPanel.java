@@ -18,7 +18,7 @@ public final class LearningPanel extends JPanel {
     public final JButton create, edit=Ui.button("Sửa",null,"secondary"), delete=Ui.button("Xóa",null,"danger");
     public final JButton download=Ui.button("Tải xuống","down","secondary"),refresh=Ui.iconButton("retry","Làm mới");
     public final JButton more=Ui.button("Xem thêm",null,"secondary"),cancel=Ui.button("Hủy truyền",null,"secondary");
-    public final JLabel status=Ui.label("Chọn một nhóm học để bắt đầu.",12,"muted");
+    public final JLabel status=Ui.label("Chọn một nhóm học để bắt đầu.",AppTheme.CAPTION,"muted");
     public final JProgressBar progress=new JProgressBar(0,100);
     public final JComboBox<String> range=new JComboBox<>(new String[]{"Tuần","Ngày"});
     public final JSpinner date=new JSpinner(new SpinnerDateModel());
@@ -26,43 +26,43 @@ public final class LearningPanel extends JPanel {
     public final JComboBox<Person> assignee=new JComboBox<>();
     public final JTable table;
     private final DefaultTableModel model;
-    private final JPanel cards=Ui.panel(new CardLayout()),transfer=Ui.panel(new BorderLayout(8,0));
+    private final JPanel cards=Ui.panel(new CardLayout()),transfer=Ui.panel(new BorderLayout(AppTheme.S,0));
     private final List<Object> items=new ArrayList<>();
     public record Person(Long id,String name){@Override public String toString(){return name;}}
     public LearningPanel(Kind kind){
-        super(new BorderLayout(0,16));this.kind=kind;setBorder(BorderFactory.createEmptyBorder(20,20,16,20));putClientProperty("app.background","background");setBackground(AppTheme.color("background"));
+        super(new BorderLayout(0,AppTheme.L));this.kind=kind;setBorder(BorderFactory.createEmptyBorder(AppTheme.L,AppTheme.L,AppTheme.L,AppTheme.L));putClientProperty("app.background","background");setBackground(AppTheme.color("background"));
         String title=switch(kind){case FILES->"Tài liệu nhóm";case CALENDAR->"Lịch học";case TASKS->"Công việc & deadline";};
         String detail=switch(kind){case FILES->"Chia sẻ tài liệu, cùng nhau học tốt hơn.";case CALENDAR->"Dành thời gian cho những buổi học cùng nhau.";case TASKS->"Mỗi người một phần, cả nhóm cùng tiến bộ.";};
         create=Ui.button(switch(kind){case FILES->"Tải lên";case CALENDAR->"Tạo buổi học";case TASKS->"Tạo công việc";},"plus","primary");
-        JPanel heading=Ui.panel(new BorderLayout(8,0)),labels=Ui.panel(new GridLayout(0,1,0,6));labels.add(Ui.label(title,18,"text"));labels.add(Ui.label(detail,12,"muted"));heading.add(labels);
-        JPanel actions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,8,0));actions.add(refresh);actions.add(create);heading.add(actions,BorderLayout.EAST);
-        JPanel filters=Ui.panel(new FlowLayout(FlowLayout.LEFT,8,0));date.setEditor(new JSpinner.DateEditor(date,"dd/MM/yyyy"));date.setPreferredSize(new Dimension(140,32));
-        if(kind==Kind.CALENDAR){filters.add(range);filters.add(date);filters.add(Ui.label("Theo ngày bắt đầu",11,"muted"));}
+        JPanel heading=Ui.panel(new BorderLayout(AppTheme.S,0)),labels=Ui.panel(new GridLayout(0,1,0,AppTheme.S));labels.add(Ui.label(title,AppTheme.TITLE,"text"));labels.add(Ui.label(detail,AppTheme.CAPTION,"muted"));heading.add(labels);
+        JPanel actions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S,0));actions.add(refresh);actions.add(create);heading.add(actions,BorderLayout.EAST);
+        JPanel filters=Ui.panel(new FlowLayout(FlowLayout.LEFT,AppTheme.S,0));date.setEditor(new JSpinner.DateEditor(date,"dd/MM/yyyy"));date.setPreferredSize(new Dimension(AppTheme.FIELD_WIDTH,AppTheme.CONTROL_HEIGHT));
+        if(kind==Kind.CALENDAR){filters.add(range);filters.add(date);filters.add(Ui.label("Theo ngày bắt đầu",AppTheme.CAPTION,"muted"));}
         if(kind==Kind.TASKS){filters.add(state);assignee.addItem(new Person(null,"Tất cả thành viên"));filters.add(assignee);}
-        JPanel north=Ui.panel(new BorderLayout(0,12));north.add(heading,BorderLayout.NORTH);north.add(filters);add(north,BorderLayout.NORTH);
+        JPanel north=Ui.panel(new BorderLayout(0,AppTheme.M));north.add(heading,BorderLayout.NORTH);north.add(filters);add(north,BorderLayout.NORTH);
         String[] columns=switch(kind){case FILES->new String[]{"Tên tài liệu","Người tải","Kích thước","Ngày tải"};case CALENDAR->new String[]{"Buổi học","Bắt đầu – kết thúc","Địa điểm / link"};case TASKS->new String[]{"Công việc","Người phụ trách","Hạn nộp","Trạng thái"};};
         model=new DefaultTableModel(columns,0){@Override public boolean isCellEditable(int r,int c){return false;}};
-        table=new JTable(model);table.setRowHeight(56);table.setShowGrid(false);table.setIntercellSpacing(new Dimension(0,0));table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);table.setFillsViewportHeight(true);
+        table=new JTable(model);table.setRowHeight(AppTheme.RESOURCE_ROW);table.setShowGrid(false);table.setIntercellSpacing(new Dimension(0,0));table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);table.setFillsViewportHeight(true);
         table.putClientProperty("app.background","surface");table.putClientProperty("app.foreground","text");
         table.getTableHeader().putClientProperty("app.background","surface");table.getTableHeader().putClientProperty("app.foreground","muted");
         Ui.refresh(table);Ui.refresh(table.getTableHeader());
         table.setDefaultRenderer(Object.class,new DefaultTableCellRenderer(){
             {putClientProperty("html.disable",true);}
             @Override public Component getTableCellRendererComponent(JTable t,Object value,boolean selected,boolean focus,int row,int col){
-                super.getTableCellRendererComponent(t,value,selected,focus,row,col);putClientProperty("html.disable",true);setBorder(BorderFactory.createEmptyBorder(8,10,8,10));setFont(AppTheme.font(12));
+                super.getTableCellRendererComponent(t,value,selected,focus,row,col);putClientProperty("html.disable",true);setBorder(BorderFactory.createEmptyBorder(AppTheme.S,AppTheme.S,AppTheme.S,AppTheme.S));setFont(AppTheme.font(AppTheme.CAPTION));
                 setForeground(selected?t.getSelectionForeground():AppTheme.color("text"));
                 if(!selected&&row<items.size()&&items.get(row) instanceof Task task&&task.status()!=TaskStatus.DONE&&task.dueAt()<System.currentTimeMillis())setForeground(AppTheme.color("danger"));
                 setToolTipText(" "+value);return this;
             }
         });
-        table.getColumnModel().getColumn(0).setPreferredWidth(230);
+        table.getColumnModel().getColumn(0).setPreferredWidth(AppTheme.TABLE_NAME_WIDTH);
         cards.add(Ui.scroll(table),"rows");
         cards.add(Ui.empty(switch(kind){case FILES->"files";case CALENDAR->"calendar";case TASKS->"tasks";},"Chưa có nội dung","Tạo mục đầu tiên để cả nhóm cùng theo dõi."),"empty");
         cards.add(Ui.empty("users","Chọn nhóm học","Nội dung ở đây chỉ dành cho thành viên của nhóm."),"choose");add(cards);
-        JPanel bottom=Ui.panel(new BorderLayout(0,8)),buttons=Ui.panel(new FlowLayout(FlowLayout.RIGHT,8,0));
+        JPanel bottom=Ui.panel(new BorderLayout(0,AppTheme.S)),buttons=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S,0));
         if(kind==Kind.FILES)buttons.add(download);else buttons.add(edit);buttons.add(delete);buttons.add(more);
         progress.setStringPainted(true);progress.setString("Đang chuẩn bị…");transfer.add(progress);transfer.add(cancel,BorderLayout.EAST);transfer.setVisible(false);
-        JPanel feedback=Ui.panel(new BorderLayout(0,6));feedback.add(status,BorderLayout.NORTH);feedback.add(transfer);
+        JPanel feedback=Ui.panel(new BorderLayout(0,AppTheme.S));feedback.add(status,BorderLayout.NORTH);feedback.add(transfer);
         bottom.add(feedback);bottom.add(buttons,BorderLayout.SOUTH);add(bottom,BorderLayout.SOUTH);
         showRows(List.of(),false,false);enabled(false,false,false,false);
     }
