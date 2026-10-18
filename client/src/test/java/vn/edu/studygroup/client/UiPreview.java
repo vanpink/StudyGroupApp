@@ -22,6 +22,7 @@ public final class UiPreview {
     private static final long NOW=java.time.Instant.parse("2026-10-15T12:04:00Z").toEpochMilli();
     private static final GroupDto GROUP=new GroupDto(1,"Lập trình mạng – N01","Ôn tập TCP Socket","NET101","ABCD2345",1,NOW,false,4,0);
     public static void main(String[] args) throws Exception {
+        if(args.length>2&&args[2].equals("polish")){PolishPreview.render(Path.of(args[0]),Double.parseDouble(args[1]),args.length>3?args[3]:"all");return;}
         if(args.length>2&&args[2].equals("phase5")){LearningPreview.render(Path.of(args[0]),Double.parseDouble(args[1]));return;}
         Path output=Path.of(args[0]);double dpi=Double.parseDouble(args[1]);Files.createDirectories(output);
         for(boolean dark:new boolean[]{false,true})for(int[] size:new int[][]{{1000,640},{1280,720},{1600,900}}){

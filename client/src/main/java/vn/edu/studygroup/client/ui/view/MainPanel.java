@@ -63,7 +63,7 @@ public final class MainPanel extends JPanel {
         create.setName("createGroup"); join.setName("joinGroup"); logout.setName("logout");
         setConversationEnabled(false); refreshTheme();
     }
-    public void setConversationEnabled(boolean value) { composer.setEnabled(value); send.setEnabled(value); settings.setEnabled(value); }
+    public void setConversationEnabled(boolean value) { composer.setEnabled(value); send.setEnabled(value); }
     public void presence(Set<Long> ids) { online.clear(); online.addAll(ids); members.repaint(); conversations.repaint(); groups.repaint(); shell.memberSummary(); }
     public void activeGroups(Set<Long> ids) { activeGroups.clear(); activeGroups.addAll(ids); groups.repaint(); }
     public boolean online(long id) { return online.contains(id); }

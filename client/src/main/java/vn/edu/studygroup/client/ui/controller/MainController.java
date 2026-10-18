@@ -309,7 +309,7 @@ public final class MainController {
     private void controls() {
         view.create.setEnabled(connected); view.join.setEnabled(connected);
         view.setConversationEnabled(connected && (recipientId != null || group != null && !group.archived()));
-        view.settings.setEnabled(connected && group != null);
+        view.shell.groupControls(group != null, connected);
     }
     private void popup(MouseEvent event) {
         if (!event.isPopupTrigger() || !connected) return; int index = view.messages.locationToIndex(event.getPoint()); if (index < 0) return;

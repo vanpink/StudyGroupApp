@@ -20,7 +20,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private final JPanel chatCards=Ui.panel(new CardLayout());
     private final WorkspaceTabs registry;
     private final JLabel connection=Ui.label("Đã kết nối · Đang đo độ trễ",11,"muted");
-    private final JLabel memberHint=Ui.label("Chọn nhóm để xem thành viên",11,"muted");
+    private final JTextArea memberHint=new JTextArea("Chọn nhóm để xem thành viên",2,0);
     private final java.util.List<JButton> tabs=new ArrayList<>(),railButtons=new ArrayList<>();
     private final javax.swing.Timer toastTimer;
     private final JPanel rail=Ui.surface(new BorderLayout(),"nav",4);
@@ -34,7 +34,9 @@ public final class AppShell extends JPanel implements AutoCloseable {
 
     public AppShell(MainPanel view,UserDto user) {
         super(new BorderLayout());this.view=view;putClientProperty("app.background","background");
-        configureButtons();add(top(user),BorderLayout.NORTH);
+        configureButtons();groupControls(false,true);
+        memberHint.setName("memberHint");memberHint.setEditable(false);memberHint.setFocusable(false);memberHint.setLineWrap(true);memberHint.setWrapStyleWord(true);memberHint.setOpaque(false);memberHint.setFont(AppTheme.font(12));memberHint.putClientProperty("app.foreground","muted");
+        add(top(user),BorderLayout.NORTH);
         JPanel context=Ui.surface(new BorderLayout(0,8),"surface",8);context.setMinimumSize(new Dimension(140,0));context.setPreferredSize(new Dimension(172,400));
         JPanel groupHeading=Ui.panel(new BorderLayout());groupHeading.add(Ui.label("Nhóm học",14,"text"));groupHeading.add(view.create,BorderLayout.EAST);
         context.add(groupHeading,BorderLayout.NORTH);
@@ -124,7 +126,14 @@ public final class AppShell extends JPanel implements AutoCloseable {
         for(int i=0;i<view.memberModel.size();i++){MemberDto member=view.memberModel.get(i);if(member.fullName().toLowerCase(Locale.ROOT).contains(query)||member.username().toLowerCase(Locale.ROOT).contains(query)){JMenuItem item=new JMenuItem(member.fullName()+" · @"+member.username());item.putClientProperty("html.disable",true);item.addActionListener(e->selectedMember.accept(member));searchResults.add(item);}}
         if(searchResults.getComponentCount()>0){searchResults.setFocusable(false);searchResults.show(view.search,0,view.search.getHeight());view.search.requestFocusInWindow();}
     }
-    public void groupChanged(Long id){registry.groupChanged(id);selectTab("chat");}
+    public void groupChanged(Long id){registry.groupChanged(id);groupControls(id!=null,true);selectTab("chat");}
+    /** Group actions depend on group selection, never on whether a direct chat can send. */
+    public void groupControls(boolean selected,boolean connected){
+        view.settings.setEnabled(selected&&connected);toggleMembers.setEnabled(selected);
+        view.settings.setToolTipText(!selected?"Chọn nhóm để mở cài đặt":!connected?"Kết nối lại để sửa cài đặt nhóm":"Cài đặt nhóm");
+        toggleMembers.setToolTipText(selected?"Ẩn / hiện thành viên":"Chọn nhóm để xem thành viên");
+        memberHint.setText(selected?"Đang tải thành viên…":"Chọn nhóm để xem thành viên");
+    }
     private void responsive(){right.setVisible(membersVisible&&getWidth()>=1100);revalidate();}
     @Override public void doLayout(){if(right!=null)right.setVisible(membersVisible&&getWidth()>=1100);super.doLayout();}
     private void updateEmpty(){((CardLayout)chatCards.getLayout()).show(chatCards,view.messageModel.isEmpty()?view.historyStatus.getText().startsWith("Đang tải")?"loading":view.send.isEnabled()?"first":"empty":"messages");memberHint.setVisible(view.memberModel.isEmpty());memberSummary();notification();}
