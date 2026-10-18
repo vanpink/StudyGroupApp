@@ -199,4 +199,3 @@ public final class LearningService implements AutoCloseable {
         transfers.close();subscribers.clear();
     }
 }
-

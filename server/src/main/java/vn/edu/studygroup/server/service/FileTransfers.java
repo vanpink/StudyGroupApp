@@ -134,4 +134,3 @@ public final class FileTransfers implements AutoCloseable {
     private static void cleanupFailure(){org.slf4j.LoggerFactory.getLogger(FileTransfers.class).warn("Temporary upload cleanup failed");}
     @Override public synchronized void close(){for(Upload u:List.copyOf(uploads.values()))try{remove(u);}catch(IOException e){cleanupFailure();}}
 }
-
