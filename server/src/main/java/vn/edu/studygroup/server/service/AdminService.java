@@ -23,6 +23,8 @@ public final class AdminService implements AutoCloseable {
     private List<Path> backups=List.of();
     private ServerMetrics metrics=new ServerMetrics();
     private boolean closed;
+    private JdbcAdminRepository.ResourceTotals resourceTotals=new JdbcAdminRepository.ResourceTotals(0,0);
+    public synchronized JdbcAdminRepository.ResourceTotals resourceTotals(){background();return resourceTotals;}
     public AdminService(ServerConfig config) throws IOException,SQLException {background();this.config=config;repository=new JdbcAdminRepository(new Database(config.databasePath()));}
     public synchronized void start() throws IOException,SQLException {
         background();if(closed)throw new IOException("Bảng điều khiển đã đóng.");if(server!=null&&server.isRunning())return;
@@ -46,6 +48,7 @@ public final class AdminService implements AutoCloseable {
         background();long now=System.nanoTime();
         if(lastDatabaseRead==0||now-lastDatabaseRead>=java.util.concurrent.TimeUnit.SECONDS.toNanos(5)){
             var totals=repository.totals();users=repository.users();groups=repository.groups();
+            resourceTotals=repository.resourceTotals();
             long bytes=Files.size(config.databasePath());Path wal=Path.of(config.databasePath()+"-wal");if(Files.exists(wal))bytes+=Files.size(wal);metrics.totals(totals,bytes);
             if(Files.isDirectory(backupDirectory()))try(var files=Files.list(backupDirectory())){backups=files.filter(p->p.getFileName().toString().endsWith(".db")).sorted(Comparator.reverseOrder()).limit(30).toList();}
             lastDatabaseRead=now;

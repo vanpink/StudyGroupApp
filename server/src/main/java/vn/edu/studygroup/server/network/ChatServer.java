@@ -144,7 +144,6 @@ public final class ChatServer implements AutoCloseable {
             workers.shutdown();
         }
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(config.shutdownTimeoutMillis());
-        learning.close();
         try {
             if (!workers.awaitTermination(Math.max(0, deadline - System.nanoTime()), TimeUnit.NANOSECONDS)) {
                 workers.shutdownNow();
@@ -158,6 +157,7 @@ public final class ChatServer implements AutoCloseable {
             Thread.currentThread().interrupt();
             LOG.warn("Shutdown interrupted");
         }
+        learning.close();
         log("Server stopped");
     }
 

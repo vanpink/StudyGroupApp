@@ -92,6 +92,22 @@ public final class FileTransfers implements AutoCloseable {
                     &&clock.millis()-Files.getLastModifiedTime(p,LinkOption.NOFOLLOW_LINKS).toMillis()>TTL)Files.deleteIfExists(p);
         }
     }
+    @FunctionalInterface public interface StorageLookup {
+        boolean contains(String key) throws java.sql.SQLException,RequestException;
+    }
+    /** Removes only old generated blobs whose metadata was deleted or never committed. */
+    public synchronized int pruneOrphans(StorageLookup lookup) throws IOException,java.sql.SQLException,RequestException {
+        int removed=0;
+        try(var files=Files.newDirectoryStream(root,"*.blob")){
+            for(Path file:files){
+                String key=file.getFileName().toString();
+                if(key.matches("[a-f0-9-]{36}\\.blob")&&!Files.isSymbolicLink(file)
+                        &&clock.millis()-Files.getLastModifiedTime(file,LinkOption.NOFOLLOW_LINKS).toMillis()>2*TTL
+                        &&!lookup.contains(key)&&Files.deleteIfExists(file))removed++;
+            }
+        }
+        return removed;
+    }
     public Path path(String key) throws IOException {
         if(key==null||!key.matches("[a-f0-9-]{36}\\.blob"))throw new IOException("Invalid storage key");
         Path p=root.resolve(key).normalize();

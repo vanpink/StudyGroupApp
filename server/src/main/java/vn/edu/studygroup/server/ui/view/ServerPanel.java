@@ -33,6 +33,7 @@ public final class ServerPanel extends JPanel {
     private int previousHeight;
     private AdminService.Snapshot snapshot;
     private String page="Tổng quan";
+    private final JLabel resourceCounts=Ui.label("Tài liệu: 0 · Công việc: 0",12,"muted");
     private final Map<String,JButton> navigation=new LinkedHashMap<>();
     public ServerPanel(){super(new BorderLayout());putClientProperty("app.background","background");
         JPanel nav=Ui.surface(new BorderLayout(0,24),"nav",16);nav.setPreferredSize(new Dimension(180,0));
@@ -51,9 +52,10 @@ public final class ServerPanel extends JPanel {
         pages.add(Ui.scroll(groups),"Nhóm");pages.add(fullLog,"Nhật ký");
         JPanel configuration=Ui.surface(new BorderLayout(0,16),"surface",16);config.setEditable(false);config.setFont(new Font(Font.MONOSPACED,Font.PLAIN,12));configuration.add(Ui.scroll(config));configuration.add(openFolder,BorderLayout.SOUTH);pages.add(configuration,"Cấu hình");
         JPanel backups=Ui.surface(new BorderLayout(0,12),"surface",16);backups.add(Ui.label("Bản sao gần nhất · Dùng nút Sao lưu ngay ở phía trên",12,"muted"),BorderLayout.NORTH);backups.add(Ui.scroll(new JList<>(backupModel)));pages.add(backups,"Sao lưu");
-        body.add(pages);body.add(feedback,BorderLayout.SOUTH);add(body);refreshTheme();
+        body.add(pages);JPanel footer=Ui.panel(new BorderLayout(12,0));footer.add(feedback);footer.add(resourceCounts,BorderLayout.EAST);body.add(footer,BorderLayout.SOUTH);add(body);refreshTheme();
     }
     public void configuration(String values){config.setText(values);}
+    public void resourceTotals(JdbcAdminRepository.ResourceTotals value){resourceCounts.setText("Tài liệu: "+value.documents()+" · Công việc: "+value.tasks());}
     public void showPage(String name){page=name;pageTitle.setText(name);((CardLayout)pages.getLayout()).show(pages,name);navigation.forEach((label,button)->{button.setBackground(AppTheme.color(label.equals(name)?"primary":"nav"));button.setForeground(AppTheme.color(label.equals(name)?"onPrimary":"navText"));button.setIcon(Icons.get((String)button.getClientProperty("app.icon"),18,label.equals(name)?"onPrimary":"navText"));});}
     public void update(AdminService.Snapshot value,List<LogRing.Entry> logs){
         String selected=selectedConnection()==null?null:selectedConnection().id();Long selectedUser=selectedUser()==null?null:selectedUser().id();

@@ -135,6 +135,15 @@ class LearningServiceTest {
         assertEquals(ErrorCode.NOT_MEMBER,assertThrows(RequestException.class,()->service.commit(2,"s",new UploadId(ready.uploadId()))).code());
         assertEquals(0,service.scanDeadlines());
     }
+    @Test void orphanCleanupPreservesReferencedBlobsAndUnrelatedFiles() throws Exception {
+        upload(1,new byte[0]);Path blob;
+        try(var files=Files.list(config.directory())){blob=files.filter(p->p.toString().endsWith(".blob")).findFirst().orElseThrow();}
+        Files.setLastModifiedTime(blob,java.nio.file.attribute.FileTime.fromMillis(clock.millis()-700000));
+        Path unrelated=config.directory().resolve("keep.txt");Files.writeString(unrelated,"Do not remove");
+        assertEquals(0,service.cleanupFiles());assertTrue(Files.exists(blob));
+        new JdbcCollaborationRepository(database).deleteGroup(group);
+        assertEquals(1,service.cleanupFiles());assertFalse(Files.exists(blob));assertTrue(Files.exists(unrelated));
+    }
     static class MutableClock extends Clock {
         long now=Instant.parse("2026-10-18T00:00:00Z").toEpochMilli();
         public ZoneId getZone(){return ZoneOffset.UTC;}public Clock withZone(ZoneId zone){return this;}

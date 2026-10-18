@@ -30,7 +30,7 @@ public final class LearningService implements AutoCloseable {
     public void start() {
         scanner=Executors.newSingleThreadScheduledExecutor(r->new Thread(r,"studygroup-deadlines"));
         scanner.scheduleWithFixedDelay(()->{
-            try{scanDeadlines();transfers.expire();}
+            try{scanDeadlines();cleanupFiles();}
             catch(SQLException|RequestException|IOException|RuntimeException e){
                 org.slf4j.LoggerFactory.getLogger(LearningService.class).warn("Resource maintenance failed; retry on next scan");
             }
@@ -180,6 +180,9 @@ public final class LearningService implements AutoCloseable {
             return inserted;
         });
         push(recipients);return count;
+    }
+    public int cleanupFiles() throws IOException,SQLException,RequestException {
+        transfers.expire();return transfers.pruneOrphans(key->repository.transaction(tx->tx.storageExists(key)));
     }
     private static <T> List<T> page(List<T> rows){return List.copyOf(rows.subList(0,Math.min(20,rows.size())));}
     private static <T> long next(List<T> rows,java.util.function.ToLongFunction<T> id){return rows.size()>20?id.applyAsLong(rows.get(19)):0;}

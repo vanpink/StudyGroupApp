@@ -10,6 +10,10 @@ public final class JdbcAdminRepository {
     public record User(long id,String username,String fullName,long lockedUntil) { }
     public record Group(long id,String name,long members,long messages) { }
     public record Totals(long users,long groups) { }
+    public record ResourceTotals(long documents,long tasks) { }
+    public ResourceTotals resourceTotals() throws SQLException {
+        try(var c=database.openConnection();var s=c.prepareStatement("SELECT (SELECT count(*) FROM documents),(SELECT count(*) FROM tasks)");var r=s.executeQuery()){r.next();return new ResourceTotals(r.getLong(1),r.getLong(2));}
+    }
     private final Database database;
     public JdbcAdminRepository(Database database){this.database=database;}
     public Totals totals() throws SQLException {

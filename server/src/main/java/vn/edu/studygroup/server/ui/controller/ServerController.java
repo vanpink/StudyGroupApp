@@ -38,7 +38,7 @@ public final class ServerController implements AutoCloseable {
     }
     public ServerPanel view(){return view;}
     public void show(){frame.setVisible(true);}
-    private void sample(){if(closed)return;try{var snapshot=admin.snapshot();var logs=DashboardAppender.EVENTS.snapshot();SwingUtilities.invokeLater(()->{if(!closed)view.update(snapshot,logs);});}catch(Exception failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không đọc được số liệu. Sẽ tự thử lại sau 1 giây.");});}}
+    private void sample(){if(closed)return;try{var snapshot=admin.snapshot();var resources=admin.resourceTotals();var logs=DashboardAppender.EVENTS.snapshot();SwingUtilities.invokeLater(()->{if(!closed){view.update(snapshot,logs);view.resourceTotals(resources);}});}catch(Exception failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không đọc được số liệu. Sẽ tự thử lại sau 1 giây.");});}}
     @FunctionalInterface private interface Task {void run() throws Exception;}
     private void run(Task task,String success){if(closed)return;view.busy(true);worker.execute(()->{String result=success;try{task.run();}catch(Exception failure){org.slf4j.LoggerFactory.getLogger(AdminService.class).warn("Admin action failed ({})",failure.getClass().getSimpleName());result="Thao tác chưa thành công. Kiểm tra cấu hình, quyền truy cập rồi thử lại.";}String notice=result;sample();SwingUtilities.invokeLater(()->{if(!closed){view.busy(false);view.feedback.setText(notice);}});});}
     public boolean isTerminated(){return worker.isTerminated()&&admin.isTerminated();}
