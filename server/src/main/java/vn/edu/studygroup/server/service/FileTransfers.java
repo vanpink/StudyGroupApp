@@ -117,6 +117,7 @@ public final class FileTransfers implements AutoCloseable {
     public String safeName(String raw) throws RequestException {
         if(raw==null||raw.isBlank()||raw.length()>160)throw bad("Tên tệp phải dài từ 1 đến 160 ký tự.");
         String name=Normalizer.normalize(raw,Normalizer.Form.NFKC);
+        if(name.length()>160)throw bad("Tên tệp sau chuẩn hóa không được quá 160 ký tự.");
         if(name.contains("/")||name.contains("\\")||name.contains(".."))throw bad("Tên tệp không được chứa đường dẫn.");
         name=name.replaceAll("[\\p{Cntrl}<>:\"|?*]","_").strip();
         int dot=name.lastIndexOf('.');

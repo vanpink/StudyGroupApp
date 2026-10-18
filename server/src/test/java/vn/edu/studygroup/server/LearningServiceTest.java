@@ -81,7 +81,7 @@ class LearningServiceTest {
         assertTrue(service.documents(1,new GroupPage(group,0)).items().isEmpty());
     }
     @Test void sanitizesNamesRejectsTraversalLimitAndCancelsWithoutMetadata() throws Exception {
-        for(String name:List.of("../file.txt","..\\file.txt","/tmp/a.txt","C:\\file.txt","CON.txt","x.exe","a".repeat(161)))
+        for(String name:List.of("../file.txt","..\\file.txt","/tmp/a.txt","C:\\file.txt","CON.txt","x.exe","a".repeat(161),"\uFDFA".repeat(20)+".txt"))
             assertThrows(RequestException.class,()->service.begin(1,"s",begin(new byte[0],name),1024),name);
         assertThrows(RequestException.class,()->service.begin(1,"s",new UploadBegin(group,"a.txt",1025,hash(new byte[0])),1024));
         assertThrows(RequestException.class,()->service.begin(3,"s",begin(new byte[0],"a.txt"),1024));
