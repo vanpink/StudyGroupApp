@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class WorkspaceTest {
     @Test void registrySupportsNewTabAndLifecycleWithoutShellChanges() throws Exception {
         SwingUtilities.invokeAndWait(()->{WorkspaceTabs tabs=new WorkspaceTabs(new JPanel());AtomicInteger events=new AtomicInteger();WorkspaceTab extra=new WorkspaceTab(){public String id(){return "extension";}public String title(){return "Extension";}public String icon(){return "notes";}public JComponent createView(){return new JPanel();}public void onGroupChanged(Long id){events.incrementAndGet();}public void close(){events.incrementAndGet();}};
-            tabs.register(extra);assertEquals(8,tabs.all().size());assertThrows(IllegalArgumentException.class,()->tabs.register(extra));tabs.groupChanged(12L);tabs.close();assertEquals(2,events.get());});
+            tabs.register(extra);assertEquals(7,tabs.all().size());assertThrows(IllegalArgumentException.class,()->tabs.register(extra));tabs.groupChanged(12L);tabs.close();assertEquals(2,events.get());});
     }
     @Test void shellShortcutsAndComposerStayVisibleAtMinimumSize() throws Exception {
         SwingUtilities.invokeAndWait(()->{ThemeManager.install(false);MainPanel panel=new MainPanel(new UserDto(1,"student","s@example.edu","Sinh viên","1"));panel.setSize(984,600);layout(panel);

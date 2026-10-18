@@ -81,7 +81,7 @@ Trên Linux: `java -jar server/target/server.jar --headless --config server.prop
 
 ## Giao diện mới
 
-MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..7 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Tệp/Lịch/Việc được đăng ký qua ServiceLoader; Ghi chú/Duel/Điểm yếu vẫn là vùng giữ chỗ.
+MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..6 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Tệp/Lịch/Việc được đăng ký qua ServiceLoader; Ghi chú/Duel vẫn là vùng giữ chỗ.
 
 ServerApplication nhận --gui hoặc --headless; mặc định tự chọn theo môi trường có màn hình. Dashboard cập nhật mỗi giây, DB tổng hợp mỗi 5 giây, có ngắt kết nối, khóa/mở khóa và sao lưu. Đọc [DEPLOY.md](docs/DEPLOY.md) và [UI_REDESIGN_VERIFICATION.md](docs/UI_REDESIGN_VERIFICATION.md).
 

@@ -1,5 +1,6 @@
 # Kiểm chứng Giai đoạn 5 — StudyGroupApp
 
+> Cập nhật UI 19/10/2026: tab Điểm yếu đã bị loại bỏ; Ghi chú và Duel chưa triển khai. Các số liệu/ảnh của đợt trước bên dưới là lịch sử. Phím tắt hiện tại: Ctrl+1..6 (Chat, Lịch, Việc, Tệp, Ghi chú, Duel).
 Ngày: 18/10/2026 (Asia/Saigon). Phạm vi: tài liệu nhóm, lịch học, công việc/deadline và thông báo. Dừng ở GĐ5 để người dùng kiểm tra.
 
 ## Trạng thái nghiệm thu

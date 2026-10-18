@@ -1,10 +1,11 @@
 # Kiểm chứng tái thiết kế giao diện
 
+> Cập nhật UI 19/10/2026: tab Điểm yếu đã bị loại bỏ; Ghi chú và Duel chưa triển khai. Các số liệu/ảnh của đợt trước bên dưới là lịch sử. Phím tắt hiện tại: Ctrl+1..6 (Chat, Lịch, Việc, Tệp, Ghi chú, Duel).
 Cập nhật 17/10/2026, Asia/Saigon. Chốt đợt UI và kiểm tra build có/không có display; dừng chờ người dùng xác nhận trước GĐ5.
 
 ## Phạm vi
 
-MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager của đăng nhập giữ nguyên. Không đổi DTO, frame TCP, protocol v2, schema hoặc test cũ. Tệp/Lịch/Việc/Ghi chú/Duel/Điểm yếu là placeholder. Chỉ thêm hạ tầng quản trị cục bộ và các thao tác được yêu cầu.
+MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager của đăng nhập giữ nguyên. Không đổi DTO, frame TCP, protocol v2, schema hoặc test cũ. Tệp/Lịch/Việc/Ghi chú/Duel là placeholder. Chỉ thêm hạ tầng quản trị cục bộ và các thao tác được yêu cầu.
 
 Đợt chốt chỉ sửa assumption của DashboardFlowTest theo yêu cầu; không sửa mã sản phẩm hoặc các test còn lại.
 
@@ -14,7 +15,7 @@ Người dùng cho biết đã kiểm tra thủ công ngày 17/10/2026, nhưng c
 
 | Hạng mục | Xác nhận thủ công |
 |---|---|
-| Chat hai chiều, Ctrl+K, Ctrl+1..7, Enter/Shift+Enter | Chưa xác nhận |
+| Chat hai chiều, Ctrl+K, Ctrl+1..6, Enter/Shift+Enter | Chưa xác nhận |
 | Tạo/Tham gia/Cài đặt: Tab, Enter, Esc, dữ liệu sai, xác nhận phá hủy | Chưa xác nhận |
 | Menu avatar, sáng/tối và mở lại | Chưa xác nhận |
 | 1000×640 / 1280×720 / 1600×900, composer/taskbar | Chưa xác nhận |
@@ -139,7 +140,7 @@ java '-Dsun.java2d.uiScale=1.5' -cp 'client/target/test-classes;client/target/cl
 
 1. Đặt JAVA_HOME về JDK 17+, chạy `mvn clean package`.
 2. Mở `java -jar server/target/server.jar --gui --config server.properties`, sau đó chạy `run-client.cmd` hai lần.
-3. Đăng nhập hai tài khoản, tạo/tham gia nhóm, chat hai chiều. Thử Ctrl+K, Ctrl+1..7, Enter/Shift+Enter, cuộn lịch sử, tin lỗi và menu chuột phải thành viên/tin nhắn.
+3. Đăng nhập hai tài khoản, tạo/tham gia nhóm, chat hai chiều. Thử Ctrl+K, Ctrl+1..6, Enter/Shift+Enter, cuộn lịch sử, tin lỗi và menu chuột phải thành viên/tin nhắn.
 4. Mở Tạo nhóm, Tham gia, Cài đặt nhóm; thử Tab, Enter, Esc, dữ liệu sai và các xác nhận phá hủy. Thử menu avatar, đổi sáng/tối rồi mở lại.
 5. Kéo cửa sổ đến 1000×640, 1280×720, 1600×900; thử Windows 125%/150%, đa màn hình và taskbar khác vị trí. Kiểm tra ô nhập/gợi ý không bị che.
 6. Trên dashboard chọn Kết nối, lọc rồi ngắt một dòng. Client phải hiện banner và nối lại; count giảm/tăng, có log Admin disconnected session.

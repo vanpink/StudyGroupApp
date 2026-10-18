@@ -3,7 +3,7 @@
 ## Tổng quan dự án
 Ứng dụng kết nối học nhóm và hỗ trợ học tập cho sinh viên, dùng TCP Socket theo mô hình Client-Server.
 Mục tiêu: sản phẩm deploy được lên VPS Linux và dùng thật (không chỉ demo).
-Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và ghép gia sư đồng đẳng (Peer-Tutor) dựa trên bản đồ điểm yếu của từng thành viên.
+Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và ghép gia sư đồng đẳng (Peer-Tutor); chức năng Điểm yếu đã bị loại khỏi phạm vi theo yêu cầu ngày 19/10/2026.
 
 ## Công nghệ
 - Java 17+ (Maven multi-module): `common` (giao thức, DTO, mã lỗi), `server` (TCP server, SQLite), `client` (Swing + FlatLaf).
@@ -60,7 +60,7 @@ Tính năng nổi bật (giai đoạn 6): "Cuộc đua quiz" (Study Duel) và gh
 - [x] Giai đoạn 3: tài khoản (đăng ký, đăng nhập, ẩn/hiện mật khẩu, ghi nhớ phiên)
 - [x] Giai đoạn 4: nhóm học, chat realtime, presence, tin nhắn riêng
 - [x] Giai đoạn 5 (phạm vi 18/10/2026): tài liệu theo chunk, lịch học, công việc/deadline, thông báo; Ghi chú vẫn là placeholder theo yêu cầu
-- [ ] Giai đoạn 6: Cuộc đua quiz (Study Duel) + bản đồ điểm yếu + ghép gia sư đồng đẳng
+- [ ] Giai đoạn 6: Cuộc đua quiz (Study Duel) + ghép gia sư đồng đẳng
 - [ ] Giai đoạn 7: hoàn thiện giao diện client
 - [ ] Giai đoạn 8: TLS, bảo mật, sao lưu, deploy lên VPS
 

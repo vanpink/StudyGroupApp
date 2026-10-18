@@ -14,7 +14,6 @@ public final class WorkspaceTabs implements AutoCloseable {
         placeholder("tasks","Việc","tasks","Theo dõi công việc của nhóm tại một nơi.");
         placeholder("notes","Ghi chú","notes","Lưu lại những ý chính sau mỗi buổi học.");
         placeholder("duel","Duel","duel","Ôn tập cùng nhau qua những cuộc đua quiz.");
-        placeholder("chart","Điểm yếu","chart","Hiểu phần kiến thức cần luyện tập thêm.");
         ServiceLoader.load(WorkspaceTab.class).forEach(tab->tabs.put(tab.id(),tab));
     }
     public void register(WorkspaceTab tab) {

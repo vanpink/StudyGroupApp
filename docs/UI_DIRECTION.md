@@ -14,7 +14,7 @@ Tài liệu thiết kế giao diện cho client (Swing + FlatLaf) và bảng đi
 4. **Luôn cho biết trạng thái**: đang tải, đang gửi, đã gửi, lỗi, mất kết nối đều phải nhìn thấy được.
 5. **Lỗi nói rõ cách khắc phục**, bằng tiếng Việt tự nhiên, không lộ mã lỗi kỹ thuật.
 6. **Thao tác phá hủy phải có xác nhận** và nêu hậu quả (xóa nhóm, kick, dừng server).
-7. **Chừa chỗ cho tương lai**: các tính năng sau (tài liệu, lịch, công việc, ghi chú, Duel, điểm yếu) cắm vào bố cục có sẵn, không làm lại khung.
+7. **Chừa chỗ cho tương lai**: các tính năng sau (tài liệu, lịch, công việc, ghi chú, Duel) cắm vào bố cục có sẵn, không làm lại khung.
 
 ## 2. Hệ thống thiết kế
 
@@ -112,7 +112,7 @@ Cửa sổ chính gồm 4 vùng cố định cùng thanh trạng thái:
 - Avatar mở menu: Sáng/Tối, Cài đặt, Đăng xuất. Không đặt các nút này rời rạc trên thanh.
 
 ### 4.2 Thanh điều hướng icon (rộng khoảng 44px, nền `nav`)
-Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel, Điểm yếu; Cài đặt ở đáy. Mục đang chọn nền `primary`. Rê chuột hiện tooltip; phím tắt Ctrl+1..7. Mục Duel dùng màu `warning` để nổi bật tính năng đặc trưng.
+Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel; Cài đặt ở đáy. Mục đang chọn nền `primary`. Rê chuột hiện tooltip; phím tắt Ctrl+1..6. Mục Duel dùng màu `warning` để nổi bật tính năng đặc trưng.
 
 ### 4.3 Cột danh sách ngữ cảnh (140-180px, kéo giãn được)
 - "Nhóm học": nút "+" tạo nhóm; mỗi dòng gồm avatar, tên (cắt bằng "..." có tooltip), badge chưa đọc; dòng đang chọn nền `primary-soft`.
@@ -121,7 +121,7 @@ Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel, Điểm yếu; Cài đ�
 
 ### 4.4 Vùng làm việc
 - Tiêu đề: tên nhóm, dòng "N thành viên · M đang online", nút cài đặt nhóm dạng icon-button.
-- Hàng tab: Chat | Tệp | Lịch | Việc | Ghi chú | Duel | Điểm yếu.
+- Hàng tab: Chat | Tệp | Lịch | Việc | Ghi chú | Duel.
 - **Chat** (đã có chức năng): ngăn cách theo ngày; bong bóng gộp theo người gửi (của mình lệch phải nền `bubble-mine`, người khác lệch trái nền `bubble-other` viền mảnh); giờ gửi gọn; trạng thái tin (đang gửi, đã gửi, lỗi bấm để gửi lại); dòng "X đang nhập…"; nút "Có tin mới ↓" khi đang đọc tin cũ; cuộn lên đầu thì tải thêm lịch sử và giữ vị trí cuộn.
 - Ô nhập luôn nằm đáy và không bao giờ bị che: tự cao lên đến giới hạn rồi cuộn; Enter gửi, Shift+Enter xuống dòng; có nút đính kèm (vô hiệu và có tooltip "Sắp có" cho đến giai đoạn tài liệu) và nút gửi. Dòng gợi ý phím nằm trong hoặc ngay dưới ô nhập.
 - Tab chưa có chức năng hiển thị trạng thái rỗng "Tính năng sắp có" (icon, mô tả ngắn), không để khung trống.
@@ -145,7 +145,7 @@ Chấm trạng thái, "Đã kết nối · N ms", phiên bản giao thức ở b
 | Phím | Việc |
 |---|---|
 | Ctrl+K | Tìm kiếm |
-| Ctrl+1..7 | Chuyển mục điều hướng |
+| Ctrl+1..6 | Chuyển mục điều hướng |
 | Enter / Shift+Enter | Gửi / xuống dòng |
 | Esc | Đóng hộp thoại, menu |
 
@@ -212,7 +212,7 @@ Màn đăng nhập/đăng ký (AuthFrame) đã đạt, giữ nguyên bảng màu
 
 ### Thêm tab
 
-Tạo lớp public có constructor không tham số implements vn.edu.studygroup.client.ui.workspace.WorkspaceTab. Khai báo id, title, icon và createView; nhận thay đổi nhóm qua onGroupChanged và dọn listener/worker trong close. Thêm tên class đầy đủ vào client/src/main/resources/META-INF/services/vn.edu.studygroup.client.ui.workspace.WorkspaceTab. ServiceLoader sẽ nạp; id trùng placeholder (files/calendar/tasks/notes/duel/chart) thay tab giữ chỗ. AppShell tự dựng nút tab và nav, không cần sửa lớp khung. navigationOrder điều khiển thứ tự rail (Chat/Lịch/Việc/Tệp/Ghi chú/Duel/Điểm yếu), độc lập với thứ tự hàng tab. Không làm mạng hoặc DB trong createView/EDT.
+Tạo lớp public có constructor không tham số implements vn.edu.studygroup.client.ui.workspace.WorkspaceTab. Khai báo id, title, icon và createView; nhận thay đổi nhóm qua onGroupChanged và dọn listener/worker trong close. Thêm tên class đầy đủ vào client/src/main/resources/META-INF/services/vn.edu.studygroup.client.ui.workspace.WorkspaceTab. ServiceLoader sẽ nạp; id trùng placeholder (files/calendar/tasks/notes/duel) thay tab giữ chỗ. AppShell tự dựng nút tab và nav, không cần sửa lớp khung. navigationOrder điều khiển thứ tự rail (Chat/Lịch/Việc/Tệp/Ghi chú/Duel), độc lập với thứ tự hàng tab. Không làm mạng hoặc DB trong createView/EDT.
 
 ### ServerFrame
 

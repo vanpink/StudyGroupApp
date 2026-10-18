@@ -1,6 +1,6 @@
 # Kiến trúc StudyGroupApp — Giai đoạn 1–5
 
-Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel, Điểm yếu vẫn là placeholder. Không đổi AuthFrame/AuthPanel, DTO cũ hoặc frame TCP.
+Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel vẫn là placeholder. Không đổi AuthFrame/AuthPanel, DTO cũ hoặc frame TCP.
 
 ## Sơ đồ tầng
 
