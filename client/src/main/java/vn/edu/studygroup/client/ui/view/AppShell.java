@@ -19,7 +19,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private final JPanel right, disconnected, cards=Ui.panel(new CardLayout());
     private final JPanel chatCards=Ui.panel(new CardLayout());
     private final WorkspaceTabs registry;
-    private final JLabel connection=Ui.label("Đã kết nối · Đang đo độ trễ",AppTheme.CAPTION,"muted");
+    private final JLabel connection=Ui.label("Đã kết nối",AppTheme.CAPTION,"muted");
     private final JTextArea memberHint=new JTextArea("Chọn nhóm để xem thành viên",2,0);
     private final java.util.List<JButton> tabs=new ArrayList<>(),railButtons=new ArrayList<>();
     private final javax.swing.Timer toastTimer;
@@ -30,11 +30,12 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private JProgressBar loadingProgress;
     private JButton notifications;
     private boolean directUnread;
+    private boolean serverConnected=true;
     private long notificationCount;
 
     public AppShell(MainPanel view,UserDto user) {
         super(new BorderLayout());this.view=view;putClientProperty("app.background","background");
-        configureButtons();groupControls(false,true);
+        configureButtons();groupControls(false,true);connection.setName("connectionStatus");
         memberHint.setName("memberHint");memberHint.setEditable(false);memberHint.setFocusable(false);memberHint.setLineWrap(true);memberHint.setWrapStyleWord(true);memberHint.setOpaque(false);memberHint.setFont(AppTheme.font(AppTheme.CAPTION));memberHint.putClientProperty("app.foreground","muted");
         add(top(user),BorderLayout.NORTH);
         JPanel context=Ui.surface(new BorderLayout(0,AppTheme.S),"surface",AppTheme.S);context.setMinimumSize(new Dimension(AppTheme.CONTEXT_MIN_WIDTH,0));context.setPreferredSize(new Dimension(AppTheme.CONTEXT_WIDTH,AppTheme.CONTEXT_HEIGHT));
@@ -44,7 +45,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
         JPanel direct=Ui.panel(new BorderLayout(0,AppTheme.S));direct.add(Ui.label("Tin nhắn riêng",AppTheme.CAPTION,"muted"),BorderLayout.NORTH);direct.add(Ui.scroll(view.conversations));lists.add(direct);
         context.add(lists);context.add(view.join,BorderLayout.SOUTH);
         JPanel workspace=Ui.surface(new BorderLayout(),"background",0);
-        JPanel heading=Ui.surface(new BorderLayout(0,AppTheme.S),"surface",AppTheme.M);
+        JPanel heading=Ui.surface(new BorderLayout(0,AppTheme.S),"surface",AppTheme.L);
         JPanel headingRow=Ui.panel(new BorderLayout(AppTheme.S,0)),names=Ui.panel(new GridLayout(2,1,0,AppTheme.XS));
         view.title.setFont(AppTheme.font(AppTheme.TITLE));view.subtitle.setFont(AppTheme.font(AppTheme.CAPTION));names.add(view.title);names.add(view.subtitle);headingRow.add(names);
         JPanel headingActions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.XS,0));headingActions.add(view.settings);headingActions.add(toggleMembers);headingRow.add(headingActions,BorderLayout.EAST);heading.add(headingRow,BorderLayout.NORTH);
@@ -70,15 +71,14 @@ public final class AppShell extends JPanel implements AutoCloseable {
         right=Ui.surface(new BorderLayout(0,AppTheme.M),"surface",AppTheme.M);right.setPreferredSize(new Dimension(AppTheme.MEMBERS_WIDTH,0));
         view.memberCaption.setText("Thành viên");view.memberCaption.setFont(AppTheme.font(AppTheme.CAPTION));right.add(view.memberCaption,BorderLayout.NORTH);
         JPanel memberBody=Ui.panel(new BorderLayout());memberBody.add(Ui.scroll(view.members));memberBody.add(memberHint,BorderLayout.SOUTH);right.add(memberBody);
-        JPanel upcoming=Ui.surface(new GridLayout(0,1,0,AppTheme.S),"soft",AppTheme.M);upcoming.add(Ui.label("Sắp tới",AppTheme.CAPTION,"warning"));upcoming.add(Ui.label("Cuộc đua quiz",AppTheme.CAPTION,"text"));upcoming.add(Ui.label("Tính năng sắp có",AppTheme.CAPTION,"muted"));right.add(upcoming,BorderLayout.SOUTH);
         JPanel main=Ui.panel(new BorderLayout(AppTheme.HAIRLINE,0));main.add(workspace);main.add(right,BorderLayout.EAST);
         JSplitPane split=new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,context,main);split.setBorder(null);split.setDividerSize(AppTheme.XS);split.setDividerLocation(AppTheme.CONTEXT_WIDTH);split.setResizeWeight(0);main.setMinimumSize(new Dimension(AppTheme.WORKSPACE_MIN_WIDTH,0));
         JPanel body=Ui.panel(new BorderLayout(AppTheme.HAIRLINE,0));body.add(rail,BorderLayout.WEST);body.add(split);add(body);
-        JPanel status=Ui.surface(new BorderLayout(AppTheme.M,0),"surface",AppTheme.XS);status.setPreferredSize(new Dimension(0,AppTheme.STATUS_HEIGHT));status.add(connection,BorderLayout.WEST);status.add(view.toast);status.add(Ui.label("Giao thức v2",AppTheme.CAPTION,"muted"),BorderLayout.EAST);add(status,BorderLayout.SOUTH);
+        JPanel status=Ui.surface(new BorderLayout(AppTheme.M,0),"surface",AppTheme.XS);status.setPreferredSize(new Dimension(0,AppTheme.STATUS_HEIGHT));status.add(connection,BorderLayout.WEST);status.add(view.toast);add(status,BorderLayout.SOUTH);
         toggleMembers.addActionListener(e->{membersVisible=!membersVisible;responsive();});addComponentListener(new ComponentAdapter(){public void componentResized(ComponentEvent e){responsive();}});
         Ui.shortcut(this,"ctrl K","search",()->{view.search.requestFocusInWindow();view.search.selectAll();});
         Ui.shortcut(this,"ESCAPE","escape",()->{MenuSelectionManager.defaultManager().clearSelectedPath();view.search.setText("");});
-        view.banner.addPropertyChangeListener("text",e->{String text=String.valueOf(e.getNewValue());boolean offline=text.contains("Mất kết nối");disconnected.setVisible(offline);if(offline){connection.setText("Mất kết nối");connection.setIcon(Icons.get("close",AppTheme.ICON_SIZE,"danger"));}else connection.setIcon(Ui.dot(true).getIcon());revalidate();});
+        view.banner.addPropertyChangeListener("text",e->{String text=String.valueOf(e.getNewValue());boolean offline=text.contains("Mất kết nối");disconnected.setVisible(offline);if(offline){connection.setText(text.contains("kết nối lại")?"Đang kết nối lại":"Mất kết nối");connection.setIcon(Icons.get("close",AppTheme.ICON_SIZE,"danger"));}else {connection.setText("Đã kết nối");connection.setIcon(Ui.dot(true).getIcon());}revalidate();});
         toastTimer=new javax.swing.Timer(6000,e->view.toast.setText(" "));toastTimer.setRepeats(false);view.toast.addPropertyChangeListener("text",e->{if(!String.valueOf(e.getNewValue()).isBlank())toastTimer.restart();});
         ListDataListener updates=new ListDataListener(){public void intervalAdded(ListDataEvent e){updateEmpty();}public void intervalRemoved(ListDataEvent e){updateEmpty();}public void contentsChanged(ListDataEvent e){updateEmpty();}};
         view.messageModel.addListDataListener(updates);view.memberModel.addListDataListener(updates);view.groupModel.addListDataListener(updates);
@@ -92,7 +92,7 @@ public final class AppShell extends JPanel implements AutoCloseable {
     }
     private JPanel top(UserDto user){
         JPanel top=Ui.surface(new BorderLayout(AppTheme.L,0),"surface",AppTheme.XS);top.setPreferredSize(new Dimension(0,AppTheme.HEADER_HEIGHT));
-        JPanel brand=Ui.panel(new FlowLayout(FlowLayout.LEFT,AppTheme.S,0));brand.add(Ui.logo());brand.add(Ui.label("StudyGroup",AppTheme.TITLE,"text"));top.add(brand,BorderLayout.WEST);
+        JPanel brand=Ui.panel(new FlowLayout(FlowLayout.LEFT,AppTheme.S,0));brand.add(Ui.label("StudyGroup",AppTheme.TITLE,"text"));top.add(brand,BorderLayout.WEST);
         Ui.input(view.search,"Tìm nhóm, thành viên…   Ctrl+K","search");top.add(view.search);
         JPanel actions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S,0));JButton bell=Ui.iconButton("bell","Thông báo tin nhắn");notifications=bell;
         bell.addActionListener(e->{view.newMessages.doClick();view.toast.setText("Tin chưa đọc được đánh dấu bên cạnh tên nhóm.");});actions.add(bell);
@@ -101,24 +101,24 @@ public final class AppShell extends JPanel implements AutoCloseable {
         avatar.addActionListener(e->{JPopupMenu menu=new JPopupMenu();menuItem(menu,"Sáng / Tối",()->view.theme.doClick());menuItem(menu,"Cài đặt",this::preferences);menu.addSeparator();menuItem(menu,"Đăng xuất",()->view.logout.doClick());menu.show(avatar,0,avatar.getHeight());});actions.add(avatar);top.add(actions,BorderLayout.EAST);return top;
     }
     private JPanel chat(){
-        JPanel chat=Ui.surface(new BorderLayout(0,AppTheme.XS),"background",AppTheme.M);chat.add(view.historyStatus,BorderLayout.NORTH);
+        JPanel chat=Ui.surface(new BorderLayout(0,AppTheme.S),"background",AppTheme.L);chat.add(view.historyStatus,BorderLayout.NORTH);
         chatCards.add(view.chatScroll,"messages");JButton create=Ui.button("Tạo nhóm","plus","primary"),join=Ui.button("Tham gia bằng mã",null,"secondary");create.addActionListener(e->view.create.doClick());join.addActionListener(e->view.join.doClick());
-        chatCards.add(Ui.empty("chat","Cùng học, cùng tiến bộ","Tạo nhóm hoặc dùng mã mời để bắt đầu.",create,join),"empty");
-        chatCards.add(Ui.empty("chat","Bắt đầu cuộc trò chuyện","Gửi lời chào đầu tiên đến mọi người."),"first");chat.add(chatCards);
+        chatCards.add(Ui.empty("Tạo nhóm hoặc tham gia bằng mã mời để bắt đầu",create,join),"empty");
+        chatCards.add(Ui.empty("Chưa có tin nhắn. Nhập nội dung bên dưới để bắt đầu"),"first");chat.add(chatCards);
         JPanel loading=Ui.panel(new GridBagLayout());JPanel progress=Ui.panel(new GridLayout(0,1,0,AppTheme.M));progress.add(Ui.label("Đang tải hội thoại…",AppTheme.BODY,"muted"));loadingProgress=Ui.skeleton();progress.add(loadingProgress);loading.add(progress);chatCards.add(loading,"loading");view.historyStatus.addPropertyChangeListener("text",e->updateEmpty());
         JPanel bottom=Ui.panel(new BorderLayout(0,AppTheme.S));JPanel hints=Ui.panel(new BorderLayout());hints.add(view.typing);view.newMessages.setVisible(false);hints.add(view.newMessages,BorderLayout.EAST);bottom.add(hints,BorderLayout.NORTH);
-        JPanel compose=Ui.surface(new BorderLayout(AppTheme.S,0),"surface",AppTheme.S);view.composer.setRows(1);view.composer.setLineWrap(true);view.composer.setWrapStyleWord(true);view.composer.setFont(AppTheme.font(AppTheme.BODY));view.composer.setBorder(new EmptyBorder(AppTheme.S,AppTheme.XS,AppTheme.XS,AppTheme.XS));
-        JScrollPane scroll=Ui.scroll(view.composer);scroll.setPreferredSize(new Dimension(0,AppTheme.COMPOSER_MIN_HEIGHT));compose.add(scroll);JButton attach=Ui.iconButton("attach","Sắp có: gửi tài liệu");attach.setEnabled(false);compose.add(attach,BorderLayout.WEST);compose.add(view.send,BorderLayout.EAST);
+        JPanel compose=Ui.surface(new BorderLayout(AppTheme.S,0),"surface",AppTheme.S);Ui.textInput(view.composer);view.composer.setRows(1);view.composer.setLineWrap(true);view.composer.setWrapStyleWord(true);view.composer.setFont(AppTheme.font(AppTheme.BODY));view.composer.setBorder(new EmptyBorder(AppTheme.S,AppTheme.XS,AppTheme.XS,AppTheme.XS));
+        JScrollPane scroll=Ui.scroll(view.composer);scroll.setPreferredSize(new Dimension(0,AppTheme.COMPOSER_MIN_HEIGHT));compose.add(scroll);compose.add(view.send,BorderLayout.EAST);
         view.composer.getDocument().addDocumentListener(Ui.changes(()->{int lines=1+view.composer.getText().length()/Math.max(20,view.composer.getWidth()/8)+(int)view.composer.getText().chars().filter(c->c=='\n').count();scroll.setPreferredSize(new Dimension(0,Math.min(AppTheme.COMPOSER_MAX_HEIGHT,Math.max(AppTheme.COMPOSER_MIN_HEIGHT,lines*AppTheme.TEXT_LINE_HEIGHT+AppTheme.M))));bottom.revalidate();}));
         bottom.add(compose);JLabel hint=Ui.label("Enter để gửi, Shift+Enter xuống dòng",AppTheme.CAPTION,"muted");hint.setName("composerHint");bottom.add(hint,BorderLayout.SOUTH);chat.add(bottom,BorderLayout.SOUTH);return chat;
     }
     private void preferences(){JPanel p=Ui.panel(new GridLayout(0,1,0,AppTheme.M));p.add(Ui.label("Giao diện sáng / tối",AppTheme.BODY,"text"));JButton change=Ui.button("Đổi giao diện","theme","secondary");change.addActionListener(e->view.theme.doClick());p.add(change);p.add(Ui.label("Địa chỉ server được đặt trong client.properties.",AppTheme.CAPTION,"muted"));Dialogs.show(this,"Cài đặt",p,"Xong",false,()->true);}
     private void menuItem(JPopupMenu menu,String text,Runnable action){JMenuItem item=new JMenuItem(text);item.addActionListener(e->action.run());menu.add(item);}
-    public void selectTab(String id){selected=id;((CardLayout)cards.getLayout()).show(cards,id);int i=0;for(WorkspaceTab tab:registry.all()){boolean active=tab.id().equals(id);tabs.get(i).putClientProperty("app.activeTab",active); tabs.get(i).repaint();railButtons.get(i).setBackground(AppTheme.color(active?"primary":"nav"));railButtons.get(i).setIcon(Icons.get(tab.icon(),AppTheme.ICON_SIZE,active?"onPrimary":tab.id().equals("duel")?"warning":"navText"));i++;}}
+    public void selectTab(String id){selected=id;((CardLayout)cards.getLayout()).show(cards,id);int i=0;for(WorkspaceTab tab:registry.all()){boolean active=tab.id().equals(id);tabs.get(i).putClientProperty("app.activeTab",active); tabs.get(i).repaint();railButtons.get(i).setBackground(AppTheme.color(active?"primary":"nav"));railButtons.get(i).setIcon(Icons.get(tab.icon(),AppTheme.ICON_SIZE,active?"onPrimary":"navText"));i++;}}
     public String selectedTab(){return selected;}
     public WorkspaceTabs workspaceTabs(){return registry;}
     public void bind(WorkspaceContext context){registry.bind(context);}
-    public void connectionChanged(boolean connected){registry.connectionChanged(connected);}
+    public void connectionChanged(boolean connected){serverConnected=connected;registry.connectionChanged(connected);connection.setText(connected?"Đã kết nối":"Đang kết nối lại");}
     public void notificationAction(Runnable action){for(var listener:notifications.getActionListeners())notifications.removeActionListener(listener);notifications.addActionListener(e->action.run());notifications.setToolTipText("Thông báo");notifications.getAccessibleContext().setAccessibleName("Thông báo");}
     public void notificationCount(long count){notificationCount=count;notifications.setText(count==0?"":count>99?"99+":Long.toString(count));notifications.setPreferredSize(new Dimension(count==0?AppTheme.CONTROL_HEIGHT:AppTheme.BADGE_WIDTH,AppTheme.CONTROL_HEIGHT));notification();}
     public void searchMembers(String query,java.util.function.Consumer<MemberDto> selectedMember){
@@ -139,8 +139,8 @@ public final class AppShell extends JPanel implements AutoCloseable {
     private void updateEmpty(){((CardLayout)chatCards.getLayout()).show(chatCards,view.messageModel.isEmpty()?view.historyStatus.getText().startsWith("Đang tải")?"loading":view.send.isEnabled()?"first":"empty":"messages");memberHint.setVisible(view.memberModel.isEmpty());memberSummary();notification();}
     public void directUnread(boolean value){directUnread=value;notification();}
     private void notification(){if(notifications==null)return;boolean groupUnread=false;for(int i=0;i<view.groupModel.size();i++)groupUnread|=view.groupModel.get(i).unreadCount()>0;boolean unread=groupUnread||directUnread||view.newMessages.isVisible();Icon bell=Icons.get("bell",AppTheme.ICON_SIZE,"muted");notifications.setIcon(new Icon(){public int getIconWidth(){return 22;}public int getIconHeight(){return 22;}public void paintIcon(Component c,Graphics g,int x,int y){bell.paintIcon(c,g,x,y+2);if(unread){g.setColor(AppTheme.color("danger"));g.fillOval(x+15,y,6,6);}}});}
-    public void memberSummary(){if(view.memberModel.isEmpty())return;int online=0;for(int i=0;i<view.memberModel.size();i++)if(view.online(view.memberModel.get(i).userId()))online++;view.subtitle.setText(view.memberModel.size()+" thành viên · "+online+" đang online");view.memberCaption.setText("Thành viên · "+view.memberModel.size());}
-    public void latency(long millis){connection.setText("Đã kết nối · "+millis+" ms");connection.setIcon(Ui.dot(true).getIcon());}
+    public void memberSummary(){if(view.memberModel.isEmpty())return;int online=0;for(int i=0;i<view.memberModel.size();i++)if(view.online(view.memberModel.get(i).userId()))online++;view.subtitle.setText(view.memberModel.size()+" thành viên · "+online+" đang trực tuyến");view.memberCaption.setText("Thành viên · "+view.memberModel.size());}
+    public void latency(long millis){if(serverConnected){connection.setText("Đã kết nối");connection.setIcon(Ui.dot(true).getIcon());}}
     public void refreshTheme(){Ui.refresh(this);view.title.setForeground(AppTheme.color("text"));view.subtitle.setForeground(AppTheme.color("muted"));view.banner.setForeground(AppTheme.color("danger"));view.typing.setForeground(AppTheme.color("muted"));view.historyStatus.setForeground(AppTheme.color("muted"));view.memberCaption.setForeground(AppTheme.color("text"));view.toast.setForeground(AppTheme.color("muted"));selectTab(selected);notification();repaint();}
     @Override public void close(){searchResults.setVisible(false);loadingProgress.setIndeterminate(false);toastTimer.stop();registry.close();}
 }

@@ -18,8 +18,8 @@ public final class LearningForms {
         final JSpinner start=time(),end=time();
         final JLabel error=Ui.label(" ",AppTheme.CAPTION,"danger");
         public ScheduleForm(Schedule value){
-            super(new GridLayout(0,1,0,AppTheme.S));Ui.input(title,"Ví dụ: Ôn tập chương TCP","calendar");Ui.input(location,"Phòng học hoặc đường dẫn buổi học","link");
-            field(this,"Tên buổi học",title);field(this,"Bắt đầu",start);field(this,"Kết thúc",end);field(this,"Địa điểm / link",location);field(this,"Ghi chú",Ui.scroll(notes));add(error);
+            super(new GridLayout(0,1,0,AppTheme.S));Ui.textInput(notes);Ui.input(title,"Ví dụ: Ôn tập chương TCP","calendar");Ui.input(location,"Phòng học hoặc đường dẫn buổi học","link");
+            field(this,"Tên buổi học",title);field(this,"Bắt đầu",start);field(this,"Kết thúc",end);field(this,"Địa điểm / liên kết",location);field(this,"Ghi chú",Ui.scroll(notes));add(error);
             if(value!=null){title.setText(value.title());location.setText(value.location());notes.setText(value.notes());start.setValue(new Date(value.startsAt()));end.setValue(new Date(value.endsAt()));}
             else end.setValue(new Date(System.currentTimeMillis()+3600000));
             setPreferredSize(new Dimension(AppTheme.FORM_WIDTH,AppTheme.FORM_HEIGHT));
@@ -36,7 +36,7 @@ public final class LearningForms {
         final JComboBox<String> state=new JComboBox<>(new String[]{"Cần làm","Đang làm","Xong"});
         final JLabel error=Ui.label(" ",AppTheme.CAPTION,"danger");
         public TaskForm(Task value,List<MemberDto> members){
-            super(new GridLayout(0,1,0,AppTheme.S));Ui.input(title,"Ví dụ: Hoàn thành bài thực hành","tasks");
+            super(new GridLayout(0,1,0,AppTheme.S));Ui.textInput(description);Ui.input(title,"Ví dụ: Hoàn thành bài thực hành","tasks");
             person.addItem(new LearningPanel.Person(null,"Chưa giao"));members.forEach(m->person.addItem(new LearningPanel.Person(m.userId(),m.fullName())));
             field(this,"Công việc",title);field(this,"Mô tả",Ui.scroll(description));field(this,"Giao cho",person);field(this,"Hạn nộp",due);field(this,"Trạng thái",state);add(error);
             if(value!=null){title.setText(value.title());description.setText(value.description());due.setValue(new Date(value.dueAt()));state.setSelectedIndex(value.status().ordinal());for(int i=0;i<person.getItemCount();i++)if(Objects.equals(person.getItemAt(i).id(),value.assigneeId()))person.setSelectedIndex(i);}
@@ -46,7 +46,7 @@ public final class LearningForms {
         public boolean valid(){try{due.commitEdit();}catch(java.text.ParseException e){error.setText("Hạn nộp không hợp lệ.");return false;}
             String issue=title.getText().isBlank()||title.getText().length()>120?"Tên công việc cần 1–120 ký tự.":description.getText().length()>1000?"Mô tả tối đa 1000 ký tự.":null;error.setText(issue==null?" ":issue);return issue==null;}
     }
-    private static void field(JPanel panel,String label,JComponent value){panel.add(Ui.label(label,AppTheme.CAPTION,"muted"));panel.add(value);}
+    private static void field(JPanel panel,String label,JComponent value){JLabel caption=Ui.label(label,AppTheme.CAPTION,"muted");caption.setLabelFor(value);panel.add(caption);panel.add(value);}
     private static JSpinner time(){JSpinner s=new JSpinner(new SpinnerDateModel());s.setEditor(new JSpinner.DateEditor(s,"dd/MM/yyyy HH:mm"));return s;}
     private static long millis(JSpinner s){return ((Date)s.getValue()).getTime();}
 }

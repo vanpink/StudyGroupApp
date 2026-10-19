@@ -14,7 +14,17 @@ public final class Dialogs {
         JPanel root=content(title,content,cancel,ok);dialog.setContentPane(root);
         cancel.addActionListener(e->dialog.dispose());ok.addActionListener(e->{if(valid.getAsBoolean()){accepted[0]=true;dialog.dispose();}});
         dialog.getRootPane().setDefaultButton(ok);Ui.shortcut(root,"ESCAPE","cancel",dialog::dispose);
-        dialog.pack();dialog.setResizable(false);dialog.setLocationRelativeTo(owner);dialog.setVisible(true);return accepted[0];
+        dialog.setFocusTraversalPolicy(new LayoutFocusTraversalPolicy());
+        dialog.pack();dialog.setResizable(false);dialog.setLocationRelativeTo(owner);
+        SwingUtilities.invokeLater(()->{Component first=firstInput(content);(first==null?cancel:first).requestFocusInWindow();});
+        dialog.setVisible(true);return accepted[0];
+    }
+    private static Component firstInput(Container root){
+        for(Component child:root.getComponents()){
+            if(child.isEnabled()&&child.isFocusable()&&(child instanceof javax.swing.text.JTextComponent||child instanceof JComboBox<?>||child instanceof JSpinner))return child;
+            if(child instanceof Container nested){Component found=firstInput(nested);if(found!=null)return found;}
+        }
+        return root instanceof JComboBox<?>||root instanceof javax.swing.text.JTextComponent?root:null;
     }
     /** Also used by the visual harness, so screenshots render production dialog content. */
     public static JPanel content(String title,JComponent body,JButton cancel,JButton ok){

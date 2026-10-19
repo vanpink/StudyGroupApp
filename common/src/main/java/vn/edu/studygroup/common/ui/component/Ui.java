@@ -63,6 +63,19 @@ public final class Ui {
         if(actions.length>0){JPanel buttons=panel(new FlowLayout(FlowLayout.CENTER,AppTheme.S,0));for(JButton b:actions)buttons.add(b);box.add(buttons);}
         outer.add(box);return outer;
     }
+    /** A short, actionable empty state without illustration or promotional copy. */
+    public static JPanel empty(String detail,JButton...actions){
+        JPanel outer=panel(new GridBagLayout()),box=panel(new GridLayout(0,1,0,AppTheme.L));
+        JLabel label=label(detail,AppTheme.BODY,"muted");label.setHorizontalAlignment(SwingConstants.CENTER);box.add(label);
+        if(actions.length>0){JPanel buttons=panel(new FlowLayout(FlowLayout.CENTER,AppTheme.S,0));for(JButton action:actions)buttons.add(action);box.add(buttons);}
+        outer.add(box);return outer;
+    }
+    /** Enter remains a newline in form text areas; Tab/Shift+Tab traverse controls. */
+    public static void textInput(JTextArea area){
+        area.setFont(AppTheme.font(AppTheme.BODY));area.setLineWrap(true);area.setWrapStyleWord(true);
+        area.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS,java.util.Set.of(KeyStroke.getKeyStroke("TAB")));
+        area.setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS,java.util.Set.of(KeyStroke.getKeyStroke("shift TAB")));
+    }
     public static JPanel card(LayoutManager layout,String token,int padding){JPanel p=new JPanel(layout){@Override protected void paintComponent(Graphics g){Graphics2D c=(Graphics2D)g.create();c.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);c.setColor(AppTheme.color(token));c.fillRoundRect(0,0,getWidth()-1,getHeight()-1,AppTheme.CARD_RADIUS,AppTheme.CARD_RADIUS);c.setColor(AppTheme.color("border"));c.drawRoundRect(0,0,getWidth()-1,getHeight()-1,AppTheme.CARD_RADIUS,AppTheme.CARD_RADIUS);c.dispose();}};p.setOpaque(false);p.setBorder(new EmptyBorder(padding,padding,padding,padding));return p;}
     public static JLabel badge(long count) {
         JLabel l=label(count>99?"99+":Long.toString(count),AppTheme.CAPTION,"onPrimary");l.setOpaque(true);l.setBackground(AppTheme.color("primary"));

@@ -12,16 +12,16 @@ public final class WorkspaceTabs implements AutoCloseable {
         placeholder("files","Tệp","files","Tài liệu học tập của nhóm sẽ ở đây.");
         placeholder("calendar","Lịch","calendar","Cùng sắp xếp những buổi học tiếp theo.");
         placeholder("tasks","Việc","tasks","Theo dõi công việc của nhóm tại một nơi.");
-        placeholder("notes","Ghi chú","notes","Lưu lại những ý chính sau mỗi buổi học.");
-        placeholder("duel","Duel","duel","Ôn tập cùng nhau qua những cuộc đua quiz.");
+        placeholder("notes","Ghi chú","notes","Chưa có chức năng ghi chú");
+        placeholder("duel","Duel","duel","Chưa có chức năng Duel");
         ServiceLoader.load(WorkspaceTab.class).forEach(tab->tabs.put(tab.id(),tab));
     }
     public void register(WorkspaceTab tab) {
         if(tab==null||tab.id()==null||tab.id().isBlank()||tabs.putIfAbsent(tab.id(),tab)!=null)
             throw new IllegalArgumentException("Tab phải có id riêng.");
     }
-    private void placeholder(String id,String title,String icon,String detail){register(new Entry(id,title,icon,Ui.empty(icon,"Tính năng sắp có",detail)));}
-    public List<WorkspaceTab> all(){return List.copyOf(tabs.values());}
+    private void placeholder(String id,String title,String icon,String detail){register(new Entry(id,title,icon,Ui.empty(detail)));}
+    public List<WorkspaceTab> all(){return tabs.values().stream().sorted(Comparator.comparingInt(WorkspaceTab::navigationOrder)).toList();}
     public void groupChanged(Long id){tabs.values().forEach(tab->tab.onGroupChanged(id));}
     public void bind(WorkspaceContext context){tabs.values().forEach(tab->tab.bind(context));}
     public void connectionChanged(boolean connected){tabs.values().forEach(tab->tab.onConnectionChanged(connected));}

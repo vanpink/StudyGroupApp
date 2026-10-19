@@ -18,7 +18,7 @@ Tài liệu thiết kế giao diện cho client (Swing + FlatLaf) và bảng đi
 
 ## 2. Hệ thống thiết kế
 
-Toàn bộ token đặt trong `ui/theme` (và `Style.java`). Code giao diện chỉ tham chiếu token, không ghi mã màu trực tiếp.
+Token desktop đặt trong `common/ui/theme/AppTheme.java` và hai tệp `common/src/main/resources/theme/StudyGroupLight.properties`, `StudyGroupDark.properties`. Style/ThemeManager của AuthFrame/AuthPanel được giữ nguyên theo phạm vi bảo vệ. Code giao diện chỉ tham chiếu token, không ghi mã màu trực tiếp.
 
 ### 2.1 Màu (token)
 
@@ -38,7 +38,7 @@ Toàn bộ token đặt trong `ui/theme` (và `Style.java`). Code giao diện ch
 | `primary-soft` | `#E3F3F0` | `#1A3F3F` | Nền mục đang chọn trong danh sách |
 | `on-primary` | `#FFFFFF` | `#08201F` | Chữ trên nền `primary` |
 | `success` | `#207C46` | `#4CC27A` | Online, thành công |
-| `warning` | `#84560F` | `#F0B94A` | Cảnh báo, Duel, mục "Sắp tới" |
+| `warning` | `#84560F` | `#F0B94A` | Cảnh báo cần chú ý |
 | `danger` | `#B93832` | `#F2827F` | Lỗi, thao tác nguy hiểm |
 | `bubble-mine` | `#0B7F73` | `#2BB3A3` | Bong bóng tin của mình |
 | `bubble-other` | `#FFFFFF` | `#16262A` | Bong bóng tin người khác |
@@ -58,13 +58,13 @@ Quy tắc:
 ### 2.3 Chữ
 
 - Font: Segoe UI (có fallback). Hỗ trợ đầy đủ dấu tiếng Việt.
-- Cỡ: 11 (chú thích, giờ gửi), 12 (nội dung phụ), 14 (nội dung chính), 18 (tiêu đề), 24 (tiêu đề lớn). Không dùng quá 3 cỡ trong một màn hình.
+- Cỡ: 12/13/14/16/20, tương ứng CAPTION/SMALL/BODY/SUBTITLE/TITLE. Không thêm cỡ chữ ngoài thang cho desktop; đăng nhập là ngoại lệ được bảo vệ.
 - Độ đậm: chỉ 400 và 500 (chữ thường và nhấn mạnh).
 - Viết hoa chữ đầu câu (sentence case), không viết hoa toàn bộ, không dấu chấm cuối nhãn và tiêu đề.
 
 ### 2.4 Icon
 
-- Một bộ icon SVG thống nhất (FlatSVGIcon), cùng độ dày nét, kích thước 16 / 18 / 24, đặt trong `resources/icons`.
+- Một bộ icon SVG thống nhất (FlatSVGIcon), cùng độ dày nét, kích thước 16 cho icon điều khiển, đặt trong `resources/icons`.
 - Không dùng emoji. Nút chỉ có icon phải có tooltip và tên truy cập.
 
 ## 3. Thành phần dùng lại (`ui/component`)
@@ -73,7 +73,7 @@ Quy tắc:
 |---|---|
 | Nút | Biến thể: primary, secondary (viền), ghost, danger. Có thể kèm icon. Mỗi màn hình tối đa một nút primary. |
 | Ô nhập | Nhãn, placeholder, icon đầu ô, thông báo lỗi ngay dưới ô, viền focus rõ. Ô mật khẩu có nút con mắt. |
-| Avatar chữ cái | Màu sinh ổn định theo tên. Có chấm trạng thái online. |
+| Avatar chữ cái | Dùng cặp soft/onSurface, cùng màu giữa các tên. Có chấm trạng thái online. |
 | Badge số | Số tin chưa đọc; ẩn khi bằng 0. |
 | Chip vai trò | Ví dụ "Chủ" cho OWNER. |
 | Tab | Gạch dưới ở tab đang chọn. |
@@ -81,9 +81,9 @@ Quy tắc:
 | Banner | Mất kết nối, cảnh báo, kèm nút hành động ("Thử lại"). |
 | Toast | Thành công, lỗi, thông tin; tự ẩn sau vài giây. |
 | Hộp thoại | Tiêu đề, nội dung, nút chính bên phải. Esc đóng, Enter xác nhận. |
-| Trạng thái rỗng | Icon + tiêu đề + mô tả ngắn + nút hành động. |
+| Trạng thái rỗng | Một dòng mô tả ngắn, đúng hành động tiếp theo; nút nếu có hành động thật. |
 | Skeleton | Hiển thị khi đang tải danh sách. |
-| Thanh trạng thái | Kết nối, độ trễ, phiên bản giao thức. |
+| Thanh trạng thái | Đã kết nối / Đang kết nối lại / Mất kết nối; không hiển thị protocol hoặc RTT. |
 
 Mọi thành phần phải có đủ trạng thái: mặc định, hover, focus (thấy rõ khi dùng bàn phím), pressed, disabled, loading, error. Vùng bấm tối thiểu cao 32px. Con trỏ chuyển thành bàn tay trên phần tử bấm được. Hiệu ứng chuyển ngắn (150-250ms), không gây giật.
 
@@ -96,23 +96,23 @@ Cửa sổ chính gồm 4 vùng cố định cùng thanh trạng thái:
 | Thanh trên: logo | tìm kiếm (Ctrl+K) | chuông | avatar (menu)       |
 +----+-----------+----------------------------------------+-----------+
 |Nav | Danh sách | Tiêu đề nhóm + tab                      | Thành viên|
-|icon| ngữ cảnh  | Chat | Tệp | Lịch | Việc | Ghi chú |... | Sắp tới   |
+|icon| ngữ cảnh  | Chat | Tệp | Lịch | Việc | Ghi chú |... |           |
 |    | Nhóm học  |                                        |           |
 |    | Tin riêng | Khung nội dung của tab đang chọn        |           |
 |    | Tham gia  | Ô nhập tin (ghim đáy)                  |           |
 +----+-----------+----------------------------------------+-----------+
-| Thanh trạng thái: Đã kết nối · 24 ms                  Giao thức v2  |
+| Thanh trạng thái: Đã kết nối                                       |
 +---------------------------------------------------------------------+
 ```
 
-### 4.1 Thanh trên (cao khoảng 42px)
-- Logo S/G và tên ứng dụng.
+### 4.1 Thanh trên (cao 48px)
+- Chỉ tên StudyGroup, không logo chữ viết tắt.
 - Ô tìm kiếm toàn cục (Ctrl+K): hiện tại tìm nhóm và thành viên; mở rộng sang tin nhắn và tài liệu ở giai đoạn sau.
 - Chuông thông báo (chấm đỏ khi có mới).
 - Avatar mở menu: Sáng/Tối, Cài đặt, Đăng xuất. Không đặt các nút này rời rạc trên thanh.
 
 ### 4.2 Thanh điều hướng icon (rộng khoảng 44px, nền `nav`)
-Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel; Cài đặt ở đáy. Mục đang chọn nền `primary`. Rê chuột hiện tooltip; phím tắt Ctrl+1..6. Mục Duel dùng màu `warning` để nổi bật tính năng đặc trưng.
+Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel; Cài đặt ở đáy. Mục đang chọn nền `primary`. Rê chuột hiện tooltip; phím tắt Ctrl+1..6. Duel dùng cùng màu icon như các tab khác.
 
 ### 4.3 Cột danh sách ngữ cảnh (140-180px, kéo giãn được)
 - "Nhóm học": nút "+" tạo nhóm; mỗi dòng gồm avatar, tên (cắt bằng "..." có tooltip), badge chưa đọc; dòng đang chọn nền `primary-soft`.
@@ -121,13 +121,13 @@ Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel; Cài đặt ở đáy. 
 
 ### 4.4 Vùng làm việc
 - Tiêu đề: tên nhóm, dòng "N thành viên · M đang online", nút cài đặt nhóm dạng icon-button.
-- Hàng tab: Chat | Tệp | Lịch | Việc | Ghi chú | Duel.
+- Hàng tab: Chat | Lịch | Việc | Tệp | Ghi chú | Duel.
 - **Chat** (đã có chức năng): ngăn cách theo ngày; bong bóng gộp theo người gửi (của mình lệch phải nền `bubble-mine`, người khác lệch trái nền `bubble-other` viền mảnh); giờ gửi gọn; trạng thái tin (đang gửi, đã gửi, lỗi bấm để gửi lại); dòng "X đang nhập…"; nút "Có tin mới ↓" khi đang đọc tin cũ; cuộn lên đầu thì tải thêm lịch sử và giữ vị trí cuộn.
 - Ô nhập luôn nằm đáy và không bao giờ bị che: tự cao lên đến giới hạn rồi cuộn; Enter gửi, Shift+Enter xuống dòng; có nút đính kèm (vô hiệu và có tooltip "Sắp có" cho đến giai đoạn tài liệu) và nút gửi. Dòng gợi ý phím nằm trong hoặc ngay dưới ô nhập.
-- Tab chưa có chức năng hiển thị trạng thái rỗng "Tính năng sắp có" (icon, mô tả ngắn), không để khung trống.
+- Ghi chú và Duel giữ tab với một câu trung tính: "Chưa có chức năng ghi chú" / "Chưa có chức năng Duel". Không triển khai nghiệp vụ.
 
 ### 4.5 Cột phải (128-180px, ẩn/hiện được)
-Danh sách thành viên có chấm online, chip vai trò, menu chuột phải theo quyền (kick, chuyển quyền, nhắn riêng) chỉ hiện khi hợp lệ. Bên dưới là thẻ "Sắp tới" (giữ chỗ cho lịch và Duel). Cột này tự thu gọn khi cửa sổ hẹp.
+Danh sách thành viên có chấm online, chip vai trò, menu chuột phải theo quyền (kick, chuyển quyền, nhắn riêng) chỉ hiện khi hợp lệ. Không có khối quảng bá tính năng tương lai. Cột này tự thu gọn khi cửa sổ hẹp.
 
 ### 4.6 Thanh trạng thái
 Chấm trạng thái, "Đã kết nối · N ms", phiên bản giao thức ở bên phải. Khi mất kết nối: banner đỏ phía trên vùng làm việc, nút gửi khóa, nút "Thử lại"; khi nối lại tự tải tin bị lỡ.
@@ -208,7 +208,7 @@ Màn đăng nhập/đăng ký (AuthFrame) đã đạt, giữ nguyên bảng màu
 - Hành động chính dùng primary, hủy dùng secondary, phá hủy dùng danger. Nút tối thiểu 32 px, focusWidth 2, bo góc 8. Card bo 12; không dùng shadow lớn. Dialog luôn có default button và Esc.
 - Khung client: top 42, rail 44, context khởi đầu 172 (tối thiểu 140), status 24, thành viên 164; cột thành viên tự ẩn khi bề rộng AppShell dưới 1100. MainFrame chọn kích thước theo vùng màn hình trừ taskbar.
 - Tìm kiếm hiện tại lọc nhóm đang tham gia và gợi ý thành viên của nhóm đang mở. Không có tìm nội dung chat hay tài liệu.
-- Theme lưu riêng, đọc/ghi trên worker; card/menu dùng token mới, AuthFrame giữ theme đã duyệt. Thẻ Sắp tới không hiển thị sự kiện hay số liệu giả.
+- Theme lưu riêng, đọc/ghi trên worker; card/menu dùng token mới, AuthFrame giữ theme đã duyệt. Khối Sắp tới đã được bỏ.
 
 ### Thêm tab
 

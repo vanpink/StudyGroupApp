@@ -96,7 +96,7 @@ public final class LearningController implements AutoCloseable {
         }
     }
     public <T>void mutate(MessageType type,Object request,Class<T> result){
-        if(!ready())return;busy=true;controls();long version=epoch;
+        if(!ready())return;busy=true;view.status.setText("Đang xử lý…");controls();long version=epoch;
         submit(()->context.resources().call(type,request,result),version,value->{view.status.setText("Đã lưu.");reload(false);});
     }
     private void delete(){
@@ -116,7 +116,7 @@ public final class LearningController implements AutoCloseable {
     }
     public void download(Document doc,Path path){
         if(!ready())return;long version=epoch;startTransfer();AtomicBoolean token=cancelled;
-        submit(()->context.resources().download(doc,path,token,(done,total)->progress(version,done,total)),version,result->view.status.setText("Đã tải xuống và kiểm tra SHA-256."));
+        submit(()->context.resources().download(doc,path,token,(done,total)->progress(version,done,total)),version,result->view.status.setText("Đã tải xuống tài liệu."));
     }
     private void startTransfer(){busy=true;transferring=true;cancelled=new AtomicBoolean();view.transfer(true);controls();}
     private void progress(long version,long done,long total){SwingUtilities.invokeLater(()->{if(!closed&&epoch==version)view.progress(done,total);});}
@@ -124,7 +124,7 @@ public final class LearningController implements AutoCloseable {
         worker.submit(()->{
             try{T value=action.call();SwingUtilities.invokeLater(()->{if(closed||version!=epoch)return;finish();success.accept(value);});}
             catch(Exception failure){SwingUtilities.invokeLater(()->{
-                if(closed||version!=epoch)return;finish();view.status.setText(failure.getMessage()==null?"Không xử lý được yêu cầu.":failure.getMessage());
+                if(closed||version!=epoch)return;finish();view.status.setText(failure.getMessage()==null?"Không xử lý được yêu cầu. Hãy thử lại.":failure.getMessage());
                 if(failure instanceof AuthFailure auth&&auth.code()==vn.edu.studygroup.common.error.ErrorCode.NOT_MEMBER){detail=null;view.showRows(List.of(),false,false);controls();}
                 if(failure instanceof IOException&&!(failure instanceof AuthFailure)&&!(failure instanceof InterruptedIOException)&&!context.resources().isConnected())context.disconnected().accept(failure);
             });}

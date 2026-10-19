@@ -106,14 +106,14 @@ public final class MainController {
     public void offline() {
         view.shell.connectionChanged(false);notifications.connection(false);
         requireEdt(); connected = false; epoch++; loading = false; typing.clear(); online.clear();
-        view.presence(online); view.typing.setText(" "); view.banner.setText("● Mất kết nối · Đang tự kết nối lại…"); controls();
+        view.presence(online); view.typing.setText(" "); view.banner.setText("Mất kết nối · Đang tự kết nối lại…"); controls();
         for (var entry : new ArrayList<>(outbox.entrySet())) if (entry.getValue().delivery() == PENDING) {
             var row = new MainPanel.MessageRow(entry.getValue().message(), ERROR, "Mất kết nối"); outbox.put(entry.getKey(), row); putRow(row);
         }
     }
     public void reconnected() {
         view.shell.connectionChanged(true);notifications.connection(true);
-        requireEdt(); connected = true; view.banner.setText("● Đã kết nối lại · Đang đồng bộ tin nhắn");
+        requireEdt(); connected = true; view.banner.setText("Đã kết nối lại · Đang đồng bộ tin nhắn");
         refresh(); snapshot(); if (groupId != null) selectGroup(groupId); else if (recipientId != null) selectDirect(recipientId, view.title.getText());
         controls();
     }
@@ -122,10 +122,12 @@ public final class MainController {
         notifications.close();view.shell.close(); if (frame != null) frame.dispose();
     }
     public CompletableFuture<GroupDto> createGroup(MainPanel.GroupForm form) {
+        notice("Đang tạo nhóm…");
         return run(() -> service.call(MessageType.GROUP_CREATE, new GroupCreate(form.name(), form.description(), form.courseCode()), GroupDto.class),
                 value -> { notice("Đã tạo nhóm. Mã mời: " + value.inviteCode()); refresh(); selectGroup(value.id()); });
     }
     public CompletableFuture<GroupDto> joinGroup(String code) {
+        notice("Đang tham gia nhóm…");
         return run(() -> service.call(MessageType.GROUP_JOIN, new GroupJoin(code.strip().toUpperCase(Locale.ROOT)), GroupDto.class),
                 value -> { notice("Đã tham gia " + value.name()); refresh(); selectGroup(value.id()); });
     }
@@ -160,7 +162,7 @@ public final class MainController {
     public void selectDirect(long id, String name) {
         requireEdt(); if (id == user.id()) return; beginConversation(null, id);
         view.title.setText(name); view.subtitle.setText("Tin nhắn riêng · Cần cùng tham gia một nhóm");
-        view.memberCaption.setText("TIN NHẮN RIÊNG"); directUnread.remove(id); view.directUnread(directUnread); controls(); loadHistory(null);
+        view.memberCaption.setText("Tin nhắn riêng"); directUnread.remove(id); view.directUnread(directUnread); controls(); loadHistory(null);
     }
     private void beginConversation(Long targetGroup, Long peer) {
         view.shell.groupChanged(targetGroup);
@@ -189,7 +191,7 @@ public final class MainController {
             for (var row : outbox.values()) if (matches(row.message())) putRow(row);
             trim(before != null); hasMore = page.hasMore();
             view.historyStatus.setText(hasMore ? "Cuộn lên để xem tin cũ · Tối đa 500 tin trong cửa sổ" : "Đã đến đầu cuộc trò chuyện");
-            view.banner.setText("● Đã kết nối server");
+            view.banner.setText("Đã kết nối server");
             SwingUtilities.invokeLater(() -> {
                 if (disposed || version != epoch) return;
                 if (before == null) { view.scrollBottom(); markRead(); }
@@ -317,14 +319,14 @@ public final class MainController {
         if (row.delivery() == ERROR) { item(menu, "Gửi lại", () -> retry(message.clientMsgId())); item(menu, "Bỏ tin lỗi", () -> { outbox.remove(message.clientMsgId()); view.messageModel.removeElement(row); }); }
         if (row.delivery() == SENT && message.deletedAt() == null) {
             boolean own = message.senderId() == user.id(), recent = System.currentTimeMillis() - message.createdAt() <= 900000;
-            if (own && recent) item(menu, "Sửa tin nhắn", () -> { String text = JOptionPane.showInputDialog(view, "Nội dung mới:", message.content()); if (text != null) editMessage(message.id(), text); });
+            if (own && recent) item(menu, "Sửa tin nhắn", () -> { String text = GroupDialogs.editMessage(view,message.content()); if (text != null) editMessage(message.id(), text); });
             if (own && recent || group != null && group.ownerId() == user.id()) item(menu, "Xóa tin nhắn", () -> { if (confirm("Xóa tin nhắn này?")) deleteMessage(message.id()); });
         }
         if (menu.getComponentCount() > 0) menu.show(view.messages, event.getX(), event.getY());
     }
     private void settings() {
         if (group == null) return; GroupDto selected = group; JPopupMenu menu = new JPopupMenu();
-        item(menu, "Xem mã mời", () -> JOptionPane.showMessageDialog(view, selected.inviteCode(), "Mã mời", JOptionPane.INFORMATION_MESSAGE));
+        item(menu, "Xem mã mời", () -> notice("Mã mời: " + selected.inviteCode()));
         if (selected.ownerId() == user.id()) {
             item(menu, "Đổi tên / mô tả", () -> { var form = view.groupForm(view, selected); if (form != null) groupAction(MessageType.GROUP_UPDATE, new GroupUpdate(selected.id(), form.name(), form.description(), form.courseCode()), GroupDto.class); });
             item(menu, "Tạo mã mời mới", () -> { if (confirm("Mã cũ sẽ không dùng được. Tiếp tục?")) groupAction(MessageType.GROUP_REGEN_INVITE, new GroupId(selected.id()), GroupDto.class); });
@@ -352,13 +354,13 @@ public final class MainController {
         List<MemberDto> choices = Collections.list(view.memberModel.elements()).stream().filter(member -> member.userId() != user.id()).toList();
         if (choices.isEmpty()) { notice("Chưa có thành viên khác."); return; }
         String[] labels = choices.stream().map(member -> member.fullName() + " (@" + member.username() + ")").toArray(String[]::new);
-        String picked = (String) JOptionPane.showInputDialog(view, "Chọn thành viên:", "Quản lý thành viên", JOptionPane.PLAIN_MESSAGE, null, labels, labels[0]);
-        if (picked != null && confirm("Xác nhận thao tác với " + picked + "?")) {
+        String picked = GroupDialogs.pickMember(view,labels);
+        if (picked != null && confirm(type==MessageType.GROUP_KICK?picked+" sẽ mất quyền truy cập nhóm. Tiếp tục?":"Chuyển quyền chủ nhóm cho "+picked+"? Bạn sẽ trở thành thành viên.")) {
             MemberDto member = choices.get(Arrays.asList(labels).indexOf(picked));
             groupAction(type, new GroupMember(group.id(), member.userId()), GroupChanged.class);
         }
     }
-    private <T> void groupAction(MessageType type, Object request, Class<T> response) { run(() -> service.call(type, request, response), ignored -> { notice("Đã cập nhật nhóm."); refresh(); if (groupId != null) selectGroup(groupId); }); }
+    private <T> void groupAction(MessageType type, Object request, Class<T> response) { notice("Đang cập nhật nhóm…"); run(() -> service.call(type, request, response), ignored -> { notice("Đã cập nhật nhóm."); refresh(); if (groupId != null) selectGroup(groupId); }); }
     private boolean confirm(String text) { return vn.edu.studygroup.common.ui.component.Dialogs.confirm(view,"Xác nhận",text,"Xác nhận"); }
     private void item(JPopupMenu menu, String label, Runnable action) { JMenuItem item = new JMenuItem(label); item.addActionListener(event -> action.run()); menu.add(item); }
     private <T> CompletableFuture<T> run(Callable<T> task, Consumer<T> success) {

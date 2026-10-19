@@ -20,7 +20,7 @@ public final class MainPanel extends JPanel {
     public record MessageRow(ChatMessageDto message, Delivery delivery, String failure) { }
     public record GroupForm(String name, String description, String courseCode) { }
     public final JTextField search = new JTextField();
-    public final JButton create = Ui.button("+  Tạo nhóm",null,"primary");
+    public final JButton create = Ui.button("Tạo nhóm",null,"primary");
     public final JButton join = Ui.button("Tham gia bằng mã",null,"secondary");
     public final JButton settings = Ui.button("Cài đặt nhóm",null,"secondary");
     public final JButton send = Ui.button("Gửi",null,"primary");
@@ -33,7 +33,7 @@ public final class MainPanel extends JPanel {
     public final JLabel typing = Ui.label(" ",AppTheme.CAPTION,"muted");
     public final JLabel toast = Ui.label(" ",AppTheme.CAPTION,"success");
     public final JLabel historyStatus = Ui.label(" ",AppTheme.CAPTION,"muted");
-    public final JLabel memberCaption = Ui.label("THÀNH VIÊN",AppTheme.CAPTION,"muted");
+    public final JLabel memberCaption = Ui.label("Thành viên",AppTheme.CAPTION,"muted");
     public final JTextArea composer = new JTextArea(3, 20);
     public final DefaultListModel<GroupDto> groupModel = new DefaultListModel<>();
     public final DefaultListModel<Conversation> conversationModel = new DefaultListModel<>();
@@ -58,7 +58,7 @@ public final class MainPanel extends JPanel {
         messages.setCellRenderer(new MessageRenderer());
         messages.addComponentListener(new java.awt.event.ComponentAdapter(){@Override public void componentResized(java.awt.event.ComponentEvent event){reflowMessages();}});
         for(JList<?> list:List.of(groups,conversations,members,messages))list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        shell = new AppShell(this, user); add(shell, BorderLayout.CENTER);
+        Ui.textInput(composer);shell = new AppShell(this, user); add(shell, BorderLayout.CENTER);
         groups.setName("groupList"); messages.setName("messageList"); composer.setName("messageInput"); send.setName("sendMessage");
         create.setName("createGroup"); join.setName("joinGroup"); logout.setName("logout");
         setConversationEnabled(false); refreshTheme();
@@ -115,7 +115,7 @@ public final class MainPanel extends JPanel {
     private final class ConversationRenderer implements ListCellRenderer<Conversation> {
         @Override public Component getListCellRendererComponent(JList<? extends Conversation> list, Conversation value, int index, boolean selected, boolean focus) {
             JPanel row = row(selected); row.add(avatar(value.fullName()), BorderLayout.WEST);
-            JPanel info = Ui.panel(new GridLayout(2, 1, 0,AppTheme.FOCUS_WIDTH)); info.add(label(value.fullName(),AppTheme.SMALL,"text")); info.add(label(online.contains(value.userId()) ? "● Đang online" : "○ Offline",AppTheme.CAPTION,"muted")); row.add(info);
+            JPanel info = Ui.panel(new GridLayout(2, 1, 0,AppTheme.FOCUS_WIDTH)); info.add(label(value.fullName(),AppTheme.SMALL,"text")); info.add(label(online.contains(value.userId()) ? "Trực tuyến" : "Ngoại tuyến",AppTheme.CAPTION,"muted")); row.add(info);
             int unread = directUnread.getOrDefault(value.userId(), 0); if (unread > 0) row.add(Ui.badge(unread), BorderLayout.EAST); return row;
         }
     }
