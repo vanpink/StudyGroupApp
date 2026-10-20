@@ -2,6 +2,7 @@
 
 Nguồn chuẩn: `Message`, `MessageType`, `StudyRequests`, `StudyResponses`, `LearningData`, `AuthJson` và dispatcher trong mã nguồn. Client và server phải cùng `protocolVersion = 2`. GĐ5 chỉ thêm 16 type (tổng 50), không đổi envelope, codec, DTO cũ hoặc 29 mã lỗi hiện có.
 
+Đợt chuẩn hóa UI 19/10/2026 không thay DTO, codec/frame, MessageType, version giao thức hoặc schema; Điểm yếu chỉ là placeholder UI nên việc gỡ không cần migration.
 Đợt hỗ trợ chạy IntelliJ ngày 18–19/10/2026 chỉ khai báo FlatLaf trực tiếp ở server và bổ sung hướng dẫn chạy; không đổi giao thức, message hoặc schema.
 
 ## Khung và envelope

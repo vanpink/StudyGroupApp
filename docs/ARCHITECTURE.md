@@ -2,6 +2,7 @@
 
 Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel vẫn là placeholder. Không đổi AuthFrame/AuthPanel, DTO cũ hoặc frame TCP.
 
+Đợt chuẩn hóa UI 19/10/2026: bỏ placeholder Điểm yếu; registry chung sắp xếp Chat/Lịch/Việc/Tệp/Ghi chú/Duel và Ctrl+1..6. Ghi chú/Duel chỉ có thông báo trung tính. Màu desktop nằm trong hai tệp theme properties, kích thước và thang chữ trong AppTheme; AuthFrame/AuthPanel/ThemeManager và các helper auth của Style giữ nguyên. Không đổi luồng mạng, DTO, protocol hoặc schema. Xem UI_POLISH_VERIFICATION.md.
 ## Sơ đồ tầng
 
 ```mermaid

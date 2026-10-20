@@ -9,21 +9,24 @@ MainFrame/AppShell và ServerFrame; AuthFrame, AuthPanel, Style/ThemeManager c�
 
 Đợt chốt chỉ sửa assumption của DashboardFlowTest theo yêu cầu; không sửa mã sản phẩm hoặc các test còn lại.
 
-## Kết quả thủ công do người dùng cung cấp
+## Kết quả thủ công do người dùng cung cấp (cập nhật 19/10/2026)
 
-Người dùng cho biết đã kiểm tra thủ công ngày 17/10/2026, nhưng cả yêu cầu ban đầu và mẫu trả lời bổ sung vẫn để các mục Đạt là `?`, môi trường là `___`, lỗi là `...`. Chưa có kết quả cụ thể hay bước tái hiện, nên chưa đánh dấu đạt mục nào và cũng không kết luận rằng không có lỗi. Các bằng chứng tự động và ảnh ở dưới giữ nguyên, không thay thế nghiệm thu thủ công.
+Kết quả dưới đây do người dùng báo trong yêu cầu chuẩn hóa UI, không suy ra từ test hoặc ảnh. Các số liệu kỹ thuật và ảnh ngày 17/10 ở phần sau là bằng chứng lịch sử; đợt mới xem `UI_POLISH_VERIFICATION.md`.
 
 | Hạng mục | Xác nhận thủ công |
 |---|---|
-| Chat hai chiều, Ctrl+K, Ctrl+1..6, Enter/Shift+Enter | Chưa xác nhận |
+| Bố cục chính 1920×1080, taskbar đáy; ô nhập và dòng gợi ý không bị che | Đạt theo người dùng |
+| Thanh tìm kiếm | Đạt theo người dùng |
+| Menu avatar | Đạt theo người dùng; chưa xác nhận riêng lưu/khôi phục theme |
+| Trạng thái kết nối | Đạt theo người dùng |
+| Chat hai chiều, Ctrl+K, Ctrl+1..6, Enter/Shift+Enter | Các thao tác còn lại chưa xác nhận |
 | Tạo/Tham gia/Cài đặt: Tab, Enter, Esc, dữ liệu sai, xác nhận phá hủy | Chưa xác nhận |
-| Menu avatar, sáng/tối và mở lại | Chưa xác nhận |
-| 1000×640 / 1280×720 / 1600×900, composer/taskbar | Chưa xác nhận |
+| 1000×640 / 1280×720 / 1600×900, composer/taskbar | Chưa xác nhận thủ công |
 | Dashboard: ngắt/nối, khóa/mở khóa, log, backup, dừng/chạy, giải phóng cổng | Chưa xác nhận |
 | run-server.cmd, headless và Ctrl+C | Chưa xác nhận |
-| Windows 125%, đa màn hình, taskbar cạnh khác, Linux/systemd | Giữ trạng thái chưa kiểm chứng |
+| DPI máy kiểm tra, Windows 125%/150%, đa màn hình, taskbar cạnh khác, Linux/systemd | Chưa kiểm chứng |
 
-Phiên bản Windows, DPI, số màn hình, vị trí taskbar và độ phân giải của lần kiểm tra thủ công chưa được điền. Chưa có lỗi UI cụ thể để sửa hoặc tạo ảnh UiPreview chứng minh trong lượt này.
+Lỗi người dùng báo: gợi ý thành viên bị cắt; nút Cài đặt nhóm/Thành viên còn bấm được khi chưa chọn nhóm. Đợt sửa 19/10 có test và ảnh riêng trong UI_POLISH_VERIFICATION; chưa tự đánh dấu người dùng đã thử lại bản sửa.
 
 ## Các lỗi đã tìm và sửa
 

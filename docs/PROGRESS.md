@@ -1,3 +1,28 @@
+# Chuẩn hóa UI/UX — chốt kiểm chứng 20/10/2026
+
+Đã commit theo thứ tự:
+- `6d48f06`: gợi ý thành viên xuống dòng; điều khiển nhóm theo lựa chọn, không theo DM; thêm test và ảnh trước/sau.
+- `9b00357`: gỡ placeholder Điểm yếu, icon chart, Ctrl+7; cập nhật test registry 8 → 7 (6 tab + extension).
+- `2a497a0`: theme properties sáng/tối, AppTheme semantic tokens và thang font; test font tiếng Việt, trạng thái control, tương phản cũ giữ nguyên.
+- `e13f096`: bỏ khẩu hiệu/khối sắp tới/protocol/RTT; Ghi chú/Duel trung tính; thống nhất tab/rail/phím tắt, dialog và Tab.
+- `1b031ae`: hoàn tất regression và assertion tải xuống theo chấp thuận của người dùng; sửa harness chụp inbox và chốt 102 ảnh sáng/tối.
+
+Đã hoàn tất phần triển khai và kiểm chứng tự động:
+- JDK 17.0.15, `mvn -B -ntp clean package`: BUILD SUCCESS lúc 21:27:05 ngày 19/10, **88 đạt / 0 bỏ qua / 0 lỗi** (common 8, server 57, client 23).
+- Headless: BUILD SUCCESS lúc 21:24:03 ngày 19/10, **86 đạt / 2 bỏ qua / 0 lỗi**. DashboardFlowTest/LauncherSmokeTest bỏ qua theo assumption; cả hai chạy thật và đạt khi có display.
+- Đã mở xem đủ 102 ảnh cuối: 17 trạng thái × sáng/tối × 1000×640/100%, 1280×720/100% và 150%. Tỉ lệ JVM không thay thế thử DPI Windows thật.
+- Chi tiết nguyên nhân/sửa, 439 tham chiếu token, giới hạn và checklist ở [UI_POLISH_VERIFICATION.md](UI_POLISH_VERIFICATION.md); [chỉ mục ảnh](ui-reference/polish/README.md).
+- Test TCP trong sandbox từng bị Permission denied: connect; đã chạy lại với quyền localhost. Một assertion câu UI tải xuống được đổi theo chấp thuận rõ của người dùng, giữ nguyên so sánh byte tệp. Hai assertion số tab đổi do loại Điểm yếu. Không xóa/làm yếu các test khác.
+- Không đổi AuthFrame/AuthPanel, các helper auth của Style, ThemeManager, DTO/protocol/schema hoặc mã server. Không thêm thư viện hay tính năng GĐ6. Không còn phần code đang dở; dừng để người dùng kiểm tra bản mới.
+
+Kết quả thủ công người dùng xác nhận: bố cục chính 1920×1080, taskbar đáy, composer/gợi ý không bị che, thanh tìm kiếm, menu avatar, trạng thái kết nối. DPI máy kiểm tra chưa biết; 125%/150%, đa màn hình, taskbar cạnh khác, Linux/systemd và các thao tác khác chưa kiểm chứng. Không tự đánh dấu lỗi đã được người dùng thử lại.
+
+## Việc tồn đọng ngoài phạm vi
+- ClientFrame/AccountFrame cũ còn trong nguồn nhưng không nằm trên luồng ClientApplication → AuthController → MainController hiện tại. Chỉ gom token trình bày; không sửa mạng legacy hoặc tự xóa/tái cấu trúc các lớp này.
+- AuthFrame/AuthPanel/ThemeManager và helper auth trong Style được bảo vệ; thang font/palette đăng nhập chưa đổi theo đợt desktop này.
+- Các giới hạn backup blob, VPS/TLS và kiểm tra DPI/chuột/bàn phím thật giữ nguyên ở báo cáo trước.
+
+---
 # Hỗ trợ chạy IntelliJ và FlatLaf — 19/10/2026
 
 - ServerApplication dùng FlatLightLaf trực tiếp nhưng server/pom.xml trước đây nhận thư viện gián tiếp qua common. Đã khai báo dependency trực tiếp cùng phiên bản 3.6.1 đang có; không thay mã Java hoặc test.
