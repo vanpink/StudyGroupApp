@@ -18,15 +18,16 @@ public final class Ui {
     }
     public static JLabel label(String text,int size,String token) {
         JLabel l=new JLabel(text); l.putClientProperty("html.disable",true); l.putClientProperty("app.foreground",token);
-        l.setFont(AppTheme.font(size)); l.setForeground(AppTheme.color(token)); return l;
+        l.setFont(AppTheme.font(size)); l.setForeground(AppTheme.color(token));
+        l.setToolTipText(" "+text);l.addPropertyChangeListener("text",e->l.setToolTipText(" "+e.getNewValue()));return l;
     }
     public static JButton button(String text,String icon,String variant) {
-        JButton b=new JButton(text){@Override protected void paintComponent(Graphics g){super.paintComponent(g);if(Boolean.TRUE.equals(getClientProperty("app.activeTab"))){g.setColor(AppTheme.color("primary"));g.fillRect(4,getHeight()-2,getWidth()-8,2);}}}; b.putClientProperty("app.button",variant); b.putClientProperty("app.icon",icon);
+        JButton b=new JButton(text){@Override protected void paintComponent(Graphics g){super.paintComponent(g);if(Boolean.TRUE.equals(getClientProperty("app.activeTab"))){g.setColor(AppTheme.color("primary"));g.fillRect(AppTheme.XS,getHeight()-AppTheme.FOCUS_WIDTH,getWidth()-AppTheme.S,AppTheme.FOCUS_WIDTH);}}}; b.putClientProperty("app.button",variant); b.putClientProperty("app.icon",icon);
         b.setFont(AppTheme.font(AppTheme.CAPTION)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        b.setMinimumSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT)); b.setPreferredSize(new Dimension(Math.max(32,b.getPreferredSize().width+12),32));
+        b.setMinimumSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT)); b.setPreferredSize(new Dimension(Math.max(AppTheme.CONTROL_HEIGHT,b.getPreferredSize().width+AppTheme.M),AppTheme.CONTROL_HEIGHT));
         b.setMargin(new Insets(AppTheme.XS,AppTheme.S,AppTheme.XS,AppTheme.S)); styleButton(b);
         b.setPreferredSize(null); Dimension natural=b.getUI().getPreferredSize(b);
-        b.setPreferredSize(new Dimension(Math.max(32,natural.width+8),Math.max(32,natural.height))); return b;
+        b.setPreferredSize(new Dimension(Math.max(AppTheme.CONTROL_HEIGHT,natural.width+AppTheme.S),Math.max(AppTheme.CONTROL_HEIGHT,natural.height))); return b;
     }
     public static JButton iconButton(String icon,String tooltip) {
         JButton b=button("",icon,"ghost"); b.setMargin(new Insets(0,0,0,0)); b.setPreferredSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT)); b.setToolTipText(tooltip); b.getAccessibleContext().setAccessibleName(tooltip); return b;
@@ -75,6 +76,19 @@ public final class Ui {
         area.setFont(AppTheme.font(AppTheme.BODY));area.setLineWrap(true);area.setWrapStyleWord(true);
         area.setFocusTraversalKeys(KeyboardFocusManager.FORWARD_TRAVERSAL_KEYS,java.util.Set.of(KeyStroke.getKeyStroke("TAB")));
         area.setFocusTraversalKeys(KeyboardFocusManager.BACKWARD_TRAVERSAL_KEYS,java.util.Set.of(KeyStroke.getKeyStroke("shift TAB")));
+        area.setBorder(new AbstractBorder(){
+            @Override public Insets getBorderInsets(Component c){return new Insets(AppTheme.S,AppTheme.S,AppTheme.S,AppTheme.S);}
+            @Override public Insets getBorderInsets(Component c,Insets i){i.set(AppTheme.S,AppTheme.S,AppTheme.S,AppTheme.S);return i;}
+            @Override public void paintBorder(Component c,Graphics g,int x,int y,int w,int h){
+                Graphics2D copy=(Graphics2D)g.create();copy.setColor(AppTheme.color(c.isFocusOwner()?"primary":"border"));
+                copy.setStroke(new BasicStroke(c.isFocusOwner()?AppTheme.FOCUS_WIDTH:AppTheme.HAIRLINE));
+                copy.drawRoundRect(x+1,y+1,w-3,h-3,AppTheme.CONTROL_RADIUS,AppTheme.CONTROL_RADIUS);copy.dispose();
+            }
+        });
+        if(!Boolean.TRUE.equals(area.getClientProperty("app.focusRepaint"))){
+            area.putClientProperty("app.focusRepaint",true);
+            area.addFocusListener(new FocusAdapter(){public void focusGained(FocusEvent e){area.repaint();}public void focusLost(FocusEvent e){area.repaint();}});
+        }
     }
     public static JPanel card(LayoutManager layout,String token,int padding){JPanel p=new JPanel(layout){@Override protected void paintComponent(Graphics g){Graphics2D c=(Graphics2D)g.create();c.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);c.setColor(AppTheme.color(token));c.fillRoundRect(0,0,getWidth()-1,getHeight()-1,AppTheme.CARD_RADIUS,AppTheme.CARD_RADIUS);c.setColor(AppTheme.color("border"));c.drawRoundRect(0,0,getWidth()-1,getHeight()-1,AppTheme.CARD_RADIUS,AppTheme.CARD_RADIUS);c.dispose();}};p.setOpaque(false);p.setBorder(new EmptyBorder(padding,padding,padding,padding));return p;}
     public static JLabel badge(long count) {
@@ -84,8 +98,8 @@ public final class Ui {
     public static JLabel chip(String text) {JLabel l=label(text,AppTheme.CAPTION,"text");l.setOpaque(true);l.setBackground(AppTheme.color("soft"));l.setBorder(new EmptyBorder(AppTheme.XS,AppTheme.S,AppTheme.XS,AppTheme.S));return l;}
     public static JLabel dot(boolean online) {JLabel l=label("",AppTheme.CAPTION,"muted");l.setIcon(new Dot(online?"success":"muted"));return l;}
     private record Dot(String token) implements Icon {
-        public int getIconWidth(){return 12;}public int getIconHeight(){return 12;}
-        public void paintIcon(Component c,Graphics g,int x,int y){Graphics2D p=(Graphics2D)g.create();p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);p.setColor(AppTheme.color(token));p.fillOval(x+2,y+2,8,8);p.dispose();}
+        public int getIconWidth(){return AppTheme.M;}public int getIconHeight(){return AppTheme.M;}
+        public void paintIcon(Component c,Graphics g,int x,int y){Graphics2D p=(Graphics2D)g.create();p.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);p.setColor(AppTheme.color(token));p.fillOval(x+AppTheme.FOCUS_WIDTH,y+AppTheme.FOCUS_WIDTH,AppTheme.S,AppTheme.S);p.dispose();}
     }
     public static JLabel avatar(String name,boolean round) {
         String safe=name==null||name.isBlank()?"?":name.strip();String[] parts=safe.split("\\s+");

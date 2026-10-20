@@ -23,14 +23,14 @@ final class PolishPreview {
                 ThemeManager.install(dark);MainFrame frame=new MainFrame(USER);
                 try{
                     MainPanel p=frame.view();if(!state.equals("empty")){UiPreview.populate(p);p.shell.groupChanged(1L);}
-                    if(state.equals("offline")){p.banner.setText("Mất kết nối · Đang tự kết nối lại…");p.setConversationEnabled(false);p.shell.connectionChanged(false);}
+                    if(state.equals("offline")){p.banner.setText("Mất kết nối · Đang tự kết nối lại…");p.setConversationEnabled(false);p.shell.connectionChanged(false);p.shell.groupControls(true,false);p.typing.setText(" ");}
                     String tab=state.replace("-empty","");
                     if(p.shell.workspaceTabs().get(tab) instanceof LearningTab learning){
                         var panel=learning.view();List<?> data=state.endsWith("-empty")?List.of():switch(tab){
                             case "files"->List.of(new Document(1,1,"Bài giảng TCP Socket.pdf",2,"Lan Anh",245760,"a".repeat(64),NOW));
                             case "calendar"->List.of(new Schedule(1,1,1,"Ôn tập lập trình mạng",NOW,NOW+5400000,"Phòng A.302","Chuẩn bị bài tập",NOW));
                             default->List.of(new Task(1,1,1,"Hoàn thành bài thực hành","",2L,"Lan Anh",NOW,TaskStatus.IN_PROGRESS,NOW,1));
-                        };panel.showRows(data,false,true);panel.enabled(true,!data.isEmpty(),!data.isEmpty(),false);panel.status.setText(data.size()+" mục");p.shell.selectTab(tab);
+                        };panel.date.setValue(new java.util.Date(NOW));panel.showRows(data,false,true);panel.enabled(true,!data.isEmpty(),!data.isEmpty(),false);panel.status.setText(data.size()+" mục");p.shell.selectTab(tab);
                     }else if(tab.equals("notes")||tab.equals("duel"))p.shell.selectTab(tab);
                     JComponent body=switch(state){
                         case "create"->new GroupDialogs.Form(null);
@@ -41,13 +41,14 @@ final class PolishPreview {
                         case "notifications"->inbox();
                         default->null;
                     };
-                    String title=switch(state){case "create"->"Tạo nhóm";case "join"->"Tham gia bằng mã";case "settings"->"Cài đặt nhóm";case "schedule-form"->"Buổi học";case "task-form"->"Công việc";default->"Thông báo";};
-                    JComponent dialog=body==null?null:Dialogs.content(title,body,Ui.button("Hủy",null,"secondary"),Ui.button("Xong",null,"primary"));
+                    String title=switch(state){case "create"->"Tạo nhóm";case "join"->"Tham gia bằng mã";case "settings"->"Cài đặt nhóm";case "schedule-form"->"Sửa buổi học";case "task-form"->"Sửa công việc";default->"Thông báo";};
+                    String action=switch(state){case "create"->"Tạo nhóm";case "join"->"Tham gia";case "schedule-form"->"Lưu buổi học";case "task-form"->"Lưu công việc";case "notifications"->"Đóng";default->"Xong";};
+                    JComponent dialog=body==null?null:Dialogs.content(title,body,Ui.button("Hủy",null,"secondary"),Ui.button(action,null,"primary"));
                     UiPreview.capture(frame,dialog,size,dpi,output.resolve(state+"-"+(dark?"dark":"light")+"-"+size[0]+"x"+size[1]+"-dpi"+dpi+".png"));
                 }finally{frame.view().shell.close();frame.dispose();}
             });
         }
         System.out.println("Rendered "+states.size()*sizes.length*2+" UI polish images at scale "+dpi);
     }
-    private static NotificationsPanel inbox(){NotificationsPanel p=new NotificationsPanel();p.status.setText("1 thông báo chưa đọc");p.model.addElement(new Notification(1,1,"TASK_ASSIGNED","Bạn được giao bài thực hành TCP",1,NOW,null));return p;}
+    private static NotificationsPanel inbox(){NotificationsPanel p=new NotificationsPanel();p.status.setText("1 thông báo chưa đọc");p.model.addElement(new Notification(1,1,"TASK_ASSIGNED","Bạn được giao bài thực hành TCP",1,NOW,null));p.list.setSelectedIndex(0);p.more.setEnabled(false);return p;}
 }

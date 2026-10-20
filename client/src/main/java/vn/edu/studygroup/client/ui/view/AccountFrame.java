@@ -28,7 +28,7 @@ public final class AccountFrame extends JFrame {
         logout.setAlignmentX(Component.LEFT_ALIGNMENT); logout.setName("logout"); center.add(logout); center.add(Box.createVerticalStrut(AppTheme.L)); center.add(notice);
         panel.add(center, BorderLayout.CENTER);
         JPanel footer = Style.panel(new BorderLayout()); footer.add(status, BorderLayout.CENTER); footer.add(retry, BorderLayout.EAST); retry.setVisible(false); panel.add(footer, BorderLayout.SOUTH);
-        setContentPane(panel); setSize(AppTheme.ACCOUNT_WIDTH,AppTheme.ACCOUNT_HEIGHT); setMinimumSize(new Dimension(AppTheme.LEGACY_WINDOW_HEIGHT,AppTheme.ACCOUNT_MIN_HEIGHT)); setLocationRelativeTo(null);
+        setContentPane(panel); setSize(AppTheme.ACCOUNT_WIDTH,AppTheme.ACCOUNT_HEIGHT); setMinimumSize(new Dimension(AppTheme.ACCOUNT_MIN_WIDTH,AppTheme.ACCOUNT_MIN_HEIGHT)); setLocationRelativeTo(null);
     }
     public void connection(boolean online, boolean connecting) {
         status.setText(connecting ? "●  Đang kết nối server…" : online ? "●  Đã kết nối server" : "●  Mất kết nối server");

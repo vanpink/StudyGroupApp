@@ -69,7 +69,7 @@ class LearningClientTest {
         edt(()->{filesA.controller().upload(input);return null;});await(()->filesA.view().items().size()==1);
         edt(()->{filesB.view().refresh.doClick();return null;});await(()->filesB.view().items().size()==1);
         Document doc=edt(()->(Document)filesB.view().items().get(0));Path copy=directory.resolve("lesson-copy.txt");
-        edt(()->{filesB.controller().download(doc,copy);return null;});await(()->filesB.view().status.getText().contains("SHA-256"));assertArrayEquals(data,Files.readAllBytes(copy));
+        edt(()->{filesB.controller().download(doc,copy);return null;});await(()->filesB.view().status.getText().contains("Đã tải xuống tài liệu"));assertArrayEquals(data,Files.readAllBytes(copy));
         long bId=doc.uploaderId()+1; // Accounts are inserted in fixture order.
         long due=System.currentTimeMillis()+2*86400000L;
         edt(()->{tasksA.controller().mutate(MessageType.TASK_SAVE,new TaskSave(group.id(),0,"Bài tập TCP","",bId,due,TaskStatus.TODO),Task.class);return null;});
@@ -105,7 +105,7 @@ class LearningClientTest {
             var row=(JPanel)inbox.list.getCellRenderer().getListCellRendererComponent(inbox.list,notification,0,false,false);
             assertNull(((JLabel)row.getComponent(0)).getClientProperty(javax.swing.plaf.basic.BasicHTML.propertyKey));
             WorkspaceTabs tabs=new WorkspaceTabs(new JPanel());
-            try{assertInstanceOf(DocumentsTab.class,tabs.get("files"));assertInstanceOf(SchedulesTab.class,tabs.get("calendar"));assertInstanceOf(TasksTab.class,tabs.get("tasks"));assertFalse(tabs.get("notes") instanceof LearningTab);assertEquals(7,tabs.all().size());}finally{tabs.close();}
+            try{assertInstanceOf(DocumentsTab.class,tabs.get("files"));assertInstanceOf(SchedulesTab.class,tabs.get("calendar"));assertInstanceOf(TasksTab.class,tabs.get("tasks"));assertFalse(tabs.get("notes") instanceof LearningTab);assertEquals(6,tabs.all().size());}finally{tabs.close();}
             return null;
         });
     }

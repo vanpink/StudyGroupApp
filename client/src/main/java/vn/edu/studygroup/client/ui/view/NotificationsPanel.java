@@ -17,7 +17,7 @@ public final class NotificationsPanel extends JPanel {
         list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);list.setFixedCellHeight(AppTheme.NOTIFICATION_ROW);
         list.setCellRenderer((items,value,index,selected,focus)->{
             JPanel row=Ui.surface(new BorderLayout(AppTheme.S,AppTheme.XS),selected?"soft":"surface",AppTheme.S);
-            JLabel title=Ui.label("",12,value.readAt()==null?"text":"muted");title.setText(value.title());title.setToolTipText(" "+value.title());
+            JLabel title=Ui.label("",AppTheme.CAPTION,value.readAt()==null?"text":"muted");title.setText(value.title());title.setToolTipText(" "+value.title());
             row.add(title);row.add(Ui.label(LearningPanel.format(value.createdAt())+(value.readAt()==null?" · Chưa đọc":" · Đã đọc"),AppTheme.CAPTION,"muted"),BorderLayout.SOUTH);return row;
         });
         add(status,BorderLayout.NORTH);add(Ui.scroll(list));JPanel actions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,AppTheme.S,0));actions.add(read);actions.add(more);add(actions,BorderLayout.SOUTH);

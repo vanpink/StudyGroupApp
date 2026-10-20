@@ -58,7 +58,7 @@ public class ClientFrame extends JFrame {
 
     public ClientFrame() {
         setTitle("StudyGroup · Học phần của bạn");
-        setSize(1120, 760);
+        setSize(AppTheme.LEGACY_INITIAL_WIDTH,AppTheme.LEGACY_INITIAL_HEIGHT);
         setMinimumSize(new Dimension(AppTheme.LEGACY_WINDOW_WIDTH,AppTheme.LEGACY_WINDOW_HEIGHT));
         setLocationRelativeTo(null);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -302,7 +302,7 @@ public class ClientFrame extends JFrame {
         historyDialog = new JDialog(this, "Lịch sử · " + currentCourse.subject, false);
         historyDialog.setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         historyDialog.add(Style.scroll(historyArea));
-        historyDialog.setSize(640, 460);
+        historyDialog.setSize(AppTheme.HISTORY_WIDTH,AppTheme.ACCOUNT_HEIGHT);
         historyDialog.setLocationRelativeTo(this);
         historyDialog.setVisible(true);
     }

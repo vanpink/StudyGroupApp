@@ -64,7 +64,17 @@ public final class UiPreview {
         if(frame instanceof MainFrame client){client.view().reflowMessages();WorkspaceTest.layout(client.getRootPane());if(!client.view().messageModel.isEmpty())client.view().messages.ensureIndexIsVisible(client.view().messageModel.size()-1);}
         if(root.getWidth()!=width||root.getHeight()!=height)throw new IllegalStateException("Preview dimensions changed during layout");
         BufferedImage image=new BufferedImage((int)Math.ceil(width*dpi),(int)Math.ceil(height*dpi),BufferedImage.TYPE_INT_RGB);Graphics2D graphics=image.createGraphics();graphics.scale(dpi,dpi);root.printAll(graphics);
-        if(dialog!=null){graphics.setColor(new Color(0,0,0,70));graphics.fillRect(0,0,root.getWidth(),root.getHeight());Dimension preferred=dialog.getPreferredSize();dialog.setSize(Math.min(root.getWidth()-48,preferred.width),Math.min(root.getHeight()-48,preferred.height));WorkspaceTest.layout(dialog);Graphics2D overlay=(Graphics2D)graphics.create((root.getWidth()-dialog.getWidth())/2,(root.getHeight()-dialog.getHeight())/2,dialog.getWidth(),dialog.getHeight());dialog.printAll(overlay);overlay.dispose();}
+        if(dialog!=null){
+            graphics.setColor(new Color(0,0,0,70));graphics.fillRect(0,0,root.getWidth(),root.getHeight());
+            Dimension preferred=dialog.getPreferredSize();dialog.setSize(Math.min(root.getWidth()-48,preferred.width),Math.min(root.getHeight()-48,preferred.height));
+            // Detached list renderers need a peer before offscreen layout, just like a packed dialog.
+            dialog.addNotify();
+            try{
+                WorkspaceTest.layout(dialog);
+                Graphics2D overlay=(Graphics2D)graphics.create((root.getWidth()-dialog.getWidth())/2,(root.getHeight()-dialog.getHeight())/2,dialog.getWidth(),dialog.getHeight());
+                try{dialog.printAll(overlay);}finally{overlay.dispose();}
+            }finally{dialog.removeNotify();}
+        }
         graphics.dispose();try{ImageIO.write(image,"png",path.toFile());}catch(java.io.IOException failure){throw new java.io.UncheckedIOException(failure);}
     }
 }
