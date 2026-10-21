@@ -111,7 +111,7 @@ Tệp này là quy tắc làm việc cố định cho AI lập trình (Codex). �
 - [x] GĐ3: tài khoản (đăng ký, đăng nhập, ghi nhớ phiên)
 - [x] GĐ4: nhóm học, chat realtime, presence, tin nhắn riêng
 - [x] Đợt tái thiết kế MainFrame/AppShell và ServerFrame (dashboard, khóa/ngắt, sao lưu, headless)
-- [x] GĐ5: tài liệu theo chunk, lịch học, công việc/deadline, thông báo (81 test có display; headless bỏ qua 2 test GUI)
+- [x] GĐ5: tài liệu theo chunk, lịch học, công việc/deadline, thông báo (88 test có display; headless bỏ qua 2 test GUI)
 - [ ] Đợt chuẩn hóa UI/UX và gỡ "Điểm yếu": triển khai/test/ảnh xong (88 đạt có display; 86 đạt/2 bỏ qua headless); chờ người dùng nghiệm thu, xem UI_POLISH_VERIFICATION.
 - [ ] GĐ6: Ghi chú, Cuộc đua quiz (Study Duel), ghép gia sư đồng đẳng (Peer-Tutor)
 - [ ] GĐ7: hoàn thiện giao diện client, nghiệm thu thủ công trên máy người dùng
