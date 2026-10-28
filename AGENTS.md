@@ -32,6 +32,7 @@ Tệp này là quy tắc làm việc cố định cho AI lập trình (Codex). �
 - Phần dùng chung chỉ nằm ở `common` và lớp hạ tầng đã có (phiên, kiểm tra quyền, token giao diện). Không sao chép mã giữa các tính năng.
 - Không tách module Maven riêng cho từng tính năng.
 - Quy tắc này áp dụng cho MÃ MỚI. Không di chuyển hàng loạt mã cũ giữa các đợt làm tính năng; việc dọn cấu trúc làm một lượt riêng khi người dùng yêu cầu (có 80+ test làm lưới an toàn).
+- Tính năng mới (Ghi chú, Duel, Peer-Tutor...) viết thẳng vào gói `features/<tên>` (server: handler/service/repository; client: ui/controller, ui/view, ui/tab, service). Mã cũ giữ nguyên vị trí, không di chuyển hàng loạt.
 - Không để mã chết, mã thử nghiệm, TODO bỏ lửng hay file tạm trong repo.
 
 ## 5. Bảo mật (bắt buộc)

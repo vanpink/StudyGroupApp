@@ -48,7 +48,7 @@ Server khai báo trực tiếp FlatLaf 3.6.1 trong pom.xml vì entry point dashb
 | server.repository / impl | Database migration; các repository JDBC, SQL chỉ nằm ở tầng này |
 | server.session | ClientSession, SessionManager, RealtimeHub: socket, deadline, nhiều kết nối/user, presence/typing |
 
-ClientFrame, LegacyTextClient và các màn cũ được giữ làm mã chuyển tiếp; entry point không gọi giao thức dòng cũ. ChatClient hiện là transport v2.
+Đợt tổ chức mã theo tính năng (28/10/2026) xóa các lớp client legacy `ClientFrame`, `AccountFrame`, `LegacyTextClient` và server `ui/Style.java`: tổng cộng 4 tệp, 829 dòng mã không còn tham chiếu trong luồng chạy. Client hiện đi qua `ClientApplication` → Auth/Main controller và transport TCP v2. Đợt này không đổi package diagram, protocol, schema, DTO, codec, frame TCP, POM hoặc test.
 
 ## Luồng đăng nhập và khôi phục phiên
 

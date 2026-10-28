@@ -1,3 +1,31 @@
+# Bước B — gỡ mã chết đã duyệt (28/10/2026)
+
+Nhánh `refactor` được tạo từ `before-refactor` tại `b9d3ab3`. Đợt này chỉ thực hiện R1, R2 và R4 đã duyệt; không đổi hành vi, protocol, schema, DTO, codec, SPI/ServiceLoader, POM, script hay test.
+
+- `b9d3ab3`: commit riêng cập nhật số test GĐ5 trong AGENTS.md từ 81 lên 88 (thay đổi có sẵn trước đợt).
+- `1e542d2`: xóa `client/.../ClientFrame.java` (590 dòng), `AccountFrame.java` (41 dòng), `LegacyTextClient.java` (46 dòng), sau khi tìm tham chiếu xác nhận không có người gọi ngoài cụm legacy.
+- `715295b`: xóa `server/.../ui/Style.java` (152 dòng), sau khi rg toàn repo không tìm thấy tham chiếu hoặc cấu hình dùng lớp này.
+- Tổng: 4 tệp, 829 dòng mã. Không sửa import/test. `ClientFrame`, `AccountFrame`, `LegacyTextClient` và server `Style` không còn trong luồng chạy; AuthFrame/AuthPanel/client Style/ThemeManager và các thành phần được bảo vệ giữ nguyên.
+- Mốc trước khi xóa, sau R1, sau R2 và build cuối sau tài liệu: có display **88 đạt, 0 bỏ qua, 0 lỗi**; headless **86 đạt, 2 bỏ qua, 0 lỗi**. Hai test bỏ qua headless là `DashboardFlowTest` và `LauncherSmokeTest`.
+- UiPreview trước/sau: chat có dữ liệu, Tệp và Thông báo, sáng/tối, cửa sổ 1280×720 ở scale JVM 100%. Đã mở xem từng ảnh; sáu cặp có SHA-256 giống nhau. Đây là bằng chứng render, không thay thế thao tác GUI thủ công. Ảnh: [refactor UI previews](ui-reference/refactor/).
+- Không tick nghiệm thu UI polish; người dùng chưa xác nhận nghiệm thu thủ công.
+
+## Việc tồn đọng (cố ý hoãn ngoài danh sách được duyệt)
+
+- R3 (chuyển UI inbox và helper định dạng thời gian): hoãn vì không nằm trong danh sách được duyệt; có thể ảnh hưởng luồng thông báo và người dùng trực tiếp.
+- Các helper trình bày client Style (install/header/card/label/tabs/surface/input/field/button/textArea/scroll và hằng số liên quan): sau khi bỏ ClientFrame, không còn người gọi theo rà soát tham chiếu; vẫn hoãn vì client Style bị loại khỏi phạm vi bảo vệ và các helper dùng chung auth phải giữ nguyên.
+- `RequestException` đang ở tầng service dù repository sử dụng: hoãn vì chuyển loại ngoại lệ có thể đổi ranh giới lỗi/API giữa tầng.
+- `ProtocolClient` dùng `AuthFailure` cho lỗi chung: hoãn vì thay loại lỗi có thể đổi xử lý lỗi và tương thích nội bộ.
+- `ServerPanel` nhận trực tiếp record từ `JdbcAdminRepository`: hoãn vì đòi hỏi thay hợp đồng dashboard/repository.
+- Binding event trong `AuthController`: hoãn vì thay đổi vòng đời UI có thể làm đổi hành vi đăng nhập.
+- `WorkspaceContext` giữ cả hai service: hoãn vì đây là thay đổi cấu trúc/phạm vi phụ thuộc chưa được duyệt.
+
+## Cách gộp sau khi người dùng duyệt
+
+Nhánh hiện tại chưa được gộp. Khi xác nhận, từ `master` có thể dùng `git merge --ff-only refactor` nếu nhánh master chưa tiến thêm.
+
+---
+
 # Chuẩn hóa UI/UX — chốt kiểm chứng 20/10/2026
 
 Đã commit theo thứ tự:
@@ -18,7 +46,7 @@
 Kết quả thủ công người dùng xác nhận: bố cục chính 1920×1080, taskbar đáy, composer/gợi ý không bị che, thanh tìm kiếm, menu avatar, trạng thái kết nối. DPI máy kiểm tra chưa biết; 125%/150%, đa màn hình, taskbar cạnh khác, Linux/systemd và các thao tác khác chưa kiểm chứng. Không tự đánh dấu lỗi đã được người dùng thử lại.
 
 ## Việc tồn đọng ngoài phạm vi
-- ClientFrame/AccountFrame cũ còn trong nguồn nhưng không nằm trên luồng ClientApplication → AuthController → MainController hiện tại. Chỉ gom token trình bày; không sửa mạng legacy hoặc tự xóa/tái cấu trúc các lớp này.
+- `ClientFrame`, `AccountFrame`, `LegacyTextClient` và server `ui/Style.java` đã được xóa trong đợt refactor ngày 28/10/2026 theo danh sách đã duyệt; chi tiết và kiểm chứng nằm ở phần đầu tệp này.
 - AuthFrame/AuthPanel/ThemeManager và helper auth trong Style được bảo vệ; thang font/palette đăng nhập chưa đổi theo đợt desktop này.
 - Các giới hạn backup blob, VPS/TLS và kiểm tra DPI/chuột/bàn phím thật giữ nguyên ở báo cáo trước.
 
