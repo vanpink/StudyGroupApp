@@ -1,88 +1,244 @@
-# StudyGroupApp — Giai đoạn 1–5
+# StudyGroupApp
 
-Ứng dụng Java TCP Client–Server: tài khoản, nhóm học, chat nhóm/tin nhắn riêng, presence, tài liệu, lịch học, công việc/deadline và thông báo. Maven gồm common, server và client (Swing + FlatLaf). SQLite chỉ được truy cập từ server.
+Ứng dụng học nhóm theo mô hình **TCP client–server**, viết bằng Java. Sinh viên dùng ứng dụng desktop Swing trên Windows; server lưu tài khoản, nhóm và dữ liệu học tập trong SQLite. Chỉ server truy cập cơ sở dữ liệu.
 
-## Chạy trên Windows
+> Đây là đồ án đang phát triển. Các chức năng Ghi chú, Study Duel và Peer-Tutor chưa hoàn thành. Xem [tiến độ dự án](docs/PROGRESS.md) để biết trạng thái chi tiết.
 
-1. Cài JDK 17+ và Maven; đặt JAVA_HOME về thư mục JDK 17 trở lên. Kiểm tra `java -version` và `mvn -version` phải cùng dùng Java 17+.
-2. Tại thư mục chứa pom.xml gốc, chạy `mvn clean package`.
-3. Chạy `run-server.cmd` trước (console/headless). Đợi thông báo Listening. Muốn dashboard, dùng `java -jar server/target/server.jar --gui --config server.properties`.
-4. Chạy `run-client.cmd`. Màn hình đăng nhập/đăng ký sẽ mở.
-5. Để thử hai tài khoản, mở run-client.cmd hai lần; không chọn ghi nhớ ở cửa sổ thứ hai nếu dùng chung thư mục người dùng.
+## Chức năng hiện có
 
-Script dùng JAR đã đóng gói; lần đầu thiếu JAR sẽ build cả dự án. Khi sửa mã nguồn, đóng ứng dụng rồi chạy lại `mvn clean package`. Cách này tránh ghi đè server.jar đang mở khi khởi động thêm client trên Windows.
+- Đăng ký, đăng nhập và tùy chọn ghi nhớ phiên đăng nhập.
+- Tạo nhóm, tham gia bằng mã mời, quản lý thành viên và quyền chủ nhóm.
+- Chat nhóm, tin nhắn riêng, trạng thái trực tuyến và thông báo.
+- Tệp dùng chung trong nhóm.
+- Lịch học và công việc/deadline.
+- Dashboard quản trị cục bộ: theo dõi server, khóa/mở khóa tài khoản, ngắt phiên và sao lưu SQLite.
+- Giao diện sáng/tối.
 
-```cmd
-run-server.cmd --config server.properties
-run-client.cmd --config client.properties
+Ghi chú và Study Duel hiện chưa có nghiệp vụ; Peer-Tutor và trợ lý AI/gợi ý ghép nhóm cũng chưa được triển khai. Tab chưa hoàn thiện có thể chỉ hiển thị trạng thái rỗng. Ứng dụng hiện dùng TCP; chưa bật TLS. Không nên mở server trực tiếp ra Internet trước khi hoàn tất triển khai và bảo mật GĐ8.
+
+## Yêu cầu
+
+- Windows 10/11 để chạy client và các script `.cmd` trong hướng dẫn này.
+- JDK 17 trở lên (JDK 17 hoặc 21 được khuyến nghị). Đặt `JAVA_HOME` trỏ tới thư mục JDK.
+- Apache Maven 3.8 trở lên trong `PATH`.
+- Git để clone mã nguồn.
+
+Kiểm tra cài đặt trong PowerShell:
+
+```powershell
+java -version
+mvn -version
+git --version
 ```
 
-Trong IntelliJ, mở pom.xml gốc như Maven Project, Project SDK 17+. Chạy ServerApplication trước, ClientApplication sau; working directory là thư mục gốc dự án. Main class client: `vn.edu.studygroup.client.bootstrap.ClientApplication`.
+`mvn -version` cần báo Java 17 trở lên. IntelliJ IDEA Community Edition có thể dùng thay cho các lệnh chạy trực tiếp, xem mục [Chạy từ IntelliJ](#chạy-từ-intellij-idea).
 
-### Chạy từ Terminal của IntelliJ
+## Cài đặt từ đầu trên Windows
 
-Mở tab **Terminal** trong IntelliJ tại thư mục chứa pom.xml gốc. Nếu terminal là PowerShell, chạy:
+### 1. Lấy mã nguồn
+
+Cài Git, mở PowerShell tại thư mục muốn đặt dự án, rồi chạy:
+
+```powershell
+git clone <URL-repository>
+cd StudyGroupApp
+```
+
+Thay `<URL-repository>` bằng URL GitHub của repository sau khi bạn đẩy dự án lên.
+
+### 2. Build ứng dụng
+
+Tại thư mục gốc (nơi có `pom.xml`), chạy:
+
+```powershell
+mvn -B -ntp clean package
+```
+
+Lần đầu Maven cần tải các thư viện từ Maven Central, vì vậy cần kết nối Internet. Build tạo:
+
+- `server/target/server.jar`
+- `client/target/client.jar`
+
+Các JAR này đã đóng gói dependency cần thiết. Không cần tự thêm JAR vào classpath khi chạy bằng script.
+
+### 3. Khởi động server
+
+Mở cửa sổ PowerShell thứ nhất tại thư mục dự án:
 
 ```powershell
 .\run-server.cmd
 ```
 
-Giữ terminal này mở, đợi dòng `Listening on ...:5050`. Mở terminal thứ hai trong cùng thư mục rồi chạy:
+Chờ server báo đang lắng nghe cổng `5050`. Giữ cửa sổ này mở trong khi sử dụng. Dừng server bằng `Ctrl+C`.
+
+Server mặc định dùng cấu hình `server.properties`, lưu dữ liệu ở `runtime/data/studygroup.db` và log ở `runtime/logs`. Các thư mục runtime được tạo khi chạy và không nên đưa lên GitHub.
+
+### 4. Khởi động client
+
+Mở cửa sổ PowerShell thứ hai, cũng tại thư mục dự án:
 
 ```powershell
 .\run-client.cmd
 ```
 
-Server qua script mặc định chỉ có console; dừng bằng Ctrl+C. Muốn dashboard, chạy class `vn.edu.studygroup.server.bootstrap.ServerApplication` bằng nút Run của IntelliJ (không truyền `--headless`), hoặc dùng lệnh `java -jar server/target/server.jar --gui` với Java 17+. Chạy một server cho cùng cổng; không bật đồng thời hai cách trên.
+Màn hình đăng nhập sẽ kết nối tới `127.0.0.1:5050` theo `client.properties`. Để dùng nhiều client trên cùng máy, chạy lệnh này trong các cửa sổ terminal riêng.
 
-Mở file .cmd trong editor chỉ hiển thị nội dung, chưa thực thi. Các dòng “Typo: setlocal/errorlevel” là kiểm tra chính tả của IDE, không phải lỗi Windows batch; không cần cài plugin .cmd để chạy lệnh trong Terminal.
+### 5. Tạo tài khoản và nhóm đầu tiên
 
-### IntelliJ báo không tìm thấy FlatLightLaf
+1. Ở màn hình đăng nhập, chọn đăng ký và tạo tài khoản.
+2. Đăng nhập bằng tài khoản vừa tạo.
+3. Tạo một nhóm học. Tài khoản tạo nhóm là chủ nhóm.
+4. Mở cài đặt nhóm để lấy mã mời, gửi mã cho người học khác.
+5. Tài khoản thứ hai đăng ký/đăng nhập, chọn tham gia nhóm bằng mã mời.
+6. Chọn nhóm để chat, xem thành viên và dùng các mục học tập.
 
-Server khai báo trực tiếp `com.formdev:flatlaf:3.6.1` trong server/pom.xml vì ServerApplication dùng lớp này. Thư viện đã được dùng ở common/client; đây không phải dependency hoặc phiên bản mới.
+Không có tài khoản quản trị mặc định hoặc mật khẩu mặc định. Dashboard quản trị được mở bởi người vận hành server trên máy server; dashboard không cung cấp quản trị từ xa.
 
-1. Bấm biểu tượng **Maven (m)** bên phải, chọn **Reload All Maven Projects** hoặc **Sync Maven Changes** khi IDE báo thay đổi pom.xml; đợi tải và lập chỉ mục xong.
-2. Project SDK và JRE của cấu hình Run chọn JDK 17+; Maven Runner cũng dùng JDK 17+. Classpath của cấu hình ServerApplication chọn module server (`studygroup-server`), working directory là thư mục dự án gốc.
-3. Sau khi reload, thử Run ServerApplication. Nếu Maven build thành công nhưng editor vẫn đỏ, đóng/mở lại project từ pom.xml gốc rồi reload Maven; không thêm JAR thủ công và không xóa dữ liệu runtime.
+## Dùng ứng dụng
 
-Tham khảo: [JetBrains — import Maven dependencies](https://www.jetbrains.com/help/idea/work-with-maven-dependencies.html), [Maven Runner JRE](https://www.jetbrains.com/help/idea/maven-runner.html).
+### Nhóm và chat
 
-Script ưu tiên `%JAVA_HOME%\bin`. `java -version` trong terminal có thể vẫn trỏ Java 8 do PATH, dù Maven/JAVA_HOME đang dùng 17; kiểm tra `mvn -version` và cấu hình SDK khi chạy trực tiếp class hoặc JAR. Đóng ứng dụng trước khi `mvn clean package` để tránh khóa JAR trên Windows.
+- Tạo nhóm hoặc tham gia bằng mã mời từ màn hình chính.
+- Chọn một nhóm để xem cuộc trò chuyện và danh sách thành viên.
+- Nhập tin nhắn rồi nhấn `Enter` để gửi; `Shift+Enter` để xuống dòng.
+- Chọn thành viên để bắt đầu tin nhắn riêng. Hai tài khoản cần có quan hệ thành viên phù hợp trong nhóm.
+- Chủ nhóm có thể quản lý thành viên, mã mời, chuyển quyền chủ nhóm, lưu trữ, rời hoặc xóa nhóm theo quyền được cấp.
+- Tìm nhóm/thành viên bằng ô tìm kiếm; `Ctrl+K` mở tìm kiếm, `Ctrl+1` đến `Ctrl+6` chuyển các mục điều hướng hiện có.
 
-## Cách dùng
+### Tệp, lịch và công việc
 
-Đăng ký → đăng nhập → Tạo nhóm → gửi mã mời cho tài khoản thứ hai → Tham gia bằng mã. Chọn nhóm để chat. Đúp chuột thành viên để nhắn riêng. Enter gửi, Shift+Enter xuống dòng; cuộn lên tải lịch sử. Chuột phải tin để sửa/xóa; bấm tin lỗi để gửi lại. Cài đặt nhóm quản lý tên/mô tả/mã mời, thành viên, chuyển chủ, lưu trữ, xóa hoặc rời nhóm theo quyền.
+Chọn nhóm trước, sau đó mở mục **Tệp**, **Lịch** hoặc **Việc**. Tệp được lưu ngoài SQLite trong thư mục tài liệu cấu hình trên server. Quyền sửa/xóa tùy thuộc vai trò nhóm và người tạo tài nguyên. Nhóm đã lưu trữ ở chế độ chỉ đọc.
 
-Chọn Ghi nhớ đăng nhập để lưu duy nhất token trên máy. Đóng/mở lại ứng dụng sẽ RESUME_SESSION; nút Đăng xuất thu hồi token. Mất kết nối hiện banner và tự thử lại. Hai tài khoản cần cùng nhóm để nhắn riêng.
+### Thông báo và giao diện
 
-Trong nhóm, mở **Tệp** để tải lên/tải xuống (có tiến trình và Hủy), **Lịch** để tạo buổi học và lọc ngày/tuần, **Việc** để giao việc, đặt hạn và đổi trạng thái qua Sửa. Chuông ở góc trên mở thông báo, có số chưa đọc và Đánh dấu đã đọc. Chỉ người tạo hoặc chủ nhóm được xóa tài nguyên; nhóm lưu trữ chỉ đọc. Bấm Làm mới để lấy thay đổi nội dung từ thành viên khác.
+Mở biểu tượng chuông để xem thông báo và đánh dấu đã đọc. Có thể đổi giao diện sáng/tối trong menu tài khoản hoặc cài đặt. Tùy chọn **Ghi nhớ đăng nhập** lưu token phiên trong thư mục người dùng hiện tại; đăng xuất sẽ thu hồi phiên đó.
 
-## Cấu hình và dữ liệu
+## Chạy từ IntelliJ IDEA
 
-- `client.properties`: server.host, server.port, connect.timeout.ms, request.timeout.ms, theme (light/dark).
-- `server.properties`: địa chỉ/cổng, DB/log, timeout, giới hạn kết nối/rate limit/nhóm. Đường dẫn tương đối tính từ thư mục chứa config server.
-- DB mặc định: `runtime/data/studygroup.db`; log: `runtime/logs`. Không commit dữ liệu runtime hoặc token.
-- Tệp nhóm lưu ngoài DB, mặc định `runtime/data/documents`; `documents.max.bytes=10485760` (10 MiB), `documents.extensions=pdf,txt,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,zip`, `deadline.scan.ms=60000`. Đổi thư mục bằng `documents.directory`. Các mặc định mới nằm trong JAR; không cần ghi đè file cấu hình đang dùng.
-- Sao lưu ở dashboard hiện chỉ sao lưu SQLite. Để có bản sao đầy đủ cả tài liệu, dừng server và sao lưu thêm thư mục `documents.directory`; khi khôi phục phải dùng DB và thư mục tệp tương ứng.
-- Token nhớ phiên: `${user.home}/.studygroup/session-<hash-endpoint>.properties`.
-- Không có src/ ở gốc để chạy riêng; code nằm trong ba module.
+1. Chọn **File → Open** và mở `pom.xml` ở thư mục gốc repository dưới dạng Maven project.
+2. Chọn Project SDK là JDK 17 trở lên.
+3. Mở cửa sổ Maven và bấm **Reload All Maven Projects**; đợi import hoàn tất.
+4. Tạo cấu hình **Application** cho server hoặc client:
+   - Server main class: `vn.edu.studygroup.server.bootstrap.ServerApplication`
+   - Client main class: `vn.edu.studygroup.client.bootstrap.ClientApplication`
+   - **Use classpath of module**: `studygroup-server` hoặc `studygroup-client` tương ứng.
+   - Working directory: thư mục gốc repository.
+5. Chạy server trước, rồi chạy client.
 
-Trên Linux: `java -jar server/target/server.jar --headless --config server.properties`; client dùng `java -jar client/target/client.jar --config client.properties` trên môi trường desktop. Hướng dẫn TLS/deploy hoàn chỉnh thuộc GĐ8, chưa thuộc phạm vi này.
+Client dùng `FlatSVGIcon` từ dependency `flatlaf-extras`. Dependency này được khai báo trực tiếp trong `client/pom.xml`. Nếu chạy trực tiếp class từ IntelliJ mà báo `NoClassDefFoundError: com/formdev/flatlaf/extras/FlatSVGIcon`, hãy reload Maven, xác nhận cấu hình client dùng classpath module `studygroup-client`, rồi kiểm tra classpath có `flatlaf-extras-3.6.1.jar`. Cách chạy bằng `run-client.cmd`/JAR đóng gói không phụ thuộc classpath của cấu hình IDE.
 
-## Tài liệu và kiểm thử
+Để chạy dashboard server từ IntelliJ, không truyền `--headless`. Với JAR đã build, dùng lệnh ở dưới.
 
-- [PROTOCOL.md](docs/PROTOCOL.md): đầy đủ message, mã lỗi và ví dụ v2.
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md): tầng, luồng đăng nhập/chat/presence/tài nguyên, ER schema 5.
-- [PHASE3_4_VERIFICATION.md](docs/PHASE3_4_VERIFICATION.md): kết quả kiểm chứng, giới hạn và checklist chạy tay.
-- [PHASE5_VERIFICATION.md](docs/PHASE5_VERIFICATION.md): test GĐ5, ảnh ba tab và checklist thử thủ công.
-- [AGENTS.md](AGENTS.md): quy ước và tiến độ.
+## Dashboard quản trị server
 
-`mvn clean package` chạy bộ test với SQLite tạm và TCP localhost, không xóa runtime; cần quyền mở socket localhost. Khi không có display, DashboardFlowTest và LauncherSmokeTest được bỏ qua có chủ đích bằng JUnit assumption. Dùng `mvn -B -ntp clean package -Djava.awt.headless=true` để kiểm tra chế độ này. Muốn chạy cả hai test cửa sổ thật, dùng desktop hoặc display ảo và chạy `mvn -B -ntp clean package` không ép headless. Test server headless vẫn chạy trong JVM riêng; server triển khai không cần màn hình.
+Dashboard chỉ dành cho người có quyền truy cập máy chạy server. Từ thư mục gốc:
 
-## Giao diện mới
+```powershell
+java -jar server/target/server.jar --gui --config server.properties
+```
 
-MainFrame có thanh tìm nhóm/thành viên (Ctrl+K), menu avatar (Sáng/Tối, Cài đặt, Đăng xuất), các tab mở rộng và cột thành viên tự thu gọn. Ctrl+1..6 chuyển mục; Enter gửi, Shift+Enter xuống dòng. Tệp/Lịch/Việc được đăng ký qua ServiceLoader; Ghi chú/Duel chỉ hiện thông báo trung tính, chưa có chức năng; tab Điểm yếu đã bị loại bỏ. Ctrl+1…6 lần lượt là Chat, Lịch, Việc, Tệp, Ghi chú, Duel. Thanh trạng thái chỉ hiển thị kết nối, không hiện protocol/độ trễ.
+Không chạy đồng thời một server khác trên cùng cổng. Dashboard cho phép theo dõi hoạt động, khóa/mở khóa tài khoản, ngắt phiên và tạo bản sao lưu SQLite. Khóa tài khoản sẽ thu hồi token và đóng các phiên hiện tại. Sao lưu từ dashboard chỉ bao gồm SQLite, không bao gồm các tệp tải lên.
 
-ServerApplication nhận --gui hoặc --headless; mặc định tự chọn theo môi trường có màn hình. Dashboard cập nhật mỗi giây, DB tổng hợp mỗi 5 giây, có ngắt kết nối, khóa/mở khóa và sao lưu. Đọc [DEPLOY.md](docs/DEPLOY.md) và [UI_REDESIGN_VERIFICATION.md](docs/UI_REDESIGN_VERIFICATION.md).
+## Cấu hình
 
-Lựa chọn theme của khung chính được lưu riêng tại thư mục người dùng .studygroup/client-theme.properties hoặc server-theme.properties; không sửa client.properties và không chứa mật khẩu/token.
+Các file cấu hình ở thư mục gốc là cấu hình chạy cục bộ mẫu:
+
+- [`client.properties`](client.properties): `server.host`, `server.port`, timeout và theme.
+- [`server.properties`](server.properties): cổng, đường dẫn database, log và giới hạn đăng nhập/đăng ký.
+
+Ví dụ đổi endpoint client:
+
+```properties
+server.host=127.0.0.1
+server.port=5050
+connect.timeout.ms=5000
+request.timeout.ms=10000
+theme=light
+```
+
+Ví dụ các thiết lập server thường dùng:
+
+```properties
+port=5050
+db.path=runtime/data/studygroup.db
+log.directory=runtime/logs
+```
+
+Đường dẫn tương đối của server được tính từ thư mục chứa file cấu hình. Server và client ở hai máy khác nhau thì đặt `server.host` thành địa chỉ mạng có thể truy cập của server và cấu hình firewall cho cổng TCP tương ứng. Chỉ làm trong mạng tin cậy cho mục đích thử nghiệm: kết nối hiện chưa có TLS.
+
+Giới hạn kích thước và phần mở rộng tệp có mặc định trong ứng dụng; xem `docs/ARCHITECTURE.md` và `docs/DEPLOY.md` trước khi vận hành. Không chỉnh sửa trực tiếp file SQLite khi server đang chạy.
+
+## Dữ liệu, sao lưu và khôi phục
+
+- Database mặc định: `runtime/data/studygroup.db`.
+- Log mặc định: `runtime/logs`.
+- Tệp tải lên nằm ở thư mục cấu hình `documents.directory` (mặc định trong khu vực dữ liệu runtime).
+- Token ghi nhớ đăng nhập nằm trong `${user.home}/.studygroup/` trên máy client.
+
+Để có bản sao đầy đủ, tạo backup SQLite từ dashboard, sau đó dừng server và sao chép thêm thư mục chứa tệp tải lên. Cần giữ bản database và thư mục tệp tương ứng với nhau. Không xóa `runtime/` để xử lý lỗi nếu chưa có bản sao lưu.
+
+## Kiểm thử và kiểm tra build
+
+Chạy toàn bộ build/test từ thư mục gốc:
+
+```powershell
+mvn -B -ntp clean package
+```
+
+Trong môi trường không có màn hình, có thể chạy rõ chế độ headless:
+
+```powershell
+mvn -B -ntp clean package -Djava.awt.headless=true
+```
+
+Một số kiểm thử GUI được bỏ qua có chủ đích nếu không có display. Xem log Maven và các tài liệu verification để biết chi tiết kết quả đã được ghi nhận. Kiểm thử TCP localhost cần môi trường cho phép mở socket.
+
+## Chạy server trên Linux
+
+Có thể chạy server headless bằng JAR đã build:
+
+```sh
+java -jar server/target/server.jar --headless --config /etc/studygroup/server.properties
+```
+
+Tệp mẫu systemd là [`deploy/studygroup.service`](deploy/studygroup.service). Việc triển khai Linux/VPS, TLS, firewall, sao lưu tự động và đo tài nguyên chưa được xác nhận trên VPS thật; xem [DEPLOY.md](docs/DEPLOY.md). Client Swing dành cho máy desktop, không chạy trên server headless.
+
+## Xử lý lỗi thường gặp
+
+### `FlatSVGIcon` / `NoClassDefFoundError`
+
+Nếu chạy class trực tiếp trong IntelliJ, reload Maven và chọn module `studygroup-client` trong cấu hình Run. Xác nhận `flatlaf-extras-3.6.1.jar` có trong classpath. Hoặc build rồi chạy `run-client.cmd`.
+
+### Client không kết nối được server
+
+- Đảm bảo server đã khởi động và báo lắng nghe đúng cổng.
+- Kiểm tra `server.port` ở `client.properties` khớp `port` trong `server.properties`.
+- Nếu chạy hai máy, kiểm tra `server.host`, mạng/firewall và địa chỉ bind của server.
+
+### Maven không tìm thấy dependency hoặc build lỗi
+
+- Xác nhận `mvn -version` dùng JDK 17+.
+- Mở repository từ `pom.xml` gốc và reload Maven trong IntelliJ.
+- Build cần tải thư viện từ Maven Central; kiểm tra kết nối mạng/proxy.
+- Trên Windows, dừng ứng dụng đang chạy trước khi `clean package` để tránh khóa JAR.
+
+### Cổng đã được sử dụng
+
+Chỉ chạy một server cho mỗi cổng. Dừng tiến trình server cũ hoặc đổi `port` trong cấu hình server đồng thời cập nhật `server.port` ở client.
+
+## Tài liệu dự án
+
+- [Kiến trúc](docs/ARCHITECTURE.md)
+- [Đặc tả giao thức](docs/PROTOCOL.md)
+- [Hướng dẫn triển khai](docs/DEPLOY.md)
+- [Tiến độ và việc tồn đọng](docs/PROGRESS.md)
+- [Định hướng giao diện](docs/UI_DIRECTION.md)
+- Các báo cáo kiểm chứng: `docs/*_VERIFICATION.md`
+
+## Đóng góp
+
+Mở issue để trao đổi thay đổi lớn trước khi bắt đầu. Pull request nên mô tả mục đích, phạm vi, cách chạy/kiểm chứng và giới hạn còn lại. Không đưa lên GitHub database, log, token, mật khẩu, keystore hoặc dữ liệu runtime thật.
+
+## Giấy phép
+
+Chưa thấy tệp LICENSE trong repository. Hãy bổ sung giấy phép phù hợp trước khi cho phép người khác sử dụng, sửa đổi hoặc phân phối lại dự án.
