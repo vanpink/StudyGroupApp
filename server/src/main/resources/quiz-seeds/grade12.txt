@@ -1,0 +1,384 @@
+# Public catalog seed. Format: SET|subject|title|description; Q|prompt|correct answer.
+# Every set has 11 questions. Distractors are taken from the other answers in that same set.
+SET|Toán 12|Toán 12 · Hàm số và đạo hàm 1|Luyện tập đạo hàm các hàm lũy thừa.
+Q|Đạo hàm của f(x)=x² là gì?|2x
+Q|Đạo hàm của f(x)=x³ là gì?|3x²
+Q|Đạo hàm của f(x)=x⁴ là gì?|4x³
+Q|Đạo hàm của f(x)=x⁵ là gì?|5x⁴
+Q|Đạo hàm của f(x)=x⁶ là gì?|6x⁵
+Q|Đạo hàm của f(x)=x⁷ là gì?|7x⁶
+Q|Đạo hàm của f(x)=x⁸ là gì?|8x⁷
+Q|Đạo hàm của f(x)=x⁹ là gì?|9x⁸
+Q|Đạo hàm của f(x)=x¹⁰ là gì?|10x⁹
+Q|Đạo hàm của f(x)=x¹¹ là gì?|11x¹⁰
+Q|Đạo hàm của f(x)=x¹² là gì?|12x¹¹
+SET|Toán 12|Toán 12 · Hàm số và đạo hàm 2|Luyện tập đạo hàm hàm mũ và logarit.
+Q|Đạo hàm của eˣ là gì?|eˣ
+Q|Đạo hàm của 2ˣ là gì?|2ˣ ln 2
+Q|Đạo hàm của 3ˣ là gì?|3ˣ ln 3
+Q|Đạo hàm của 5ˣ là gì?|5ˣ ln 5
+Q|Đạo hàm của 10ˣ là gì?|10ˣ ln 10
+Q|Đạo hàm của ln x là gì?|1/x
+Q|Đạo hàm của log₂x là gì?|1/(x ln 2)
+Q|Đạo hàm của log₃x là gì?|1/(x ln 3)
+Q|Đạo hàm của log₅x là gì?|1/(x ln 5)
+Q|Đạo hàm của log₁₀x là gì?|1/(x ln 10)
+Q|Đạo hàm của ln(2x) là gì?|1/x
+SET|Toán 12|Toán 12 · Nguyên hàm 1|Tìm nguyên hàm của các lũy thừa cơ bản.
+Q|Một nguyên hàm của x² là gì?|x³/3 + C
+Q|Một nguyên hàm của x³ là gì?|x⁴/4 + C
+Q|Một nguyên hàm của x⁴ là gì?|x⁵/5 + C
+Q|Một nguyên hàm của x⁵ là gì?|x⁶/6 + C
+Q|Một nguyên hàm của x⁶ là gì?|x⁷/7 + C
+Q|Một nguyên hàm của x⁷ là gì?|x⁸/8 + C
+Q|Một nguyên hàm của x⁸ là gì?|x⁹/9 + C
+Q|Một nguyên hàm của x⁹ là gì?|x¹⁰/10 + C
+Q|Một nguyên hàm của x¹⁰ là gì?|x¹¹/11 + C
+Q|Một nguyên hàm của x¹¹ là gì?|x¹²/12 + C
+Q|Một nguyên hàm của x¹² là gì?|x¹³/13 + C
+SET|Toán 12|Toán 12 · Nguyên hàm 2|Các nguyên hàm lượng giác và hàm mũ.
+Q|Một nguyên hàm của cos x là gì?|sin x + C
+Q|Một nguyên hàm của sin x là gì?|−cos x + C
+Q|Một nguyên hàm của eˣ là gì?|eˣ + C
+Q|Một nguyên hàm của 2ˣ là gì?|2ˣ/ln 2 + C
+Q|Một nguyên hàm của 3ˣ là gì?|3ˣ/ln 3 + C
+Q|Một nguyên hàm của 5ˣ là gì?|5ˣ/ln 5 + C
+Q|Một nguyên hàm của 1/x trên (0,+∞) là gì?|ln x + C
+Q|Một nguyên hàm của 1/(1+x²) là gì?|arctan x + C
+Q|Một nguyên hàm của 1/cos²x là gì?|tan x + C
+Q|Một nguyên hàm của 1/sin²x là gì?|−cot x + C
+Q|Một nguyên hàm của 1/√(1−x²) là gì?|arcsin x + C
+SET|Toán 12|Toán 12 · Tích phân 1|Tính tích phân xác định của các hàm đơn giản.
+Q|Tích phân từ 0 đến 1 của 2x dx bằng bao nhiêu?|1
+Q|Tích phân từ 0 đến 2 của x dx bằng bao nhiêu?|2
+Q|Tích phân từ 0 đến 3 của 2 dx bằng bao nhiêu?|6
+Q|Tích phân từ 0 đến 1 của 3x² dx bằng bao nhiêu?|1
+Q|Tích phân từ 0 đến 2 của 2x dx bằng bao nhiêu?|4
+Q|Tích phân từ 0 đến 1 của eˣ dx bằng bao nhiêu?|e−1
+Q|Tích phân từ 0 đến π/2 của cos x dx bằng bao nhiêu?|1
+Q|Tích phân từ 0 đến π/2 của sin x dx bằng bao nhiêu?|1
+Q|Tích phân từ 0 đến 1 của 1/(1+x)² dx bằng bao nhiêu?|1/2
+Q|Tích phân từ 0 đến 1 của x² dx bằng bao nhiêu?|1/3
+Q|Tích phân từ 0 đến 2 của 3x² dx bằng bao nhiêu?|8
+SET|Toán 12|Toán 12 · Giới hạn và tiệm cận|Tính giới hạn và nhận biết tiệm cận.
+Q|Giới hạn khi x tiến tới 2 của (x²−4)/(x−2) là bao nhiêu?|4
+Q|Giới hạn khi x tiến tới 3 của (x²−9)/(x−3) là bao nhiêu?|6
+Q|Giới hạn khi x tiến tới 4 của (x²−16)/(x−4) là bao nhiêu?|8
+Q|Giới hạn khi x tiến tới 5 của (x²−25)/(x−5) là bao nhiêu?|10
+Q|Giới hạn khi x tiến tới 6 của (x²−36)/(x−6) là bao nhiêu?|12
+Q|Giới hạn khi x tiến tới 7 của (x²−49)/(x−7) là bao nhiêu?|14
+Q|Giới hạn khi x tiến tới 8 của (x²−64)/(x−8) là bao nhiêu?|16
+Q|Giới hạn khi x tiến tới 9 của (x²−81)/(x−9) là bao nhiêu?|18
+Q|Giới hạn khi x tiến tới 10 của (x²−100)/(x−10) là bao nhiêu?|20
+Q|Giới hạn khi x tiến tới 11 của (x²−121)/(x−11) là bao nhiêu?|22
+Q|Giới hạn khi x tiến tới 12 của (x²−144)/(x−12) là bao nhiêu?|24
+SET|Toán 12|Toán 12 · Số phức|Môđun, liên hợp và phép tính số phức.
+Q|Môđun của z=3+4i bằng bao nhiêu?|5
+Q|Môđun của z=5+12i bằng bao nhiêu?|13
+Q|Môđun của z=8+15i bằng bao nhiêu?|17
+Q|Môđun của z=7+24i bằng bao nhiêu?|25
+Q|Môđun của z=20+21i bằng bao nhiêu?|29
+Q|Phần thực của z=−2+3i là gì?|−2
+Q|Phần ảo của z=4−5i là gì?|−5
+Q|Số phức liên hợp của 2+7i là gì?|2−7i
+Q|Giá trị của i² là gì?|−1
+Q|Môđun của z=1+i là bao nhiêu?|√2
+Q|Môđun của z=2+2i là bao nhiêu?|2√2
+SET|Toán 12|Toán 12 · Oxyz và mặt cầu|Tọa độ vectơ, khoảng cách và mặt cầu trong không gian.
+Q|Khoảng cách giữa O(0,0,0) và A(1,0,0) là bao nhiêu?|1
+Q|Khoảng cách giữa O và B(0,2,0) là bao nhiêu?|2
+Q|Khoảng cách giữa O và C(0,0,3) là bao nhiêu?|3
+Q|Khoảng cách giữa O và D(4,0,0) là bao nhiêu?|4
+Q|Khoảng cách giữa O và E(0,5,0) là bao nhiêu?|5
+Q|Khoảng cách giữa O và F(0,0,6) là bao nhiêu?|6
+Q|Tâm mặt cầu x²+y²+z²=9 là điểm nào?|O(0,0,0)
+Q|Bán kính mặt cầu x²+y²+z²=16 là bao nhiêu?|4
+Q|Vectơ pháp tuyến của mặt phẳng x=2 là vectơ nào?|(1,0,0)
+Q|Vectơ pháp tuyến của mặt phẳng y=3 là vectơ nào?|(0,1,0)
+Q|Vectơ pháp tuyến của mặt phẳng z=4 là vectơ nào?|(0,0,1)
+SET|Toán 12|Toán 12 · Xác suất|Các quy tắc đếm và xác suất cơ bản.
+Q|Gieo một đồng xu cân đối, xác suất xuất hiện mặt ngửa là bao nhiêu?|1/2
+Q|Gieo một xúc xắc đều, xác suất ra mặt 6 là bao nhiêu?|1/6
+Q|Gieo xúc xắc đều, xác suất ra số chẵn là bao nhiêu?|1/2
+Q|Rút một lá từ bộ 52 lá, xác suất rút được Át là bao nhiêu?|1/13
+Q|Chọn ngẫu nhiên một số từ 1 đến 10, xác suất chọn số nguyên tố là bao nhiêu?|2/5
+Q|Có 3 lựa chọn áo và 4 lựa chọn quần, có bao nhiêu cách phối?|12
+Q|Số cách sắp xếp 3 vật phân biệt là bao nhiêu?|6
+Q|Số tổ hợp chập 2 của 5 phần tử là bao nhiêu?|10
+Q|Gieo hai đồng xu, xác suất cả hai đều ngửa là bao nhiêu?|1/4
+Q|Gieo xúc xắc đều, xác suất ra số lớn hơn 4 là bao nhiêu?|1/3
+Q|Chọn một ngày trong tuần, xác suất chọn thứ Hai là bao nhiêu?|1/7
+SET|Toán 12|Toán 12 · Ứng dụng đạo hàm, hàm mũ và logarit|Giá trị cực trị, đơn điệu, tiếp tuyến, hàm mũ và logarit.
+Q|Hàm số y=x² có giá trị nhỏ nhất bằng bao nhiêu trên R?|0
+Q|Hàm số y=−x² có giá trị lớn nhất bằng bao nhiêu trên R?|0
+Q|Đạo hàm của y=3x+2 bằng bao nhiêu?|3
+Q|Hệ số góc tiếp tuyến của y=x² tại x=2 là bao nhiêu?|4
+Q|Hệ số góc tiếp tuyến của y=x³ tại x=2 là bao nhiêu?|12
+Q|Hàm số y=x³ đồng biến trên khoảng nào?|R
+Q|Hàm số y=−x³ nghịch biến trên khoảng nào?|R
+Q|Đạo hàm của y=1/x tại x=1 bằng bao nhiêu?|−1
+Q|Giá trị cực tiểu của y=(x−3)² là bao nhiêu?|0
+Q|Trục đối xứng của y=(x−2)²+1 là đường thẳng nào?|x=2
+Q|Giá trị y của y=x²+1 tại x=0 là bao nhiêu?|1
+Q|Nghiệm của 2ˣ=2 là bao nhiêu?|1
+Q|Nghiệm của 2ˣ=4 là bao nhiêu?|2
+Q|Nghiệm của 3ˣ=27 là bao nhiêu?|3
+Q|Nghiệm của 5ˣ=625 là bao nhiêu?|4
+Q|Giá trị của log₂8 là bao nhiêu?|3
+Q|Giá trị của log₃81 là bao nhiêu?|4
+Q|Giá trị của log₁₀1000 là bao nhiêu?|3
+Q|Giá trị của ln(e²) là bao nhiêu?|2
+Q|Giá trị của log₄2 là bao nhiêu?|1/2
+Q|Nếu log₂x=5 thì x bằng bao nhiêu?|32
+Q|Giá trị của log₅1 là bao nhiêu?|0
+SET|Sinh học 12|Sinh 12 · Vật chất di truyền|Cấu trúc DNA, RNA và nguyên tắc bổ sung.
+Q|Đơn phân cấu tạo nên DNA là gì?|Nucleotide
+Q|Đường có trong DNA là gì?|Deoxyribose
+Q|Đường có trong RNA là gì?|Ribose
+Q|Base chỉ có trong RNA thay cho thymine là gì?|Uracil
+Q|Trong DNA, adenine liên kết bổ sung với base nào?|Thymine
+Q|Trong DNA, guanine liên kết bổ sung với base nào?|Cytosine
+Q|Hai mạch DNA liên kết với nhau chủ yếu bằng loại liên kết nào?|Liên kết hydrogen
+Q|DNA ở sinh vật nhân thực chủ yếu nằm trong bào quan nào?|Nhân tế bào
+Q|Phân tử mang thông tin từ DNA tới ribosome là gì?|mRNA
+Q|Bộ ba trên mRNA mã hóa một amino acid gọi là gì?|Codon
+Q|Enzyme tháo xoắn DNA trong nhân đôi là gì?|Helicase
+SET|Sinh học 12|Sinh 12 · Nhân đôi và biểu hiện gene|Nhân đôi DNA, phiên mã và dịch mã.
+Q|Enzyme tổng hợp mạch DNA mới là gì?|DNA polymerase
+Q|Nguyên tắc tổng hợp DNA mới là gì?|Bổ sung
+Q|Quá trình tổng hợp RNA từ khuôn DNA gọi là gì?|Phiên mã
+Q|Enzyme chính xúc tác phiên mã ở sinh vật nhân thực là gì?|RNA polymerase
+Q|Quá trình tổng hợp chuỗi polypeptide gọi là gì?|Dịch mã
+Q|Bào quan trực tiếp thực hiện dịch mã là gì?|Ribosome
+Q|tRNA có chức năng mang gì tới ribosome?|Amino acid
+Q|Bộ ba đối mã nằm trên phân tử nào?|tRNA
+Q|Bộ ba mở đầu phổ biến trên mRNA là gì?|AUG
+Q|Một bộ ba kết thúc dịch mã là gì?|UAA
+Q|Sản phẩm trực tiếp của dịch mã là gì?|Chuỗi polypeptide
+SET|Sinh học 12|Sinh 12 · Quy luật Mendel|Các quy luật phân li và phân li độc lập.
+Q|Mendel tiến hành thí nghiệm kinh điển trên loài cây nào?|Đậu Hà Lan
+Q|Các nhân tố di truyền ngày nay được gọi là gì?|Gene
+Q|Quy luật phân li mô tả sự phân li của các allele khi nào?|Giảm phân
+Q|Phép lai Aa × Aa cho tỉ lệ kiểu gene nào?|1AA:2Aa:1aa
+Q|Phép lai Aa × Aa trội hoàn toàn cho tỉ lệ kiểu hình nào?|3 trội:1 lặn
+Q|Cá thể có hai allele giống nhau gọi là gì?|Đồng hợp
+Q|Cá thể có hai allele khác nhau gọi là gì?|Dị hợp
+Q|Phép lai với cá thể đồng hợp lặn để xác định kiểu gene gọi là gì?|Lai phân tích
+Q|Quy luật phân li độc lập áp dụng cho các gene nằm trên các cặp nào?|Nhiễm sắc thể khác nhau
+Q|Kiểu gene quy định đặc điểm biểu hiện gọi là gì?|Kiểu hình
+Q|Đơn vị cơ bản của thông tin di truyền là gì?|Gene
+SET|Sinh học 12|Sinh 12 · Di truyền liên kết và hoán vị|Liên kết gene, hoán vị gene và bản đồ di truyền.
+Q|Các gene cùng nằm trên một nhiễm sắc thể có xu hướng di truyền như thế nào?|Liên kết
+Q|Hiện tượng trao đổi đoạn giữa chromatid không chị em gọi là gì?|Hoán vị gene
+Q|Hoán vị gene thường xảy ra trong kì nào của giảm phân I?|Kì đầu I
+Q|Tần số hoán vị gene có giá trị tối đa là bao nhiêu phần trăm?|50%
+Q|Tần số hoán vị gene phản ánh khoảng cách giữa các gene theo đơn vị nào?|Centimorgan
+Q|Một centimorgan tương ứng với tần số hoán vị bao nhiêu?|1%
+Q|Các gene nằm rất gần nhau thường có tần số hoán vị thế nào?|Thấp
+Q|Di truyền liên kết hoàn toàn tạo chủ yếu loại giao tử nào?|Giao tử liên kết
+Q|Trao đổi chéo làm tăng điều gì trong quần thể?|Biến dị tổ hợp
+Q|Bản đồ gene được xây dựng dựa trên tần số nào?|Tần số hoán vị gene
+Q|Hai gene trên cùng nhiễm sắc thể gọi là có quan hệ gì?|Liên kết gene
+SET|Sinh học 12|Sinh 12 · Nhiễm sắc thể và đột biến|Cấu trúc nhiễm sắc thể và các dạng đột biến.
+Q|Đơn vị cấu trúc cơ bản của nhiễm sắc thể ở sinh vật nhân thực là gì?|Nucleosome
+Q|Nucleosome gồm DNA quấn quanh loại protein nào?|Histone
+Q|Mất một đoạn nhiễm sắc thể là dạng đột biến nào?|Mất đoạn
+Q|Lặp lại một đoạn nhiễm sắc thể là dạng đột biến nào?|Lặp đoạn
+Q|Đảo vị trí một đoạn trên cùng nhiễm sắc thể là dạng nào?|Đảo đoạn
+Q|Chuyển một đoạn sang nhiễm sắc thể khác là dạng nào?|Chuyển đoạn
+Q|Thay đổi số lượng ở một hoặc vài nhiễm sắc thể là dạng nào?|Lệch bội
+Q|Tăng nguyên bộ nhiễm sắc thể gọi là gì?|Đa bội
+Q|Hội chứng Down thường do thừa nhiễm sắc thể số mấy?|21
+Q|Đột biến làm thay đổi một hay vài cặp nucleotide gọi là gì?|Đột biến gene
+Q|Tác nhân gây đột biến được gọi chung là gì?|Tác nhân đột biến
+SET|Sinh học 12|Sinh 12 · Di truyền quần thể|Tần số allele, kiểu gene và cân bằng Hardy–Weinberg.
+Q|Tổng tần số các allele của một gene trong quần thể bằng bao nhiêu?|1
+Q|Trong mô hình hai allele A và a, tần số allele A thường ký hiệu là gì?|p
+Q|Trong mô hình hai allele A và a, tần số allele a thường ký hiệu là gì?|q
+Q|Quan hệ giữa p và q trong mô hình hai allele là gì?|p+q=1
+Q|Tỉ lệ kiểu gene dị hợp ở cân bằng Hardy–Weinberg là gì?|2pq
+Q|Tỉ lệ kiểu gene đồng hợp trội ở cân bằng là gì?|p²
+Q|Tỉ lệ kiểu gene đồng hợp lặn ở cân bằng là gì?|q²
+Q|Tổng tần số kiểu gene AA, Aa, aa ở cân bằng bằng bao nhiêu?|1
+Q|Một điều kiện cân bằng là quần thể có kích thước như thế nào?|Lớn
+Q|Giao phối ngẫu nhiên có giúp duy trì cân bằng Hardy–Weinberg không?|Có
+Q|Di - nhập gene làm thay đổi cấu trúc di truyền quần thể gọi là gì?|Dòng gene
+SET|Sinh học 12|Sinh 12 · Tiến hóa và chọn lọc tự nhiên|Bằng chứng tiến hóa, biến dị và chọn lọc.
+Q|Cơ quan có cùng nguồn gốc nhưng chức năng khác nhau gọi là gì?|Cơ quan tương đồng
+Q|Cơ quan có chức năng giống nhau nhưng nguồn gốc khác gọi là gì?|Cơ quan tương tự
+Q|Đá hóa thạch là bằng chứng thuộc nhóm nào?|Hóa thạch
+Q|Đơn vị tiến hóa cơ sở theo thuyết hiện đại là gì?|Quần thể
+Q|Nguồn nguyên liệu sơ cấp của tiến hóa là gì?|Đột biến
+Q|Nguồn nguyên liệu thứ cấp phổ biến cho chọn lọc là gì?|Biến dị tổ hợp
+Q|Nhân tố làm thay đổi tần số allele theo hướng thích nghi là gì?|Chọn lọc tự nhiên
+Q|Hiện tượng các cá thể cùng loài chọn bạn giao phối có thể tạo ra gì?|Giao phối không ngẫu nhiên
+Q|Sự hình thành loài mới gắn với quá trình nào?|Cách li sinh sản
+Q|Sự phân hóa quần thể dưới tác động môi trường gọi là gì?|Thích nghi
+Q|Di tích sinh vật cổ được bảo tồn trong các lớp đất đá gọi là gì?|Hóa thạch
+SET|Sinh học 12|Sinh 12 · Quần thể và sinh thái|Kích thước, mật độ và tăng trưởng quần thể.
+Q|Số lượng cá thể trên một đơn vị diện tích gọi là gì?|Mật độ quần thể
+Q|Số cá thể tối đa môi trường có thể duy trì gọi là gì?|Sức chứa môi trường
+Q|Đường cong tăng trưởng hình chữ J biểu thị kiểu tăng trưởng nào?|Lũy thừa
+Q|Đường cong tăng trưởng hình chữ S biểu thị kiểu nào?|Logistic
+Q|Nhóm cá thể sinh ra trong cùng một khoảng thời gian gọi là gì?|Nhóm tuổi
+Q|Tỉ lệ giới tính là tỉ lệ giữa các giới tính nào?|Đực và cái
+Q|Mức sinh sản và tử vong ảnh hưởng trực tiếp đến điều gì?|Kích thước quần thể
+Q|Cá thể rời quần thể làm giảm số lượng gọi là gì?|Xuất cư
+Q|Cá thể nhập vào quần thể làm tăng số lượng gọi là gì?|Nhập cư
+Q|Quần thể có kích thước nhỏ dễ chịu tác động mạnh của yếu tố nào?|Biến động ngẫu nhiên
+Q|Quan hệ cạnh tranh cùng loài thường tăng khi mật độ thế nào?|Cao
+SET|Sinh học 12|Sinh 12 · Quần xã sinh vật|Quan hệ giữa các loài và cấu trúc quần xã.
+Q|Tập hợp nhiều quần thể thuộc các loài khác nhau cùng sống gọi là gì?|Quần xã
+Q|Quan hệ hai loài cùng có lợi gọi là gì?|Cộng sinh
+Q|Một loài có lợi, loài kia không lợi không hại gọi là gì?|Hội sinh
+Q|Quan hệ sinh vật ăn sinh vật khác gọi là gì?|Vật ăn thịt - con mồi
+Q|Hai loài cùng sử dụng nguồn sống giới hạn có thể xảy ra gì?|Cạnh tranh
+Q|Loài có ảnh hưởng lớn đến cấu trúc quần xã gọi là gì?|Loài ưu thế
+Q|Loài có vai trò kiểm soát hoặc duy trì cấu trúc gọi là gì?|Loài chủ chốt
+Q|Số lượng loài trong quần xã thể hiện đặc trưng nào?|Độ đa dạng
+Q|Sự thay đổi quần xã theo thời gian gọi là gì?|Diễn thế sinh thái
+Q|Diễn thế bắt đầu ở môi trường chưa có quần xã gọi là gì?|Diễn thế nguyên sinh
+Q|Sinh vật sản xuất thường chuyển năng lượng ánh sáng thành gì?|Hóa năng
+SET|Sinh học 12|Sinh 12 · Hệ sinh thái, di truyền người và ứng dụng|Dòng năng lượng, chuỗi thức ăn, di truyền y học và công nghệ sinh học.
+Q|Đơn vị gồm quần xã và môi trường vô sinh gọi là gì?|Hệ sinh thái
+Q|Sinh vật tự tổng hợp chất hữu cơ gọi là gì?|Sinh vật sản xuất
+Q|Sinh vật phân giải chủ yếu gồm nhóm nào?|Vi khuẩn và nấm
+Q|Chuỗi thức ăn bắt đầu bằng nhóm sinh vật nào?|Sinh vật sản xuất
+Q|Các chuỗi thức ăn có mắt xích chung tạo thành gì?|Lưới thức ăn
+Q|Năng lượng truyền qua các bậc dinh dưỡng có xu hướng thế nào?|Giảm dần
+Q|Bậc dinh dưỡng đầu tiên thường là nhóm nào?|Sinh vật sản xuất
+Q|Quá trình thực vật hấp thụ carbon dioxide là gì?|Quang hợp
+Q|Chu trình nitơ có quá trình chuyển nitrogen khí thành dạng cây dùng được gọi là gì?|Cố định nitrogen
+Q|Khí nhà kính phổ biến do đốt nhiên liệu hóa thạch là gì?|Carbon dioxide
+Q|Bảo vệ đa dạng sinh học giúp duy trì điều gì?|Ổn định hệ sinh thái
+Q|Phả hệ được dùng để phân tích sự di truyền trong nhóm nào?|Gia đình
+Q|Bệnh do allele lặn trên nhiễm sắc thể thường cần có kiểu gene nào để biểu hiện?|Đồng hợp lặn
+Q|Tư vấn di truyền giúp đánh giá nguy cơ mắc bệnh ở đối tượng nào?|Thế hệ sau
+Q|Kĩ thuật nhân nhiều bản sao DNA trong ống nghiệm gọi là gì?|PCR
+Q|Sinh vật mang gene được chuyển từ loài khác gọi là gì?|Sinh vật biến đổi gene
+Q|Tế bào gốc có khả năng biệt hóa thành nhiều loại tế bào gọi là gì?|Tế bào gốc đa năng
+Q|Công nghệ tạo DNA từ các nguồn khác nhau gọi là gì?|DNA tái tổ hợp
+Q|Xét nghiệm DNA có thể hỗ trợ xác định quan hệ nào?|Quan hệ huyết thống
+Q|Tác nhân môi trường làm tăng nguy cơ ung thư do tổn thương DNA gọi là gì?|Tác nhân gây đột biến
+Q|Sàng lọc trước sinh nhằm phát hiện sớm điều gì?|Bất thường di truyền
+Q|Đạo đức sinh học yêu cầu bảo vệ điều gì của người tham gia nghiên cứu?|Quyền và thông tin cá nhân
+SET|Hóa học 12|Hóa 12 · Ester và chất béo|Danh pháp, phản ứng và tính chất ester-lipid.
+Q|Nhóm chức đặc trưng của ester là gì?|−COO−
+Q|Sản phẩm thủy phân ester trong môi trường kiềm gồm muối và gì?|Alcohol
+Q|Phản ứng thủy phân chất béo trong kiềm gọi là gì?|Xà phòng hóa
+Q|Chất béo là triester của glycerol và loại acid nào?|Acid béo
+Q|Công thức phân tử của glycerol là gì?|C₃H₈O₃
+Q|Ester tạo mùi thơm thường có phân tử khối như thế nào?|Nhỏ
+Q|Thủy phân ethyl acetate thu được ethanol và chất nào?|Acid acetic
+Q|Chất béo lỏng thường chứa nhiều gốc acid béo nào?|Không no
+Q|Dầu thực vật thường ở trạng thái nào ở nhiệt độ phòng?|Lỏng
+Q|Xà phòng hóa triglyceride tạo glycerol và gì?|Muối của acid béo
+Q|Liên kết đôi trong gốc không no có thể bị phản ứng nào?|Hydrogen hóa
+SET|Hóa học 12|Hóa 12 · Carbohydrate|Glucose, fructose, saccharose, tinh bột và cellulose.
+Q|Công thức phân tử của glucose là gì?|C₆H₁₂O₆
+Q|Glucose có nhóm chức aldehyde ở dạng mạch hở không?|Có
+Q|Fructose thuộc loại monosaccharide có nhóm chức nào?|Ketone
+Q|Saccharose được cấu tạo từ glucose và gì?|Fructose
+Q|Thủy phân tinh bột hoàn toàn thu được chất nào?|Glucose
+Q|Cellulose được cấu tạo từ các đơn vị nào?|β-glucose
+Q|Thuốc thử Tollens nhận biết glucose nhờ hiện tượng nào?|Bạc sáng
+Q|Phản ứng lên men glucose tạo ethanol và khí nào?|Carbon dioxide
+Q|Tinh bột tác dụng với iodine cho màu đặc trưng nào?|Xanh tím
+Q|Cellulose là thành phần chính của cấu trúc nào ở thực vật?|Thành tế bào
+Q|Saccharose có phản ứng tráng bạc không?|Không
+SET|Hóa học 12|Hóa 12 · Amin và amino acid|Tính base của amin và tính lưỡng tính của amino acid.
+Q|Nguyên tử đặc trưng trong nhóm chức amin là gì?|Nitrogen
+Q|Methylamine có công thức là gì?|CH₃NH₂
+Q|Methylamine làm quỳ tím ẩm chuyển màu gì?|Xanh
+Q|Aniline có công thức là gì?|C₆H₅NH₂
+Q|Aniline có tính base yếu hơn ammonia không?|Có
+Q|Amino acid chứa đồng thời nhóm amino và nhóm nào?|Carboxyl
+Q|Amino acid đơn giản nhất là chất nào?|Glycine
+Q|Glycine có công thức cấu tạo thu gọn là gì?|NH₂CH₂COOH
+Q|Amino acid có thể phản ứng với acid và base do tính chất nào?|Lưỡng tính
+Q|Liên kết nối các amino acid trong protein gọi là gì?|Peptide
+Q|Số gốc amino acid trong dipeptide là bao nhiêu?|2
+SET|Hóa học 12|Hóa 12 · Peptide và protein|Liên kết peptide, phản ứng màu và cấu trúc protein.
+Q|Liên kết peptide có dạng nhóm nào?|−CO−NH−
+Q|Hai amino acid tạo dipeptide giải phóng bao nhiêu phân tử nước?|1
+Q|Phản ứng màu biuret của protein tạo màu gì?|Tím
+Q|Protein bị biến tính khi cấu trúc không gian bị thay đổi bởi yếu tố nào?|Nhiệt độ cao
+Q|Đơn phân cấu tạo nên protein là gì?|Amino acid
+Q|Protein có chứa nguyên tố nitrogen không?|Có
+Q|Enzyme thuộc nhóm hợp chất sinh học nào?|Protein
+Q|Protein tham gia vận chuyển oxygen trong máu là gì?|Hemoglobin
+Q|Phản ứng thủy phân protein cuối cùng tạo thành gì?|Amino acid
+Q|Liên kết peptide được tạo giữa nhóm nào của hai amino acid?|Amino và carboxyl
+Q|Protein có cấu trúc không gian mất đi hoạt tính thường gọi là gì?|Biến tính
+SET|Hóa học 12|Hóa 12 · Polymer và vật liệu|Monomer, polymer và một số vật liệu thông dụng.
+Q|Monomer tạo polyethylene là chất nào?|Ethylene
+Q|Monomer tạo poly(vinyl chloride) là gì?|Vinyl chloride
+Q|Tơ nylon-6,6 thuộc loại polymer nào?|Polyamide
+Q|Cao su thiên nhiên có polymer chính là gì?|Polyisoprene
+Q|Polymer tạo từ nhiều monomer cùng loại gọi là gì?|Homopolymer
+Q|Phản ứng nối nhiều monomer thành polymer gọi là gì?|Polymer hóa
+Q|Tơ có nguồn gốc từ cellulose là loại nào?|Tơ visco
+Q|Nhựa nhiệt dẻo có thể nóng chảy và tạo hình lại không?|Có
+Q|Tơ tằm thuộc loại tơ nào?|Tơ thiên nhiên
+Q|Polymer có mắt xích chứa nhóm −CO−NH− thường thuộc loại nào?|Polyamide
+Q|Cao su lưu hóa có tính đàn hồi tốt hơn nhờ tạo cầu nối nào?|Lưu huỳnh
+SET|Hóa học 12|Hóa 12 · Đại cương kim loại|Cấu tạo, tính chất vật lí và phản ứng kim loại.
+Q|Hạt mang điện chuyển động trong kim loại là gì?|Electron tự do
+Q|Tính chất vật lí đặc trưng tạo ánh kim gọi là gì?|Ánh kim
+Q|Kim loại thường có xu hướng nhường electron tạo ion nào?|Cation
+Q|Kim loại tác dụng với oxygen thường tạo hợp chất nào?|Oxide
+Q|Kim loại đứng trước hydrogen trong dãy hoạt động có thể đẩy khí nào khỏi acid loãng?|Hydrogen
+Q|Kim loại phản ứng với chlorine tạo loại hợp chất nào?|Muối chloride
+Q|Kim loại dẫn điện tốt nhất ở điều kiện thường là gì?|Bạc
+Q|Kim loại lỏng ở điều kiện thường là gì?|Thủy ngân
+Q|Kim loại nhẹ phổ biến dùng trong hàng không là gì?|Nhôm
+Q|Kim loại được bảo vệ bằng lớp oxide bền trong không khí là gì?|Nhôm
+Q|Hợp kim là vật liệu gồm kim loại và gì?|Một hay nhiều nguyên tố khác
+SET|Hóa học 12|Hóa 12 · Pin điện hóa và điện phân|Thế điện cực, pin galvanic và điện phân.
+Q|Trong pin điện hóa, nơi xảy ra oxi hóa gọi là gì?|Anode
+Q|Trong pin điện hóa, nơi xảy ra khử gọi là gì?|Cathode
+Q|Electron trong mạch ngoài của pin đi từ điện cực nào tới điện cực nào?|Anode đến cathode
+Q|Quá trình nhường electron gọi là gì?|Oxi hóa
+Q|Quá trình nhận electron gọi là gì?|Khử
+Q|Điện cực chuẩn hydrogen có thế điện cực bằng bao nhiêu?|0 V
+Q|Điện phân nóng chảy NaCl thu được kim loại gì ở cathode?|Natri
+Q|Điện phân dung dịch CuSO₄ với điện cực trơ, cathode bám chất nào?|Đồng
+Q|Cầu muối giúp duy trì điều gì trong pin?|Trung hòa điện tích
+Q|Chất oxi hóa là chất nhận hay nhường electron?|Nhận electron
+Q|Trong điện phân, năng lượng điện được chuyển thành dạng năng lượng nào?|Hóa năng
+SET|Hóa học 12|Hóa 12 · Kim loại kiềm và kiềm thổ|Tính chất một số kim loại nhóm IA và IIA.
+Q|Kim loại kiềm thuộc nhóm nào trong bảng tuần hoàn?|IA
+Q|Kim loại kiềm thổ thuộc nhóm nào trong bảng tuần hoàn?|IIA
+Q|Kim loại kiềm có bao nhiêu electron hóa trị?|1
+Q|Kim loại kiềm thổ có bao nhiêu electron hóa trị?|2
+Q|Kim loại kiềm phản ứng mạnh với nước tạo hydroxide và khí nào?|Hydrogen
+Q|Sản phẩm tạo màu vàng trong phép thử ngọn lửa của sodium là ion nào?|Na⁺
+Q|Hợp chất nào làm nước cứng tạm thời?|Ca(HCO₃)₂
+Q|Ion nào là nguyên nhân chính gây nước cứng?|Ca²⁺ và Mg²⁺
+Q|Kim loại kiềm thường được bảo quản trong chất lỏng nào?|Dầu hỏa
+Q|Vôi sống có công thức hóa học là gì?|CaO
+Q|Thạch cao sống có công thức là gì?|CaSO₄·2H₂O
+SET|Hóa học 12|Hóa 12 · Sắt và hợp chất|Tính chất sắt, oxide và phản ứng oxi hóa-khử.
+Q|Kí hiệu hóa học của sắt là gì?|Fe
+Q|Số oxi hóa phổ biến của sắt trong FeO là bao nhiêu?|+2
+Q|Số oxi hóa của sắt trong Fe₂O₃ là bao nhiêu?|+3
+Q|Fe₃O₄ có thể xem là oxide hỗn hợp của những oxide nào?|FeO và Fe₂O₃
+Q|Sắt tác dụng với sulfur tạo hợp chất nào?|FeS
+Q|Gang là hợp kim của sắt với nguyên tố nào có hàm lượng tương đối cao?|Carbon
+Q|Thép thường chứa ít carbon hơn gang đúng hay sai?|Đúng
+Q|Gỉ sắt chủ yếu là oxide sắt ngậm nước và gì?|Oxide hydroxide
+Q|Fe²⁺ bị oxi hóa thành ion nào?|Fe³⁺
+Q|Chất nào thường dùng làm chất khử trong phản ứng nhiệt nhôm?|Nhôm
+Q|Hợp chất FeCl₃ chứa ion sắt ở số oxi hóa nào?|+3
+SET|Hóa học 12|Hóa 12 · Hóa học hữu cơ và tổng hợp|Nhận biết nhóm chức và một số phản ứng cơ bản.
+Q|Nhóm chức của aldehyde là gì?|−CHO
+Q|Nhóm chức của ketone là gì?|>C=O
+Q|Acid carboxylic chứa nhóm chức nào?|−COOH
+Q|Alcohol đơn chức có nhóm chức nào?|−OH
+Q|Phản ứng cộng hydrogen vào liên kết đôi cần xúc tác thường là gì?|Hydrogen hóa
+Q|Phản ứng cộng nước vào alkene tạo sản phẩm chính thuộc nhóm nào?|Alcohol
+Q|Ester thường được điều chế từ acid carboxylic và gì?|Alcohol
+Q|Chất làm mất màu nước bromine nhanh là alkene do phản ứng nào?|Phản ứng cộng
+Q|Sản phẩm oxi hóa hoàn toàn hợp chất hữu cơ gồm carbon dioxide và gì?|Nước
+Q|Phổ hồng ngoại thường được dùng nhận biết điều gì?|Nhóm chức
+Q|Để xác định công thức phân tử cần biết công thức đơn giản nhất và gì?|Khối lượng mol

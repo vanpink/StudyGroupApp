@@ -12,5 +12,7 @@ public interface WorkspaceTab extends AutoCloseable {
     default void bind(WorkspaceContext context) { }
     default void onConnectionChanged(boolean connected) { }
     default void onGroupChanged(Long groupId) { }
+    default void onEvent(String type, Object value) { }
+    default void onThemeChanged() { }
     default void close() { }
 }

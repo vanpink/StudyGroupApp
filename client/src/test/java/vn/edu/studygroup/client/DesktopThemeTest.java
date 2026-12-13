@@ -4,6 +4,7 @@ import com.formdev.flatlaf.FlatPropertiesLaf;
 import org.junit.jupiter.api.Test;
 import vn.edu.studygroup.common.ui.theme.AppTheme;
 import vn.edu.studygroup.common.ui.component.Ui;
+import vn.edu.studygroup.client.ui.theme.ThemeManager;
 import javax.swing.*;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,11 +25,11 @@ class DesktopThemeTest {
         }
     }
     @Test void controlsDefineFocusHoverPressedAndDisabledStates()throws Exception{
-        SwingUtilities.invokeAndWait(()->{for(String variant:new String[]{"primary","secondary","danger","ghost","nav"}){
+        SwingUtilities.invokeAndWait(()->{ThemeManager.install(false);for(String variant:new String[]{"primary","secondary","danger","ghost","nav"}){
             JButton button=Ui.button("Kiểm tra",null,variant);
             Map<?,?> style=(Map<?,?>)button.getClientProperty("FlatLaf.style");
-            for(String key:new String[]{"hoverBackground","pressedBackground","focusedBorderColor","disabledBackground","disabledText"})assertNotNull(style.get(key));
-            assertEquals(AppTheme.FOCUS_WIDTH,style.get("focusWidth"));assertTrue(button.isFocusable());
+            for(String key:new String[]{"hoverBackground","pressedBackground","disabledBackground","disabledText"})assertNotNull(style.get(key));
+            assertEquals(1,UIManager.getInt("Component.focusWidth"));assertNotNull(UIManager.getColor("Component.focusColor"));assertTrue(button.isFocusable());
         }});
     }
 }

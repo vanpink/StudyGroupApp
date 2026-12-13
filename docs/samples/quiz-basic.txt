@@ -1,0 +1,78 @@
+# UTF-8; mỗi câu theo thứ tự QUESTION, A, B, C, D, ANS.
+# ANS hỗ trợ một hoặc nhiều đáp án đúng, ví dụ A,C.
+QUESTION: TCP xác định luồng dữ liệu tới ứng dụng bằng thông tin nào?
+A: Địa chỉ MAC
+B: Cặp cổng nguồn và cổng đích
+C: Tên miền
+D: Mã màu gói tin
+ANS: B
+
+QUESTION: Một lần đọc từ InputStream có thể trả về ít byte hơn yêu cầu không?
+A: Có, cần lặp đọc đến khi đủ hoặc EOF
+B: Không, luôn lấp đầy bộ đệm
+C: Chỉ khi dùng UDP
+D: Chỉ trên Linux
+ANS: A
+
+QUESTION: Header length-prefixed của StudyGroupApp dài bao nhiêu byte?
+A: 1 byte
+B: 2 byte
+C: 4 byte
+D: 8 byte
+ANS: C
+
+QUESTION: TCP cung cấp đặc tính nào?
+A: Truyền tin có thứ tự
+B: Giao nhận tin cậy
+C: Bảo toàn ranh giới từng lần write
+D: Điều khiển luồng
+ANS: A,B,D
+
+QUESTION: JSON gửi trong payload TCP được mã hóa bằng gì?
+A: UTF-8
+B: UTF-16LE bắt buộc
+C: ASCII 7-bit
+D: Base64 toàn bộ frame
+ANS: A
+
+QUESTION: Socket server chấp nhận kết nối mới qua thao tác nào?
+A: accept()
+B: bindGroup()
+C: resolve()
+D: listenForJson()
+ANS: A
+
+QUESTION: Port TCP có phạm vi số nào?
+A: 0 đến 255
+B: 1 đến 1023
+C: 0 đến 65535
+D: 1 đến 1.000.000
+ANS: C
+
+QUESTION: Khi client đóng output stream, phía còn lại thường quan sát gì?
+A: EOF khi đọc
+B: Tự động nhận exception ngay khi chưa đọc
+C: Server khởi động lại
+D: TCP đổi sang UDP
+ANS: A
+
+QUESTION: ProtocolClient sử dụng requestId để làm gì?
+A: Ghép phản hồi với yêu cầu
+B: Mã hóa mật khẩu
+C: Chọn màu giao diện
+D: Lưu câu trả lời quiz
+ANS: A
+
+QUESTION: SQLite trong kiến trúc hiện tại được truy cập bởi tiến trình nào?
+A: Client Swing
+B: Chỉ server
+C: Mọi client trực tiếp
+D: Trình duyệt
+ANS: B
+
+QUESTION: Khi server nhận JSON hỏng, lựa chọn phù hợp là gì?
+A: Từ chối yêu cầu có mã lỗi
+B: Thực thi như SQL
+C: Hiển thị đáp án đúng
+D: Bỏ qua kiểm tra đăng nhập
+ANS: A

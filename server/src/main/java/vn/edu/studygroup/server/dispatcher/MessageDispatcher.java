@@ -23,6 +23,10 @@ public final class MessageDispatcher {
         this(config, auth, collaboration, null);
     }
     public MessageDispatcher(ServerConfig config, AuthService auth, CollaborationService collaboration, LearningService learning) {
+        this(config,auth,collaboration,learning,null);
+    }
+    public MessageDispatcher(ServerConfig config, AuthService auth, CollaborationService collaboration, LearningService learning,
+                             vn.edu.studygroup.server.service.DuelService duel) {
         this.auth = auth;
         loginLimit = new IpRateLimiter(config.loginLimitPerMinute(), Clock.systemUTC());
         registerLimit = new IpRateLimiter(config.registerLimitPerMinute(), Clock.systemUTC());
@@ -39,6 +43,7 @@ public final class MessageDispatcher {
             LearningHandler resources = new LearningHandler(learning);
             for (String type : LearningHandler.TYPES) routes.put(type, resources);
         }
+        if(duel!=null){DuelHandler handler=new DuelHandler(duel);for(String type:DuelHandler.TYPES)routes.put(type,handler);}
         handlers = Map.copyOf(routes);
     }
 

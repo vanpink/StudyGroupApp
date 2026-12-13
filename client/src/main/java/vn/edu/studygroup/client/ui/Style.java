@@ -1,6 +1,7 @@
 package vn.edu.studygroup.client.ui;
 
 import vn.edu.studygroup.common.ui.theme.AppTheme;
+import vn.edu.studygroup.common.ui.component.ActionButton;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
@@ -10,18 +11,19 @@ public class Style {
     public static JLabel authLabel(String text, int size, String role) {
         JLabel label = new JLabel(text);
         label.putClientProperty("html.disable", Boolean.TRUE);
-        label.setFont(new Font("Segoe UI", role.equals("title") ? Font.BOLD : Font.PLAIN, size));
+        label.setFont(AppTheme.font(size).deriveFont(role.equals("title") ? Font.BOLD : Font.PLAIN));
         label.putClientProperty("studygroup.role", role);
         refresh(label);
         return label;
     }
 
     public static JButton authButton(String text, boolean primary) {
-        JButton button = new JButton(text);
+        JButton button = new ActionButton(text);
         button.putClientProperty("studygroup.role", primary ? "primary" : "link");
-        button.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        button.setFont(AppTheme.font(AppTheme.BODY).deriveFont(Font.BOLD));
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setPreferredSize(new Dimension(primary ? 220 : 130, primary ? 46 : 34));
+        if (primary) button.putClientProperty("FlatLaf.styleClass", "authPrimary");
         if (!primary) button.putClientProperty("JButton.buttonType", "borderless");
         refresh(button);
         return button;
@@ -37,7 +39,7 @@ public class Style {
                     case "error" -> swing.setForeground(palette.error());
                     case "success" -> swing.setForeground(palette.success());
                     case "title", "text" -> swing.setForeground(palette.text());
-                    case "primary" -> { swing.setBackground(palette.accent()); swing.setForeground(Color.WHITE); }
+                    case "primary" -> { swing.setBackground(palette.accent()); swing.setForeground(AppTheme.color("onPrimary")); }
                     case "link" -> swing.setForeground(palette.accent());
                     case "surface" -> swing.setBackground(palette.surface());
                     case "background" -> swing.setBackground(palette.background());

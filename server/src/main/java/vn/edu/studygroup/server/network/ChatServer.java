@@ -43,6 +43,7 @@ public final class ChatServer implements AutoCloseable {
     private StudyRepository repository;
     private AuthService authentication;
     private vn.edu.studygroup.server.service.LearningService learning;
+    private vn.edu.studygroup.server.service.DuelService duel;
     private final vn.edu.studygroup.server.service.ServerMetrics metrics=new vn.edu.studygroup.server.service.ServerMetrics();
     public vn.edu.studygroup.server.service.ServerMetrics metrics(){return metrics;}
     public java.util.List<SessionManager.ConnectionInfo> connections(){return sessions.snapshot();}
@@ -72,6 +73,8 @@ public final class ChatServer implements AutoCloseable {
                         configuration.maxGroupMembers(), java.time.Clock.systemUTC());
                 learning = new vn.edu.studygroup.server.service.LearningService(
                         new vn.edu.studygroup.server.repository.impl.JdbcLearningRepository(database), configuration.learning(), java.time.Clock.systemUTC());
+                duel = new vn.edu.studygroup.server.service.DuelService(
+                        new vn.edu.studygroup.server.repository.impl.JdbcDuelRepository(database), realtime, java.time.Clock.systemUTC());
                 sessions.onDisconnect(session -> { realtime.disconnect(session); learning.disconnect(session); });
             } catch (IOException | SQLException | RuntimeException exception) {
                 try { socket.close(); } catch (IOException closeFailure) { exception.addSuppressed(closeFailure); }
@@ -85,7 +88,7 @@ public final class ChatServer implements AutoCloseable {
                     new ThreadPoolExecutor.AbortPolicy());
             heartbeat = Executors.newSingleThreadScheduledExecutor(task -> new Thread(task, "studygroup-heartbeat"));
             MessageCodec codec = new MessageCodec(config.maxMessageBytes());
-            MessageDispatcher dispatcher = new MessageDispatcher(config, auth, collaboration, learning);
+            MessageDispatcher dispatcher = new MessageDispatcher(config, auth, collaboration, learning, duel);
             running = true;
             started = true;
             learning.start();

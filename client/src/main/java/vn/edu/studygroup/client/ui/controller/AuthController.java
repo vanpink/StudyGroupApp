@@ -184,6 +184,11 @@ public final class AuthController {
         main.show();
     }
     private void event(Message message) {
+        if(message.type().equals("DUEL_EVENT")){
+            var value=StudyJson.read(message.payload(),vn.edu.studygroup.common.dto.DuelData.DuelEvent.class);
+            CollaborationService.validate(value);
+            SwingUtilities.invokeLater(()->{if(!closed&&main!=null)main.event(message.type(),value);});return;
+        }
         if(message.type().equals("NOTIFICATION_EVENT")){
             var value=StudyJson.read(message.payload(),vn.edu.studygroup.common.dto.LearningData.NotificationEvent.class);
             vn.edu.studygroup.client.service.LearningService.validate(value);

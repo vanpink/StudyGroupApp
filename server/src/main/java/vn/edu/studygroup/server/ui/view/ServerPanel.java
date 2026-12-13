@@ -22,7 +22,7 @@ public final class ServerPanel extends JPanel {
     public final JTable connections=table("Người dùng","Địa chỉ IP","Kết nối từ","Hoạt động gần nhất"),users=table("ID","Tên đăng nhập","Họ tên","Trạng thái"),groups=table("ID","Tên nhóm","Thành viên","Tin nhắn");
     private final JTable overview=table("Người dùng","Địa chỉ IP","Kết nối từ","Hoạt động gần nhất");
     private final MetricCard connectionMetric=new MetricCard("Kết nối đang mở"),userMetric=new MetricCard("Người dùng"),messageMetric=new MetricCard("Tin nhắn hôm nay"),databaseMetric=new MetricCard("Dung lượng DB");
-    private final JPanel pages=Ui.panel(new CardLayout());
+    private final PageDeck pages=new PageDeck();
     private final JLabel pageTitle=Ui.label("Tổng quan",24,"text"),connectionEmpty=Ui.label("Chưa có client kết nối",12,"muted");
     private final LogPanel overviewLog=new LogPanel(),fullLog=new LogPanel();
     private final JTextArea config=new JTextArea();
@@ -37,10 +37,14 @@ public final class ServerPanel extends JPanel {
     private final Map<String,JButton> navigation=new LinkedHashMap<>();
     public ServerPanel(){super(new BorderLayout());putClientProperty("app.background","background");
         JPanel nav=Ui.surface(new BorderLayout(0,24),"nav",16);nav.setPreferredSize(new Dimension(180,0));
-        JPanel brand=Ui.panel(new BorderLayout(8,0));brand.add(Ui.logo(),BorderLayout.WEST);brand.add(Ui.label("Server",18,"navText"));nav.add(brand,BorderLayout.NORTH);
+        nav.add(Ui.logo(), BorderLayout.NORTH);
         JPanel links=Ui.panel(new GridLayout(0,1,0,8));String[] names={"Tổng quan","Kết nối","Người dùng","Nhóm","Nhật ký","Cấu hình","Sao lưu"},icons={"server","link","users","chat","log","settings","backup"};
         for(int i=0;i<names.length;i++){String name=names[i];JButton b=Ui.button(name,icons[i],"nav");b.setHorizontalAlignment(SwingConstants.LEFT);b.addActionListener(e->showPage(name));navigation.put(name,b);links.add(b);}JPanel linkWrap=Ui.panel(new BorderLayout());linkWrap.add(links,BorderLayout.NORTH);nav.add(linkWrap);
-        JPanel navBottom=Ui.panel(new BorderLayout());navBottom.add(Ui.label("Giao thức v2",11,"navText"));navBottom.add(theme,BorderLayout.EAST);nav.add(navBottom,BorderLayout.SOUTH);add(nav,BorderLayout.WEST);
+        JPanel navBottom=Ui.panel(new BorderLayout());
+        navBottom.add(Ui.label("Giao diện",AppTheme.CAPTION,"navText"));
+        navBottom.add(theme,BorderLayout.EAST);
+        nav.add(navBottom,BorderLayout.SOUTH);
+        add(nav,BorderLayout.WEST);
         JPanel body=Ui.surface(new BorderLayout(0,16),"background",24);JPanel heading=Ui.panel(new BorderLayout(12,0)),titles=Ui.panel(new GridLayout(2,1,0,8));titles.add(pageTitle);titles.add(status);heading.add(titles);
         JPanel actions=Ui.panel(new FlowLayout(FlowLayout.RIGHT,8,0));actions.add(backup);actions.add(startStop);heading.add(actions,BorderLayout.EAST);body.add(heading,BorderLayout.NORTH);
         JPanel overviewPage=Ui.panel(new BorderLayout(0,16));JPanel metrics=Ui.panel(new GridLayout(1,4,12,0));for(MetricCard metric:List.of(connectionMetric,userMetric,messageMetric,databaseMetric))metrics.add(metric);overviewPage.add(metrics,BorderLayout.NORTH);
@@ -56,7 +60,7 @@ public final class ServerPanel extends JPanel {
     }
     public void configuration(String values){config.setText(values);}
     public void resourceTotals(JdbcAdminRepository.ResourceTotals value){resourceCounts.setText("Tài liệu: "+value.documents()+" · Công việc: "+value.tasks());}
-    public void showPage(String name){page=name;pageTitle.setText(name);((CardLayout)pages.getLayout()).show(pages,name);navigation.forEach((label,button)->{button.setBackground(AppTheme.color(label.equals(name)?"primary":"nav"));button.setForeground(AppTheme.color(label.equals(name)?"onPrimary":"navText"));button.setIcon(Icons.get((String)button.getClientProperty("app.icon"),18,label.equals(name)?"onPrimary":"navText"));});}
+    public void showPage(String name){page=name;pageTitle.setText(name);pages.open(name);navigation.forEach((label,button)->{button.setBackground(AppTheme.color(label.equals(name)?"primary":"nav"));button.setForeground(AppTheme.color(label.equals(name)?"onPrimary":"navText"));button.setIcon(Icons.get((String)button.getClientProperty("app.icon"),18,label.equals(name)?"onPrimary":"navText"));});}
     public void update(AdminService.Snapshot value,List<LogRing.Entry> logs){
         String selected=selectedConnection()==null?null:selectedConnection().id();Long selectedUser=selectedUser()==null?null:selectedUser().id();
         snapshot=value;var m=value.metrics();status.setText(m.running()?"Đang chạy · cổng "+m.port()+" · "+m.uptimeSeconds()/3600+" giờ "+m.uptimeSeconds()/60%60+" phút":"Đã dừng · Client sẽ tự kết nối lại khi server chạy");status.setIcon(Ui.dot(m.running()).getIcon());

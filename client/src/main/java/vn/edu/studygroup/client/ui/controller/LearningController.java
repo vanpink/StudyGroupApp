@@ -35,16 +35,46 @@ public final class LearningController implements AutoCloseable {
         view.table.getSelectionModel().addListSelectionListener(e->controls());
         view.range.addActionListener(e->filter());view.date.addChangeListener(e->filter());
         view.state.addActionListener(e->filter());view.assignee.addActionListener(e->filter());
+        view.resetFilters.addActionListener(event -> {
+            suppress = true;
+            view.state.setSelectedIndex(0);
+            view.assignee.setSelectedIndex(0);
+            suppress = false;
+            reload(false);
+        });
     }
     public void bind(WorkspaceContext context){this.context=context;}
-    public void groupChanged(Long id){group=id;detail=null;epoch++;cursor=0;busy=false;cancelled.set(true);transferring=false;view.transfer(false);view.showRows(List.of(),false,id!=null);controls();reload(false);}
-    public void connection(boolean value){online=value;if(!value){epoch++;busy=false;transferring=false;cancelled.set(true);view.transfer(false);view.status.setText("Mất kết nối. Nội dung sẽ tải lại khi kết nối được khôi phục.");}else reload(false);controls();}
+    public void groupChanged(Long id){
+        if (!Objects.equals(group,id) && view.kind == LearningPanel.Kind.TASKS) {
+            suppress = true;
+            view.assignee.removeAllItems();
+            view.assignee.addItem(new LearningPanel.Person(null,"Tất cả thành viên"));
+            suppress = false;
+        }
+        group=id;detail=null;epoch++;cursor=0;busy=false;cancelled.set(true);transferring=false;
+        view.transfer(false);view.showRows(List.of(),false,id!=null);controls();reload(false);
+        if (!online && id != null) view.showOffline();
+    }
+    public void connection(boolean value){
+        online=value;
+        if (!online) {
+            epoch++;busy=false;transferring=false;cancelled.set(true);view.transfer(false);
+            if (group != null) {
+                view.showOffline();
+                view.status.setText("Mất kết nối");
+            }
+        } else reload(false);
+        controls();
+    }
     private void filter(){if(!suppress)reload(false);}
     public void reload(boolean append){
         if(closed||context==null||group==null||!online||transferring)return;
-        long requestedGroup=group,version=++epoch,before=append?cursor:0;
+        long requestedGroup=group,before=append?cursor:0;
         if(append&&before==0)return;
-        Object query=query(requestedGroup,before);busy=true;view.status.setText("Đang tải…");controls();
+        long version=++epoch;
+        Object query=query(requestedGroup,before);
+        if (!append) { cursor=0; view.showRows(List.of(),false,true); }
+        busy=true;view.showLoading();view.status.setText(append ? "Đang tải thêm…" : " ");controls();
         submit(()->{
             var members=context.collaboration().call(MessageType.GROUP_DETAIL,new StudyRequests.GroupId(requestedGroup),StudyResponses.GroupDetail.class);
             Object rows=switch(view.kind){
@@ -58,7 +88,10 @@ public final class LearningController implements AutoCloseable {
             if(rows instanceof Documents p){view.showRows(p.items(),append,true);cursor=p.nextCursor();}
             if(rows instanceof Schedules p){view.showRows(p.items(),append,true);cursor=p.nextCursor();}
             if(rows instanceof Tasks p){view.showRows(p.items(),append,true);cursor=p.nextCursor();}
-            view.status.setText(view.items().size()+" mục"+(detail.group().archived()?" · Nhóm đã lưu trữ":""));controls();
+            view.showCount(detail.group().archived());controls();
+        }, () -> {
+            view.showLoadFailure();
+            view.status.setText(append ? "Không tải được trang tiếp theo. Bạn có thể chọn Xem thêm để thử lại." : "Chọn Thử lại để tải danh sách");
         });
     }
     private record Result(StudyResponses.GroupDetail detail,Object rows){}
@@ -121,11 +154,17 @@ public final class LearningController implements AutoCloseable {
     private void startTransfer(){busy=true;transferring=true;cancelled=new AtomicBoolean();view.transfer(true);controls();}
     private void progress(long version,long done,long total){SwingUtilities.invokeLater(()->{if(!closed&&epoch==version)view.progress(done,total);});}
     private <T>void submit(Callable<T> action,long version,java.util.function.Consumer<T> success){
+        submit(action,version,success,()->{});
+    }
+    private <T>void submit(Callable<T> action,long version,java.util.function.Consumer<T> success,Runnable failed){
         worker.submit(()->{
             try{T value=action.call();SwingUtilities.invokeLater(()->{if(closed||version!=epoch)return;finish();success.accept(value);});}
             catch(Exception failure){SwingUtilities.invokeLater(()->{
                 if(closed||version!=epoch)return;finish();view.status.setText(failure.getMessage()==null?"Không xử lý được yêu cầu. Hãy thử lại.":failure.getMessage());
-                if(failure instanceof AuthFailure auth&&auth.code()==vn.edu.studygroup.common.error.ErrorCode.NOT_MEMBER){detail=null;view.showRows(List.of(),false,false);controls();}
+                failed.run();
+                if(failure instanceof AuthFailure auth&&auth.code()==vn.edu.studygroup.common.error.ErrorCode.NOT_MEMBER){
+                    detail=null;view.showRows(List.of(),false,false);view.status.setText("Bạn không còn là thành viên của nhóm này");controls();
+                }
                 if(failure instanceof IOException&&!(failure instanceof AuthFailure)&&!(failure instanceof InterruptedIOException)&&!context.resources().isConnected())context.disconnected().accept(failure);
             });}
         });
@@ -137,7 +176,7 @@ public final class LearningController implements AutoCloseable {
         long creator=row instanceof Document d?d.uploaderId():row instanceof Schedule s?s.creatorId():row instanceof Task t?t.creatorId():0;
         boolean delete=write&&row!=null&&(creator==context.userId()||detail.group().ownerId()==context.userId());
         view.enabled(write,usable&&row!=null&&(view.kind==LearningPanel.Kind.FILES||write),delete,usable&&cursor!=0);
-        view.refresh.setEnabled(!closed&&online&&group!=null&&!busy);
+        view.setRefreshEnabled(!closed&&online&&group!=null&&!busy);
     }
     @Override public void close(){closed=true;epoch++;cancelled.set(true);worker.shutdownNow();view.transfer(false);}
     public boolean isTerminated(){return worker.isTerminated();}

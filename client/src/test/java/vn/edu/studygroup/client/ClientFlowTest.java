@@ -117,6 +117,18 @@ class ClientFlowTest {
         assertEquals(6, edt(() -> Collections.list(main.view().messageModel.elements()).stream().map(row -> row.message().id()).distinct().count()).intValue());
         edt(() -> { main.retry(key); return null; }); assertEquals(6, edt(() -> main.view().messageModel.size()));
     }
+    @Test void selectingGroupDoesNotBlockWorkspaceNavigationAndCanBeCleared() throws Exception {
+        AuthController client=client(server.getPort(),"navigation"),second=client(server.getPort(),"navigation-peer");register(client,"navstudent");register(second,"navpeer");login(client,"navstudent",false);login(second,"navpeer",false);
+        MainController main=edt(client::main);GroupDto group=edt(()->main.createGroup(new MainPanel.GroupForm("Điều hướng", "", null))).get(8,TimeUnit.SECONDS);
+        edt(()->second.main().joinGroup(group.inviteCode())).get(8,TimeUnit.SECONDS);await(()->second.main().view().memberModel.size()==2);
+        await(()->main.view().groupModel.size()==1);edt(()->{main.selectGroup(group.id());return null;});
+        await(()->main.view().send.isEnabled()&&main.view().title.getText().equals(group.name()));
+        edt(()->{assertEquals(0,main.view().groups.getSelectedIndex());main.view().shell.selectTab("duel");assertEquals("duel",main.view().shell.selectedTab());main.view().clearGroup.doClick();return null;});
+        await(()->main.view().groups.getSelectedIndex()==-1&&main.view().title.getText().equals("Không gian học tập"));
+        long peerId=edt(()->Collections.list(second.main().view().memberModel.elements()).stream().filter(member->member.username().equals("navpeer")).findFirst().orElseThrow().userId());
+        edt(()->{assertFalse(main.view().send.isEnabled());assertFalse(main.view().clearGroup.isVisible());main.selectDirect(peerId,"Sinh viên navpeer");assertEquals("Sinh viên navpeer",main.view().title.getText());assertEquals(-1,main.view().groups.getSelectedIndex());return null;});
+        await(()->main.view().send.isEnabled()&&main.view().memberCaption.getText().equals("Tin nhắn riêng"));
+    }
     @Test void historyPaginatesAndBoundsTheRenderedWindow() throws Exception {
         AuthController client = client(server.getPort(), "history"); register(client, "historyuser"); login(client, "historyuser", false);
         MainController main = edt(client::main);

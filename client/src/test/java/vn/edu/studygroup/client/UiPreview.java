@@ -25,8 +25,33 @@ public final class UiPreview {
         if(args.length>2&&args[2].equals("polish")){PolishPreview.render(Path.of(args[0]),Double.parseDouble(args[1]),args.length>3?args[3]:"all");return;}
         if(args.length>2&&args[2].equals("phase5")){LearningPreview.render(Path.of(args[0]),Double.parseDouble(args[1]));return;}
         Path output=Path.of(args[0]);double dpi=Double.parseDouble(args[1]);Files.createDirectories(output);
+        boolean frames=args.length>2 && args[2].equals("frames");
         for(boolean dark:new boolean[]{false,true})for(int[] size:new int[][]{{1000,640},{1280,720},{1600,900}}){
             SwingUtilities.invokeAndWait(()->ThemeManager.install(dark));
+            if(frames) {
+                for(String state:List.of("login","register")) SwingUtilities.invokeAndWait(()->{
+                    AuthFrame frame=new AuthFrame();
+                    try {
+                        frame.view().connection(true,false);
+                        frame.view().showForm(state.equals("register"));
+                        capture(frame,null,size,dpi,output.resolve("auth-"+state+"-"+(dark?"dark":"light")+"-"+size[0]+"x"+size[1]+"-dpi"+dpi+".png"));
+                    } finally {frame.dispose();}
+                });
+                var names=List.of("Tổng quan","Kết nối","Người dùng","Nhóm","Nhật ký","Cấu hình","Sao lưu");
+                var ids=List.of("overview","connections","users","groups","logs","config","backup");
+                SwingUtilities.invokeAndWait(()->{
+                    var frame=new ServerFrame();
+                    try {
+                        frame.view().update(serverSnapshot(true,true),logs());
+                        frame.view().configuration("port=5050");
+                        for(int i=0;i<names.size();i++) {
+                            frame.view().showPage(names.get(i));
+                            capture(frame,null,size,dpi,output.resolve("server-"+ids.get(i)+"-"+(dark?"dark":"light")+"-"+size[0]+"x"+size[1]+"-dpi"+dpi+".png"));
+                        }
+                    } finally {frame.dispose();}
+                });
+                continue;
+            }
             for(String state:List.of("populated","empty","offline","create","join","settings"))SwingUtilities.invokeAndWait(()->{
                 MainFrame frame=new MainFrame(USER);try{MainPanel panel=frame.view();if(!state.equals("empty"))populate(panel);if(state.equals("offline")){panel.banner.setText("Mất kết nối · Đang tự kết nối lại…");panel.setConversationEnabled(false);}
                     JComponent dialog=switch(state){case "create"->Dialogs.content("Tạo nhóm học",new GroupDialogs.Form(null),Ui.button("Hủy",null,"secondary"),Ui.button("Tạo nhóm",null,"primary"));case "join"->Dialogs.content("Tham gia bằng mã",new GroupDialogs.Join(),Ui.button("Hủy",null,"secondary"),Ui.button("Tham gia",null,"primary"));case "settings"->Dialogs.content("Cài đặt nhóm",GroupDialogs.settings(GROUP.inviteCode(),true),Ui.button("Hủy",null,"secondary"),Ui.button("Xong",null,"primary"));default->null;};
@@ -37,7 +62,7 @@ public final class UiPreview {
                 ServerFrame frame=new ServerFrame();try{frame.view().update(serverSnapshot(!state.equals("stopped"),!state.equals("empty")),logs());capture(frame,state.equals("confirm")?frame.view().stopConfirmation():null,size,dpi,output.resolve("server-"+state+"-"+(dark?"dark":"light")+"-"+size[0]+"x"+size[1]+"-dpi"+dpi+".png"));}finally{frame.dispose();}
             });
         }
-        System.out.println("Rendered 60 production-view images for DPI "+dpi);
+        System.out.println("Rendered desktop previews for DPI "+dpi);
     }
     public static void populate(MainPanel p){
         p.groupModel.addElement(GROUP);p.groupModel.addElement(new GroupDto(2,"Cơ sở dữ liệu nâng cao","","DB201","EFGH2345",2,NOW,false,8,3));p.groupModel.addElement(new GroupDto(3,"Tiếng Anh IELTS","","ENG1","JKLM2345",3,NOW,false,5,0));p.groups.setSelectedIndex(0);
