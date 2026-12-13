@@ -22,7 +22,7 @@ public final class Ui {
         l.setToolTipText(" "+text);l.addPropertyChangeListener("text",e->l.setToolTipText(" "+e.getNewValue()));return l;
     }
     public static JButton button(String text,String icon,String variant) {
-        JButton b=new JButton(text){@Override protected void paintComponent(Graphics g){super.paintComponent(g);if(Boolean.TRUE.equals(getClientProperty("app.activeTab"))){g.setColor(AppTheme.color("primary"));g.fillRect(AppTheme.XS,getHeight()-AppTheme.FOCUS_WIDTH,getWidth()-AppTheme.S,AppTheme.FOCUS_WIDTH);}}}; b.putClientProperty("app.button",variant); b.putClientProperty("app.icon",icon);
+        JButton b=new ActionButton(text){@Override protected void paintComponent(Graphics g){super.paintComponent(g);if(Boolean.TRUE.equals(getClientProperty("app.activeTab"))){g.setColor(AppTheme.color("primary"));g.fillRect(AppTheme.XS,getHeight()-AppTheme.FOCUS_WIDTH,getWidth()-AppTheme.S,AppTheme.FOCUS_WIDTH);}}}; b.putClientProperty("app.button",variant); b.putClientProperty("app.icon",icon);
         b.setFont(AppTheme.font(AppTheme.CAPTION)); b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.setMinimumSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT)); b.setPreferredSize(new Dimension(Math.max(AppTheme.CONTROL_HEIGHT,b.getPreferredSize().width+AppTheme.M),AppTheme.CONTROL_HEIGHT));
         b.setMargin(new Insets(AppTheme.XS,AppTheme.S,AppTheme.XS,AppTheme.S)); styleButton(b);
@@ -39,8 +39,9 @@ public final class Ui {
         b.setBackground(AppTheme.color(bg)); b.setForeground(AppTheme.color(fg));
         b.putClientProperty("JButton.buttonType", "ghost".equals(variant)||"nav".equals(variant)?"toolBarButton":null);
         java.util.Map<String,Object> style=new java.util.HashMap<>();
-        style.put("arc",AppTheme.CONTROL_RADIUS);style.put("focusWidth",AppTheme.FOCUS_WIDTH);style.put("innerFocusWidth",0);
-        style.put("focusedBorderColor",AppTheme.color("primary"));style.put("disabledBackground",AppTheme.color("disabledSurface"));style.put("disabledText",AppTheme.color("disabled"));
+        // Radius and focus width are configured through FlatLaf UI defaults;
+        // these are not styleable keys in FlatLaf 3.6.x client-property maps.
+        style.put("disabledBackground",AppTheme.color("disabledSurface"));style.put("disabledText",AppTheme.color("disabled"));
         style.put("hoverBackground",AppTheme.color("primary".equals(variant)?"primaryHover":"danger".equals(variant)?"dangerHover":"soft"));
         style.put("pressedBackground",AppTheme.color("primary".equals(variant)?"primaryPressed":"danger".equals(variant)?"dangerPressed":"border"));
         if("nav".equals(variant)){style.put("hoverBackground",AppTheme.color("primary"));style.put("pressedBackground",AppTheme.color("primaryPressed"));}
@@ -49,7 +50,6 @@ public final class Ui {
     }
     public static void input(JTextField field,String placeholder,String icon) {
         field.setFont(AppTheme.font(AppTheme.BODY)); field.putClientProperty("JTextField.placeholderText",placeholder);
-        field.putClientProperty("FlatLaf.style",java.util.Map.of("arc",AppTheme.CONTROL_RADIUS,"focusWidth",AppTheme.FOCUS_WIDTH,"focusedBorderColor",AppTheme.color("primary")));
         if(icon!=null)field.putClientProperty("JTextField.leadingIcon",Icons.get(icon,AppTheme.SUBTITLE,"muted"));
         field.setPreferredSize(new Dimension(AppTheme.FIELD_WIDTH,AppTheme.CONTROL_HEIGHT)); field.setMinimumSize(new Dimension(AppTheme.COMPOSER_MIN_HEIGHT,AppTheme.CONTROL_HEIGHT));
     }
@@ -110,7 +110,11 @@ public final class Ui {
         };l.setFont(AppTheme.font(AppTheme.CAPTION));l.setForeground(AppTheme.color("onSurface"));
         l.setPreferredSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT));return l;
     }
-    public static JLabel logo(){JLabel l=label("S/G",AppTheme.CAPTION,"onPrimary");l.setHorizontalAlignment(SwingConstants.CENTER);l.setOpaque(true);l.putClientProperty("app.background","primary");l.setBackground(AppTheme.color("primary"));l.setPreferredSize(new Dimension(AppTheme.CONTROL_HEIGHT,AppTheme.CONTROL_HEIGHT));return l;}
+    public static JLabel logo() {
+        JLabel brand = label("StudyGroup", AppTheme.TITLE, "navText");
+        brand.setFont(brand.getFont().deriveFont(Font.BOLD));
+        return brand;
+    }
     public static void refresh(Component c) {
         if(c instanceof JComponent j){Object bg=j.getClientProperty("app.background"),fg=j.getClientProperty("app.foreground");
             if(bg instanceof String s)j.setBackground(AppTheme.color(s));if(fg instanceof String s)j.setForeground(AppTheme.color(s));

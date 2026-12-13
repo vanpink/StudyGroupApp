@@ -1,6 +1,7 @@
 package vn.edu.studygroup.server.ui.controller;
 
-import com.formdev.flatlaf.*;
+import com.formdev.flatlaf.FlatLaf;
+import vn.edu.studygroup.common.ui.theme.DesktopStyles;
 import vn.edu.studygroup.common.ui.component.Dialogs;
 import vn.edu.studygroup.server.service.AdminService;
 import vn.edu.studygroup.server.ui.log.DashboardAppender;
@@ -30,9 +31,9 @@ public final class ServerController implements AutoCloseable {
         view.lock.addActionListener(e->{var selected=view.selectedUser();if(selected==null){view.feedback.setText("Chọn một người dùng trong bảng.");return;}boolean locked=selected.lockedUntil()>System.currentTimeMillis();
             if(Dialogs.confirm(view,locked?"Mở khóa tài khoản?":"Khóa tài khoản?",locked?"Tài khoản có thể đăng nhập trở lại.":"Thu hồi phiên và ngắt mọi kết nối của tài khoản đến khi được mở khóa.",locked?"Mở khóa":"Khóa tài khoản"))run(()->admin.lock(selected.id(),!locked),"Đã cập nhật tài khoản.");});
         view.openFolder.addActionListener(e->run(()->{Path folder=configFile==null?Path.of("").toAbsolutePath():configFile.toAbsolutePath().getParent();if(!Desktop.isDesktopSupported())throw new UnsupportedOperationException();Desktop.getDesktop().open(folder.toFile());},"Đã mở thư mục cấu hình."));
-        view.theme.addActionListener(e->{if(FlatLaf.isLafDark())FlatLightLaf.setup();else FlatDarkLaf.setup();FlatLaf.updateUI();view.refreshTheme();boolean dark=FlatLaf.isLafDark();worker.execute(()->{try{vn.edu.studygroup.common.ui.theme.ThemePreference.save("server",dark);}catch(java.io.IOException failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không lưu được lựa chọn giao diện.");});}});});
+        view.theme.addActionListener(e->{DesktopStyles.install(!FlatLaf.isLafDark());view.refreshTheme();boolean dark=FlatLaf.isLafDark();worker.execute(()->{try{vn.edu.studygroup.common.ui.theme.ThemePreference.save("server",dark);}catch(java.io.IOException failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không lưu được lựa chọn giao diện.");});}});});
         worker.execute(()->{StringBuilder values=new StringBuilder();for(var field:admin.config().getClass().getRecordComponents())try{values.append(field.getName()).append(" = ").append(field.getAccessor().invoke(admin.config())).append('\n');}catch(ReflectiveOperationException failure){values.append("Không đọc được trường cấu hình.\n");}SwingUtilities.invokeLater(()->{if(!closed)view.configuration(values.toString());});});
-        worker.execute(()->{try{boolean dark=vn.edu.studygroup.common.ui.theme.ThemePreference.load("server",FlatLaf.isLafDark());SwingUtilities.invokeLater(()->{if(!closed&&dark!=FlatLaf.isLafDark()){if(dark)FlatDarkLaf.setup();else FlatLightLaf.setup();FlatLaf.updateUI();view.refreshTheme();}});}catch(java.io.IOException failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không đọc được lựa chọn giao diện đã lưu.");});}});
+        worker.execute(()->{try{boolean dark=vn.edu.studygroup.common.ui.theme.ThemePreference.load("server",FlatLaf.isLafDark());SwingUtilities.invokeLater(()->{if(!closed&&dark!=FlatLaf.isLafDark()){DesktopStyles.install(dark);view.refreshTheme();}});}catch(java.io.IOException failure){SwingUtilities.invokeLater(()->{if(!closed)view.feedback.setText("Không đọc được lựa chọn giao diện đã lưu.");});}});
         worker.scheduleWithFixedDelay(this::sample,0,1,TimeUnit.SECONDS);
         frame.addWindowListener(new WindowAdapter(){@Override public void windowClosing(WindowEvent e){if(Dialogs.confirm(view,"Đóng bảng điều khiển?","Server cũng sẽ dừng và các client mất kết nối.","Dừng và đóng"))close();}});
     }

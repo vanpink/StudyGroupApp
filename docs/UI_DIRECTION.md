@@ -16,16 +16,22 @@ Tài liệu thiết kế giao diện cho client (Swing + FlatLaf) và bảng đi
 6. **Thao tác phá hủy phải có xác nhận** và nêu hậu quả (xóa nhóm, kick, dừng server).
 7. **Chừa chỗ cho tương lai**: các tính năng sau (tài liệu, lịch, công việc, ghi chú, Duel) cắm vào bố cục có sẵn, không làm lại khung.
 
+## Style và chuyển động của hai ứng dụng
+
+Cả client và dashboard server nạp stylesheet FlatLaf trong `theme/StudyGroupControls.properties`. Bảng màu nằm ở `StudyGroupLight.properties` và `StudyGroupDark.properties`. Bộ quy tắc dùng chung cho ô nhập, vùng chọn, menu, bảng, thanh cuộn và thanh tiến trình, kể cả trong các hộp thoại.
+
+Cửa sổ tài khoản, cửa sổ chính, dashboard và hộp thoại dùng bộ Dialogs xuất hiện nhẹ. Tab đăng nhập, sáu tab của nhóm và các trang dashboard chuyển nội dung bằng hiệu ứng mờ và dịch nhẹ trong 180 ms. Trang mới nhận chuột và bàn phím ngay khi chọn. Nút hành động phản hồi khi rê chuột, nhấn và focus. Để giảm chuyển động, thêm `-Dflatlaf.animation=false` trước `-jar` khi chạy ứng dụng. Chế độ server headless chỉ chạy phần nghiệp vụ.
+
 ## 2. Hệ thống thiết kế
 
-Token desktop đặt trong `common/ui/theme/AppTheme.java` và hai tệp `common/src/main/resources/theme/StudyGroupLight.properties`, `StudyGroupDark.properties`. Style/ThemeManager của AuthFrame/AuthPanel được giữ nguyên theo phạm vi bảo vệ. Code giao diện chỉ tham chiếu token, không ghi mã màu trực tiếp.
+Token desktop đặt trong `common/ui/theme/AppTheme.java` và hai tệp `common/src/main/resources/theme/StudyGroupLight.properties`, `StudyGroupDark.properties`. Màn hình tài khoản lấy màu từ cùng bộ token và giữ bố cục hai cột. Code giao diện chỉ tham chiếu token, không ghi mã màu trực tiếp.
 
 ### 2.1 Màu (token)
 
 | Token | Sáng | Tối | Dùng cho |
 |---|---|---|---|
 | `background` | `#F4F7F7` | `#0F1A1D` | Nền ứng dụng |
-| `surface` | `#FFFFFF` | `#16262A` | Thẻ, cột, ô nhập |
+| `surface` | `#F4FAF9` | `#16262A` | Thẻ, cột, ô nhập |
 | `surface-alt` (`alt`) | `#F4F7F7` | `#0F1A1D` | Hàng tiêu đề bảng, vùng phụ |
 | `border` | `#E1E7E7` | `#354A4F` | Viền mảnh, đường phân cách |
 | `text-primary` | `#16282B` | `#E6F0EF` | Chữ chính |
@@ -36,12 +42,12 @@ Token desktop đặt trong `common/ui/theme/AppTheme.java` và hai tệp `common
 | `primary` | `#0B7F73` | `#2BB3A3` | Hành động chính, mục đang chọn, bong bóng tin của mình |
 | `primary-hover` | FlatLaf dẫn xuất | FlatLaf dẫn xuất | Hover/pressed theo nền nút và theme |
 | `primary-soft` | `#E3F3F0` | `#1A3F3F` | Nền mục đang chọn trong danh sách |
-| `on-primary` | `#FFFFFF` | `#08201F` | Chữ trên nền `primary` |
+| `on-primary` | `#F0F8F7` | `#08201F` | Chữ trên nền `primary` |
 | `success` | `#207C46` | `#4CC27A` | Online, thành công |
 | `warning` | `#84560F` | `#F0B94A` | Cảnh báo cần chú ý |
 | `danger` | `#B93832` | `#F2827F` | Lỗi, thao tác nguy hiểm |
 | `bubble-mine` | `#0B7F73` | `#2BB3A3` | Bong bóng tin của mình |
-| `bubble-other` | `#FFFFFF` | `#16262A` | Bong bóng tin người khác |
+| `bubble-other` | `#F4FAF9` | `#16262A` | Bong bóng tin người khác |
 
 Quy tắc:
 - Chỉ một màu nhấn chính (`primary`). `success`, `warning`, `danger` chỉ dùng đúng nghĩa ngữ cảnh.
@@ -124,13 +130,15 @@ Chat, Lịch, Công việc, Tài liệu, Ghi chú, Duel; Cài đặt ở đáy. 
 - Hàng tab: Chat | Lịch | Việc | Tệp | Ghi chú | Duel.
 - **Chat** (đã có chức năng): ngăn cách theo ngày; bong bóng gộp theo người gửi (của mình lệch phải nền `bubble-mine`, người khác lệch trái nền `bubble-other` viền mảnh); giờ gửi gọn; trạng thái tin (đang gửi, đã gửi, lỗi bấm để gửi lại); dòng "X đang nhập…"; nút "Có tin mới ↓" khi đang đọc tin cũ; cuộn lên đầu thì tải thêm lịch sử và giữ vị trí cuộn.
 - Ô nhập luôn nằm đáy và không bao giờ bị che: tự cao lên đến giới hạn rồi cuộn; Enter gửi, Shift+Enter xuống dòng; có nút đính kèm (vô hiệu và có tooltip "Sắp có" cho đến giai đoạn tài liệu) và nút gửi. Dòng gợi ý phím nằm trong hoặc ngay dưới ô nhập.
-- Ghi chú và Duel giữ tab với một câu trung tính: "Chưa có chức năng ghi chú" / "Chưa có chức năng Duel". Không triển khai nghiệp vụ.
+- Khi chưa mở hội thoại, Chat hướng dẫn chọn nhóm hoặc tin nhắn riêng. Tài khoản chưa có cuộc trò chuyện có thể tạo nhóm hoặc tham gia bằng mã mời.
+- Lịch, Việc và Tệp giữ dòng đang chọn khi tải thêm. Lịch trống theo ngày/tuần và Việc trống do bộ lọc có hướng dẫn riêng.
+- Ghi chú cho biết chức năng lưu ghi chú chung chưa khả dụng. Nút **Mở Chat** đưa người dùng về hội thoại đang xem.
 
 ### 4.5 Cột phải (128-180px, ẩn/hiện được)
 Danh sách thành viên có chấm online, chip vai trò, menu chuột phải theo quyền (kick, chuyển quyền, nhắn riêng) chỉ hiện khi hợp lệ. Không có khối quảng bá tính năng tương lai. Cột này tự thu gọn khi cửa sổ hẹp.
 
 ### 4.6 Thanh trạng thái
-Chấm trạng thái, "Đã kết nối · N ms", phiên bản giao thức ở bên phải. Khi mất kết nối: banner đỏ phía trên vùng làm việc, nút gửi khóa, nút "Thử lại"; khi nối lại tự tải tin bị lỡ.
+Thanh trạng thái hiển thị Đã kết nối, Đang kết nối lại hoặc Mất kết nối. Khi mất kết nối, ứng dụng khóa nút gửi và hiện banner kèm nút “Thử lại”. Sau khi nối lại, ứng dụng tự tải tin bị lỡ.
 
 ### 4.7 Trạng thái rỗng, tải, lỗi
 | Tình huống | Hiển thị |
@@ -200,15 +208,15 @@ Mục nào chưa đủ dữ liệu dùng trạng thái rỗng, không hiển th�
 
 ## 8. Phạm vi
 
-Màn đăng nhập/đăng ký (AuthFrame) đã đạt, giữ nguyên bảng màu và phong cách làm chuẩn cho toàn bộ ứng dụng. Mọi thay đổi giao diện mới không làm thay đổi giao thức, logic nghiệp vụ hay test hiện có.
+Màn hình tài khoản giữ hai cột. Biểu mẫu căn giữa, rộng tối đa 640 px. Chỉ các trường nhập được cuộn để nút Đăng nhập và Tạo tài khoản luôn hiện. Khi thu nhỏ cửa sổ, hình minh họa tự thu theo chiều cao còn lại. Thay đổi giao diện không ảnh hưởng tới giao thức hay nghiệp vụ.
 ## 9. Ánh xạ triển khai và mở rộng
 
-- Nguồn token thực: common/ui/theme/AppTheme.java. Ui.java, Dialogs.java và MetricCard.java là bộ component dùng chung; Icons.java tải SVG cục bộ ở common/src/main/resources/icons. Thành phần này không thay Style/ThemeManager của AuthFrame.
+- Nguồn token thực: common/ui/theme/AppTheme.java. Ui.java, Dialogs.java và MetricCard.java là bộ component dùng chung; Icons.java tải SVG cục bộ ở common/src/main/resources/icons. ThemeManager của client và dashboard cùng cài DesktopStyles.
 - Text nhấn dùng font plain; màu và khoảng trắng tạo thứ bậc. Các màu danger/success/warning bản sáng được làm đậm hơn mockup để đạt tương phản 4.5:1. WorkspaceTest kiểm tra các cặp chữ/nền quan trọng ở cả hai theme.
-- Hành động chính dùng primary, hủy dùng secondary, phá hủy dùng danger. Nút tối thiểu 32 px, focusWidth 2, bo góc 8. Card bo 12; không dùng shadow lớn. Dialog luôn có default button và Esc.
+- Hành động chính dùng primary, hủy dùng secondary, phá hủy dùng danger. Nút cao tối thiểu 32 px. FlatLaf dùng `Component.focusWidth=1` và viền màu primary khi có focus. Hộp thoại dùng chung có nút mặc định và phím Esc.
 - Khung client: top 42, rail 44, context khởi đầu 172 (tối thiểu 140), status 24, thành viên 164; cột thành viên tự ẩn khi bề rộng AppShell dưới 1100. MainFrame chọn kích thước theo vùng màn hình trừ taskbar.
 - Tìm kiếm hiện tại lọc nhóm đang tham gia và gợi ý thành viên của nhóm đang mở. Không có tìm nội dung chat hay tài liệu.
-- Theme lưu riêng, đọc/ghi trên worker; card/menu dùng token mới, AuthFrame giữ theme đã duyệt. Khối Sắp tới đã được bỏ.
+- Client và dashboard lưu lựa chọn giao diện riêng. Màn hình tài khoản, nhóm và dashboard dùng cùng bảng màu.
 
 ### Thêm tab
 
@@ -219,3 +227,7 @@ Tạo lớp public có constructor không tham số implements vn.edu.studygroup
 Sidebar 180 px; nội dung padding 24, 4 metric card, vùng bảng/log kéo được. Khi cửa sổ thấp, bảng và nhật ký chia đều phần còn lại để cả hai vẫn dùng được. Dữ liệu tài khoản/nhóm đọc tối đa 1.000 dòng gần nhất mỗi 5 giây; không đưa email, hash, token hoặc nội dung tin vào dashboard. Sao lưu hiển thị 30 file mới nhất.
 
 Tiện ích UiPreview chạy hai JVM với sun.java2d.uiScale=1 và 1.5. Bộ ảnh 120 trạng thái nằm trong after, đặt tên theo màn/theme/kích thước/DPI. Kích thước tên file là khung cửa sổ logic; ảnh render root pane trừ viền native, nhân DPI. Khi Windows giới hạn cửa sổ theo màn hình, tiện ích đặt lại kích thước root pane để render ngoài màn hình đúng khung yêu cầu. Đây là ảnh fixture của view thật, không phải ảnh desktop hoặc số liệu production. Checklist và giới hạn kiểm chứng ở UI_REDESIGN_VERIFICATION.md.
+
+### Chọn đáp án trong Duel
+
+Câu có một đáp án dùng nút chọn đơn. Câu có nhiều đáp án dùng ô đánh dấu và nhãn “Có nhiều đáp án đúng”. Sau khi nộp, màn hình xem lại đặt lựa chọn của người học và đáp án đúng cùng câu hỏi. Trong phòng Duel, đồng hồ và nút gửi luôn nằm ngoài vùng cuộn của câu hỏi.

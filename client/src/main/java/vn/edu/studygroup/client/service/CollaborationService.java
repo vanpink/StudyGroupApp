@@ -25,6 +25,7 @@ public final class CollaborationService {
             case "PRESENCE_SNAPSHOT" -> StudyJson.read(message.payload(), PresenceSnapshot.class);
             case "PRESENCE_UPDATE" -> StudyJson.read(message.payload(), PresenceUpdate.class);
             case "TYPING_START", "TYPING_STOP" -> StudyJson.read(message.payload(), TypingEvent.class);
+            case "DUEL_EVENT" -> StudyJson.read(message.payload(), vn.edu.studygroup.common.dto.DuelData.DuelEvent.class);
             default -> throw new IllegalArgumentException("Unknown event");
         };
         validate(result); return result;
@@ -61,6 +62,20 @@ public final class CollaborationService {
         } else if (value instanceof PresenceSnapshot snapshot) { list(snapshot.userIds(), 10000); snapshot.userIds().forEach(CollaborationService::id);
         } else if (value instanceof PresenceUpdate update) { id(update.userId());
         } else if (value instanceof TypingEvent event) { id(event.groupId()); id(event.userId()); text(event.fullName(), 100, false); if (event.expiresAt() < 0) bad();
+        } else if (value instanceof vn.edu.studygroup.common.dto.DuelData.DuelEvent event) { id(event.groupId()); if(event.roomId()<0)bad(); text(event.action(),40,false);
+        } else if (value instanceof vn.edu.studygroup.common.dto.DuelData.QuizSummary
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.QuizSheet
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.PlayState
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.AnswerReview
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.QuizPage
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.QuizDetail
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.PracticeResult
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.DuelRoom
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.DuelState
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.AnswerAck
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.Leaderboard
+                || value instanceof vn.edu.studygroup.common.dto.DuelData.Done) {
+            DuelClientService.validate(value);
         } else if (value instanceof Conversations conversations) { list(conversations.conversations(), 1000); conversations.conversations().forEach(CollaborationService::validate);
         } else if (value instanceof Conversation conversation) {
             id(conversation.userId()); text(conversation.username(), 20, false); text(conversation.fullName(), 100, false);

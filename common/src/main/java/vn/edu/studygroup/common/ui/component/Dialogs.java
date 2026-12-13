@@ -11,7 +11,7 @@ public final class Dialogs {
     public static boolean show(Component owner,String title,JComponent content,String action,boolean danger,BooleanSupplier valid) {
         JDialog dialog=new JDialog(SwingUtilities.getWindowAncestor(owner),title,Dialog.ModalityType.APPLICATION_MODAL);
         boolean[] accepted={false}; JButton cancel=Ui.button("Hủy",null,"secondary"),ok=Ui.button(action,null,danger?"danger":"primary");
-        JPanel root=content(title,content,cancel,ok);dialog.setContentPane(root);
+        JPanel root=content(title,content,cancel,ok);dialog.setContentPane(PageDeck.windowContent(root));
         cancel.addActionListener(e->dialog.dispose());ok.addActionListener(e->{if(valid.getAsBoolean()){accepted[0]=true;dialog.dispose();}});
         dialog.getRootPane().setDefaultButton(ok);Ui.shortcut(root,"ESCAPE","cancel",dialog::dispose);
         dialog.setFocusTraversalPolicy(new LayoutFocusTraversalPolicy());

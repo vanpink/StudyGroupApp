@@ -7,6 +7,7 @@ import java.util.*;
 
 /** Read models and atomic admin writes. No password, token or message content leaves this repository. */
 public final class JdbcAdminRepository {
+    private static final String QUIZ_CATALOG_OWNER = "__studygroup_quiz_bank_seed__";
     public record User(long id,String username,String fullName,long lockedUntil) { }
     public record Group(long id,String name,long members,long messages) { }
     public record Totals(long users,long groups) { }
@@ -17,13 +18,13 @@ public final class JdbcAdminRepository {
     private final Database database;
     public JdbcAdminRepository(Database database){this.database=database;}
     public Totals totals() throws SQLException {
-        try(var c=database.openConnection();var s=c.prepareStatement("SELECT (SELECT count(*) FROM users),(SELECT count(*) FROM study_groups)");var r=s.executeQuery()){r.next();return new Totals(r.getLong(1),r.getLong(2));}
+        try(var c=database.openConnection();var s=c.prepareStatement("SELECT (SELECT count(*) FROM users WHERE username<>?),(SELECT count(*) FROM study_groups)")){s.setString(1,QUIZ_CATALOG_OWNER);try(var r=s.executeQuery()){r.next();return new Totals(r.getLong(1),r.getLong(2));}}
     }
     public long messagesSince(long start) throws SQLException {
         try(var c=database.openConnection();var s=c.prepareStatement("SELECT count(*) FROM messages WHERE created_at>=?")){s.setLong(1,start);try(var r=s.executeQuery()){return r.next()?r.getLong(1):0;}}
     }
     public List<User> users() throws SQLException {
-        List<User> result=new ArrayList<>();try(var c=database.openConnection();var s=c.prepareStatement("SELECT id,username,full_name,locked_until FROM users ORDER BY id DESC LIMIT 1000");var r=s.executeQuery()){while(r.next())result.add(new User(r.getLong(1),r.getString(2),r.getString(3),r.getLong(4)));}return List.copyOf(result);
+        List<User> result=new ArrayList<>();try(var c=database.openConnection();var s=c.prepareStatement("SELECT id,username,full_name,locked_until FROM users WHERE username<>? ORDER BY id DESC LIMIT 1000")){s.setString(1,QUIZ_CATALOG_OWNER);try(var r=s.executeQuery()){while(r.next())result.add(new User(r.getLong(1),r.getString(2),r.getString(3),r.getLong(4)));}}return List.copyOf(result);
     }
     public String username(long id) throws SQLException {
         try(var c=database.openConnection();var s=c.prepareStatement("SELECT username FROM users WHERE id=?")){s.setLong(1,id);try(var r=s.executeQuery()){if(!r.next())throw new SQLException("User no longer exists");return r.getString(1);}}

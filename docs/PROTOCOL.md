@@ -1,6 +1,6 @@
-# Giao thức TCP v2 — Giai đoạn 1–5
+# Giao thức TCP v2 — Giai đoạn 1–6
 
-Nguồn chuẩn: `Message`, `MessageType`, `StudyRequests`, `StudyResponses`, `LearningData`, `AuthJson` và dispatcher trong mã nguồn. Client và server phải cùng `protocolVersion = 2`. GĐ5 chỉ thêm 16 type (tổng 50), không đổi envelope, codec, DTO cũ hoặc 29 mã lỗi hiện có.
+Nguồn chuẩn: `Message`, `MessageType`, DTO và dispatcher trong mã nguồn. Client và server phải cùng `protocolVersion = 2`. GĐ5 thêm message tài nguyên; Duel thêm 16 loại thông điệp (tổng 66). Không đổi envelope TCP v2 hay message/DTO cũ. Database schema version hiện tại là 6.
 
 Đợt chuẩn hóa UI 19/10/2026 không thay DTO, codec/frame, MessageType, version giao thức hoặc schema; Điểm yếu chỉ là placeholder UI nên việc gỡ không cần migration.
 Đợt hỗ trợ chạy IntelliJ ngày 18–19/10/2026 chỉ khai báo FlatLaf trực tiếp ở server và bổ sung hướng dẫn chạy; không đổi giao thức, message hoặc schema.
@@ -232,3 +232,39 @@ NOTIFICATION_LIST vừa tải inbox bền vững vừa đăng ký nhận hint re
 Thông báo mới được tạo cho thành viên khác người tạo khi có tài liệu/buổi học; giao việc thông báo người được giao. Scanner chạy riêng, mặc định 60 giây, tạo nhắc khi còn <=24 giờ hoặc <=1 giờ và chưa quá hạn/chưa DONE. Khi bắt đầu trong mốc 1 giờ chỉ sinh mốc 1h, không gửi bù cả 24h. Dedupe bền vững theo task ID + dueAt + assignee + mốc; thay deadline/người nhận tạo khóa mới. Mỗi lượt tối đa 200 task chưa thông báo; các lượt sau tiếp tục phần còn lại. UNIQUE(user_id,dedup_key) và transaction chống trùng khi quét đồng thời/restart.
 
 Dùng lại lỗi hiện có: NOT_MEMBER (không có quyền nhóm), NOT_OWNER (không có quyền xóa), VALIDATION_FAILED (metadata/thời gian/tên/hash/khối sai, mục đã mất), RATE_LIMITED (upload đang mở hoặc 120 thao tác tạo/sửa/xóa mỗi phút/user), MESSAGE_TOO_LARGE (khung không chứa nổi một mục), INTERNAL_ERROR (lỗi lưu trữ/tệp, không lộ chẩn đoán). Client cũ có thể tiếp tục tài khoản/chat; client GĐ5 cần server GĐ5 để dùng các tab mới.
+
+## Kho đề và Duel — GĐ6
+
+Các yêu cầu dưới đây cần đăng nhập; tất cả request/response vẫn dùng frame length-prefixed v2 và payload JSON. Thành công trả về cùng type với request; lỗi dùng envelope `ERROR` hiện có. `QUIZ_LIST` chỉ trả đề công khai và đề riêng của groupId đang là thành viên; nếu không có groupId thì chỉ liệt kê kho chung. `QUIZ_DETAIL` không trả đáp án đúng. Chỉ thành viên nhóm được tạo, vào hoặc bắt đầu phòng với đề `GROUP_BANK` thuộc đúng nhóm đó. Đề `PUBLIC_BANK` dành cho luyện tập cá nhân, kể cả khi đã chọn nhóm.
+
+| Type | Payload chính | Kết quả |
+| --- | --- | --- |
+| QUIZ_LIST | `{groupId?, scope?, subject?, keyword?, beforeId, limit}` | `{items:[QuizSummary],nextCursor}` |
+| QUIZ_DETAIL | `{id,groupId?}` | `{quiz,questions:[{id,index,prompt,options:{A,B,C,D}}]}` |
+| QUIZ_OPEN | `{id,groupId?}` | `{detail:QuizDetail,multipleIds:[questionId]}`. Chỉ các câu có nhiều đáp án đúng nằm trong danh sách. |
+| QUIZ_GRADE | `{quizId,answers:[{questionId,selectedOptions}]}` | Bài kho chung hoàn chỉnh nhận `{quizId,marks:[{questionId,selected,key}]}`. So sánh hai tập để hiển thị đúng hoặc sai. |
+| DUEL_PLAY_STATE | `{roomId}` | `{state:DuelState,multiple:boolean}` cho người chơi trong phòng. |
+| DUEL_REVIEW | `{roomId}` | Cùng dạng với QUIZ_GRADE. Server lấy lựa chọn từ lượt chơi của phiên đăng nhập, chỉ khi phòng FINISHED. Câu bỏ qua có selected rỗng. |
+| QUIZ_SUBMIT | `{quizId,answers:[{questionId,selectedOptions:["A","C"]},…]}` | `{quizId,correct,total}` chỉ dành cho kho chung |
+| QUIZ_SAVE | `{id,groupId?,scope,subject,title,description,questions:[{prompt,options,correctOptions}]}` | `QuizSummary` |
+| QUIZ_DELETE | `{id,groupId?}` | `{ok:true}` |
+| DUEL_CREATE | `{groupId,quizId,questionSeconds}` | `DuelRoom` kèm mã phòng, chỉ với đề của chính nhóm |
+| DUEL_JOIN | `{groupId,code}` | `DuelRoom` |
+| DUEL_START | `{roomId}` | `DuelRoom` |
+| DUEL_STATE | `{roomId}` | `{room,questionIndex,question,questionDeadline,serverNow,answered}` |
+| DUEL_ANSWER | `{roomId,questionIndex,selectedOptions:["A",...]}` | `{questionIndex,scoreAwarded,participantFinished,room}` |
+| DUEL_LEADERBOARD | `{groupId,limit}` | `{groupId,entries:[{rank,userId,name,score,correct,answered,matches,wins,accuracyPercent}]}` |
+| DUEL_EVENT | push `{groupId,roomId,action}` | Push tới session online trong nhóm |
+
+`QuizSummary = {id,groupId?,ownerId,ownerName,scope,subject,title,description,questionCount,createdAt}`. `scope` là `GROUP_BANK` hoặc `PUBLIC_BANK`; group bank bắt buộc groupId, public bank bắt buộc null. Đề có 11–100 câu, mỗi câu đúng bốn lựa chọn A–D và một hoặc nhiều đáp án đúng. Thời gian mỗi câu 15–120 giây. Đề đã dùng trong trận không thể sửa/xóa để bảo toàn lịch sử.
+
+```json
+{"type":"QUIZ_LIST","requestId":"quiz-1","timestamp":1791990001000,"payload":{"groupId":12,"scope":"GROUP_BANK","subject":"Lập trình mạng","keyword":"TCP","beforeId":0,"limit":50}}
+{"type":"QUIZ_SAVE","requestId":"quiz-2","timestamp":1791990001100,"payload":{"id":0,"groupId":12,"scope":"GROUP_BANK","subject":"Lập trình mạng","title":"TCP cơ bản","description":"Ôn tập","questions":[{"prompt":"TCP cung cấp gì?","options":{"A":"Có thứ tự","B":"Tin cậy","C":"Giữ ranh giới write","D":"Điều khiển luồng"},"correctOptions":["A","B","D"]}]}}
+{"type":"DUEL_ANSWER","requestId":"answer-1","timestamp":1791990001200,"payload":{"roomId":44,"questionIndex":0,"selectedOptions":["A","B","D"]}}
+{"type":"DUEL_EVENT","requestId":"event:example","timestamp":1791990001201,"payload":{"groupId":12,"roomId":44,"action":"ANSWER_RECORDED"}}
+```
+
+**Luyện tập cá nhân.** Sau đăng nhập, dùng `QUIZ_DETAIL` với `groupId: null`. Client mới mở bằng `QUIZ_OPEN` và gửi `QUIZ_GRADE` khi nộp bài. Client cũ có thể dùng `QUIZ_SUBMIT`. Mỗi câu phải xuất hiện đúng một lần, gồm đúng một lựa chọn với câu đơn, hoặc 1–4 lựa chọn khác nhau từ A đến D với câu nhiều đáp án. Server đối chiếu đúng tập đáp án, bỏ qua thứ tự. Đề thay đổi làm các mã câu không còn khớp thì cần tải lại. Phản hồi của `QUIZ_SUBMIT` gồm tổng số câu, số câu đúng và mã đề. Gửi lại không tạo bản ghi, phòng, sự kiện hay điểm xếp hạng. Client hiển thị điểm theo thang 10, làm tròn một chữ số thập phân.
+
+Lỗi dùng `VALIDATION_FAILED` cho dữ liệu/phạm vi/thời gian sai, `NOT_MEMBER` cho người ngoài nhóm, `NOT_OWNER` khi không có quyền sửa/xóa, `RATE_LIMITED` khi vượt hạn mức, `GROUP_NOT_FOUND` cho bộ đề/phòng không tồn tại và `INTERNAL_ERROR` cho lỗi không dự kiến.

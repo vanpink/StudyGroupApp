@@ -41,19 +41,47 @@ bin/
 ### Runtime data, uploaded files and logs ###
 # Store generated application data inside runtime/, not src/main/resources/.
 runtime/
-runtime/data/*.db
 /logs/
 *.log
+*.log.gz
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
 hs_err_pid*
 replay_pid*
 
 ### Machine-specific configuration and secrets ###
 *.local.properties
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.key
+*.pem
 .env
 .env.*
 !.env.example
 !.env.sample
 !.env.template
+
+### Local reports, review exports and working files ###
+/.local/
+/Bao_cao_do_an_StudyGroupApp*.docx
+/docs/BAO_CAO_*.docx
+/docs/BAO_CAO_*.md
+/docs/*Anh_minh_hoa_StudyGroupApp*.zip
+~$*.docx
+__pycache__/
+*.pyc
 
 ### Operating system files ###
 .DS_Store

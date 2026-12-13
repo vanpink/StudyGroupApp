@@ -17,6 +17,7 @@ import static vn.edu.studygroup.client.ui.view.MainPanel.Delivery.*;
 
 /** Owns the workspace state on the EDT; every request executes on the supplied worker. */
 public final class MainController {
+    private enum ContextMode { NONE, GROUP, DIRECT }
     private final UserDto user;
     private final CollaborationService service;
     private final ExecutorService worker;
@@ -32,6 +33,7 @@ public final class MainController {
     private final javax.swing.Timer typingTimer;
     private List<GroupDto> groups = List.of();
     private Long groupId, recipientId;
+    private ContextMode contextMode = ContextMode.NONE;
     private GroupDto group;
     private long epoch, lastTyping, lastTyped, markedRead;
     private boolean suppressSelection, connected = true, disposed, loading, hasMore, typingSent;
@@ -57,6 +59,7 @@ public final class MainController {
         view.create.addActionListener(event -> { var form = view.groupForm(view, null); if (form != null) createGroup(form); });
         view.join.addActionListener(event -> { String code = GroupDialogs.join(view); if (code != null) joinGroup(code); });
         view.settings.addActionListener(event -> settings());
+        view.clearGroup.addActionListener(event -> clearConversation());
         view.search.getDocument().addDocumentListener(AuthController.changes(this::renderGroups));
         view.groups.addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting() && !suppressSelection && view.groups.getSelectedValue() != null)
@@ -114,7 +117,7 @@ public final class MainController {
     public void reconnected() {
         view.shell.connectionChanged(true);notifications.connection(true);
         requireEdt(); connected = true; view.banner.setText("Đã kết nối lại · Đang đồng bộ tin nhắn");
-        refresh(); snapshot(); if (groupId != null) selectGroup(groupId); else if (recipientId != null) selectDirect(recipientId, view.title.getText());
+        refresh(); snapshot(); if (contextMode==ContextMode.GROUP&&groupId!=null) selectGroup(groupId); else if(contextMode==ContextMode.DIRECT&&recipientId!=null) selectDirect(recipientId,view.title.getText());
         controls();
     }
     public void dispose() {
@@ -151,13 +154,16 @@ public final class MainController {
         view.shell.searchMembers(query,member->selectDirect(member.userId(),member.fullName()));
     }
     public void selectGroup(long id) {
-        requireEdt(); beginConversation(id, null); long version = epoch;
+        requireEdt(); beginConversation(id, null);
+        view.title.setText(groups.stream().filter(item -> item.id() == id).map(GroupDto::name).findFirst().orElse("Đang mở nhóm…"));
+        view.subtitle.setText("Đang tải thông tin nhóm…");view.memberCaption.setText("Thành viên");
+        long version = epoch;
         run(() -> service.call(MessageType.GROUP_DETAIL, new GroupId(id), GroupDetail.class), detail -> {
             if (epoch != version) return;
             group = detail.group(); view.title.setText(group.name()); view.subtitle.setText(group.description().isBlank() ? "Mã mời: " + group.inviteCode() : group.description());
             view.memberModel.clear(); detail.members().forEach(view.memberModel::addElement);
             view.shell.memberSummary(); controls(); loadHistory(null);
-        });
+        }).exceptionally(failure -> { historyFailed(version); return null; });
     }
     public void selectDirect(long id, String name) {
         requireEdt(); if (id == user.id()) return; beginConversation(null, id);
@@ -165,13 +171,22 @@ public final class MainController {
         view.memberCaption.setText("Tin nhắn riêng"); directUnread.remove(id); view.directUnread(directUnread); controls(); loadHistory(null);
     }
     private void beginConversation(Long targetGroup, Long peer) {
+        if(targetGroup!=null&&peer!=null)throw new IllegalArgumentException("Chỉ được chọn một ngữ cảnh hội thoại.");
         view.shell.groupChanged(targetGroup);
         stopTyping(); epoch++; loading = false; markedRead = 0; groupId = targetGroup; recipientId = peer; group = null; hasMore = false;
+        contextMode=targetGroup!=null?ContextMode.GROUP:peer!=null?ContextMode.DIRECT:ContextMode.NONE;
         view.messageModel.clear(); view.memberModel.clear(); view.typing.setText(" "); view.composer.setText(""); typing.clear();
-        suppressSelection = true; if (peer == null) view.conversations.clearSelection(); else view.groups.clearSelection(); suppressSelection = false;
-        view.historyStatus.setText("Đang tải lịch sử…"); view.newMessages.setVisible(false); controls();
+        suppressSelection=true;
+        view.groups.clearSelection();view.conversations.clearSelection();
+        if(targetGroup!=null)for(int i=0;i<view.groupModel.size();i++)if(view.groupModel.get(i).id()==targetGroup){view.groups.setSelectedIndex(i);break;}
+        if(peer!=null)for(int i=0;i<view.conversationModel.size();i++)if(view.conversationModel.get(i).userId()==peer){view.conversations.setSelectedIndex(i);break;}
+        suppressSelection=false;
+        view.title.setText(targetGroup!=null?groups.stream().filter(item->item.id()==targetGroup).map(GroupDto::name).findFirst().orElse("Nhóm học"):peer!=null?view.title.getText():"Không gian học tập");
+        if(targetGroup==null&&peer==null){view.memberCaption.setText("Thành viên");view.subtitle.setText("Chọn nhóm hoặc mở Tin nhắn riêng");}
+        view.shell.chatState(targetGroup == null && peer == null ? AppShell.ChatState.NO_CONVERSATION : AppShell.ChatState.LOADING);
+        view.historyStatus.setText(" "); view.newMessages.setVisible(false); controls();
     }
-    private void clearConversation() { beginConversation(null, null); view.title.setText("Không gian học tập"); view.subtitle.setText("Chọn nhóm để bắt đầu"); view.historyStatus.setText(" "); }
+    private void clearConversation() { beginConversation(null, null); view.title.setText("Không gian học tập"); view.subtitle.setText("Chọn nhóm hoặc mở Tin nhắn riêng"); view.memberCaption.setText("Thành viên"); view.historyStatus.setText(" "); }
     public void loadOlder() {
         requireEdt(); if (loading || !hasMore || !connected) return;
         Long before = null;
@@ -190,7 +205,8 @@ public final class MainController {
             }
             for (var row : outbox.values()) if (matches(row.message())) putRow(row);
             trim(before != null); hasMore = page.hasMore();
-            view.historyStatus.setText(hasMore ? "Cuộn lên để xem tin cũ · Tối đa 500 tin trong cửa sổ" : "Đã đến đầu cuộc trò chuyện");
+            view.shell.chatState(AppShell.ChatState.READY);
+            view.historyStatus.setText(view.messageModel.isEmpty() ? " " : hasMore ? "Cuộn lên để xem tin cũ" : "Đã đến đầu cuộc trò chuyện");
             view.banner.setText("Đã kết nối server");
             SwingUtilities.invokeLater(() -> {
                 if (disposed || version != epoch) return;
@@ -198,7 +214,13 @@ public final class MainController {
                 else view.chatScroll.getVerticalScrollBar().setValue(oldPosition + view.chatScroll.getVerticalScrollBar().getMaximum() - oldHeight);
                 loading = false;
             });
-        }).exceptionally(failure -> { if (version == epoch) { loading = false; view.historyStatus.setText("Không tải được lịch sử. Chọn lại cuộc trò chuyện để thử lại."); } return null; });
+        }).exceptionally(failure -> { historyFailed(version); return null; });
+    }
+    private void historyFailed(long version) {
+        if (disposed || version != epoch) return;
+        loading = false;
+        view.shell.chatState(AppShell.ChatState.FAILED);
+        view.historyStatus.setText("Không tải được lịch sử trò chuyện");
     }
     public void send() {
         requireEdt(); if (!connected || !view.send.isEnabled()) return;
@@ -231,7 +253,7 @@ public final class MainController {
         return run(() -> service.call(MessageType.CHAT_DELETE, new MessageId(id), ChatMessageDto.class), value -> putRow(new MainPanel.MessageRow(value, SENT, null)));
     }
     private boolean matches(ChatMessageDto message) {
-        return groupId != null ? Objects.equals(groupId, message.groupId()) : recipientId != null && message.groupId() == null
+        return contextMode==ContextMode.GROUP ? Objects.equals(groupId, message.groupId()) : contextMode==ContextMode.DIRECT&&recipientId != null && message.groupId() == null
                 && (message.senderId() == user.id() && Objects.equals(recipientId, message.recipientId()) || message.senderId() == recipientId && Objects.equals(message.recipientId(), user.id()));
     }
     private void putRow(MainPanel.MessageRow row) {
@@ -259,6 +281,7 @@ public final class MainController {
     }
     public void event(String type, Object value) {
         requireEdt(); if (disposed) return;
+        view.shell.workspaceTabs().event(type,value);
         if (value instanceof ChatEvent chat) {
             ChatMessageDto message = chat.message(); boolean bottom = view.atBottom();
             if (message.senderId() == user.id()) outbox.remove(message.clientMsgId());
@@ -310,8 +333,8 @@ public final class MainController {
     private void renderTyping() { view.typing.setText(typing.isEmpty() ? " " : typing.values().stream().limit(3).map(TypingEvent::fullName).reduce((a, b) -> a + ", " + b).orElse("") + " đang nhập…"); }
     private void controls() {
         view.create.setEnabled(connected); view.join.setEnabled(connected);
-        view.setConversationEnabled(connected && (recipientId != null || group != null && !group.archived()));
-        view.shell.groupControls(group != null, connected);
+        view.setConversationEnabled(connected && (contextMode==ContextMode.DIRECT&&recipientId!=null || contextMode==ContextMode.GROUP&&group != null && !group.archived()));
+        view.shell.groupControls(contextMode==ContextMode.GROUP,connected);
     }
     private void popup(MouseEvent event) {
         if (!event.isPopupTrigger() || !connected) return; int index = view.messages.locationToIndex(event.getPoint()); if (index < 0) return;

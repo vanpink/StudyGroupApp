@@ -1,8 +1,8 @@
-# Kiến trúc StudyGroupApp — Giai đoạn 1–5
+# Kiến trúc StudyGroupApp — Giai đoạn 1–6
 
-Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; Ghi chú, Duel vẫn là placeholder. Không đổi AuthFrame/AuthPanel, DTO cũ hoặc frame TCP.
+Java 17+, Maven multi-module; package `vn.edu.studygroup.*`. Client Swing + FlatLaf kết nối server bằng TCP JSON v2; chỉ server truy cập SQLite. GĐ5 thêm tài liệu, lịch học, công việc/deadline và thông báo; GĐ6 thêm kho đề, luyện tập cá nhân và Duel nhóm. Tab Ghi chú đọc nội dung buổi học theo nhóm và tháng từ bảng schedules. Duel được đăng ký qua WorkspaceTab/ServiceLoader.
 
-Đợt chuẩn hóa UI 19/10/2026: bỏ placeholder Điểm yếu; registry chung sắp xếp Chat/Lịch/Việc/Tệp/Ghi chú/Duel và Ctrl+1..6. Ghi chú/Duel chỉ có thông báo trung tính. Màu desktop nằm trong hai tệp theme properties, kích thước và thang chữ trong AppTheme; AuthFrame/AuthPanel/ThemeManager và các helper auth của Style giữ nguyên. Không đổi luồng mạng, DTO, protocol hoặc schema. Xem UI_POLISH_VERIFICATION.md.
+Đợt chuẩn hóa UI 19/10/2026: bỏ placeholder Điểm yếu; registry chung sắp xếp Chat/Lịch/Việc/Tệp/Ghi chú/Duel và Ctrl+1..6. Tab Ghi chú đọc nội dung buổi học theo nhóm và tháng từ bảng schedules. Duel dùng màu semantic trong hai theme properties.
 ## Sơ đồ tầng
 
 ```mermaid
@@ -34,7 +34,7 @@ Server khai báo trực tiếp FlatLaf 3.6.1 trong pom.xml vì entry point dashb
 | Package | Nội dung |
 | --- | --- |
 | common.protocol.message / codec | Envelope v2, type, length prefix, JSON UTF-8, kiểm tra giới hạn |
-| common.dto / error | DTO tài khoản, nhóm/chat/presence, mã lỗi và validation |
+| common.dto / error | DTO tài khoản, nhóm/chat/presence, học liệu, Duel; mã lỗi và validation |
 | client.bootstrap / config | Main Swing; đọc properties trước khi vào EDT |
 | client.network | ChatClient/ProtocolClient: một reader, map requestId → future, push listeners, timeout, đóng socket |
 | client.service | AccountService thay kết nối, HELLO, auth/heartbeat; CollaborationService chuyển DTO và kiểm tra dữ liệu nhận |
@@ -114,9 +114,9 @@ Server Java 17: accept thread + ThreadPoolExecutor giới hạn worker, một Cl
 
 Client có một reader/kết nối; yêu cầu chờ CompletableFuture ở worker, tối đa 32 yêu cầu chờ, ghi frame qua write lock. AuthController sở hữu pool hai luồng và backoff; UI/model chỉ cập nhật trên EDT. Khi đóng: dừng timer của MainController, shutdownNow worker, đóng socket ở luồng cleanup để đánh thức reader/pending futures. Tests kiểm tra worker/reader và server executor kết thúc. GĐ5 có ba worker tuần tự cho ba controller tài nguyên và một worker inbox; chúng dùng chung transport, khởi tạo luồng khi có việc và đóng theo vòng đời MainController. Không tạo executor theo từng lần đổi nhóm.
 
-## SQLite và ER (schema 5; phần bảng có trước GĐ5)
+## SQLite và ER (schema 6; phần bảng có trước GĐ5)
 
-SQLite nằm trong tiến trình server, không có cổng DB riêng. `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. Migration chạy có transaction, tuần tự theo schema_version; DB version mới hơn code hoặc lịch sử version đứt đoạn bị từ chối. Migration 5 chỉ thêm bốn bảng ở sơ đồ GĐ5 bên dưới; không sửa cấu trúc hay xóa dữ liệu bảng cũ.
+SQLite nằm trong tiến trình server, không có cổng DB riêng. `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`. Migration chạy có transaction, tuần tự theo schema_version; DB version mới hơn code hoặc lịch sử version đứt đoạn bị từ chối. Migration 5 thêm bốn bảng tài nguyên và migration 6 thêm các bảng Duel ở sơ đồ [DUEL.md](DUEL.md); không sửa cấu trúc hay xóa dữ liệu bảng cũ.
 
 ```mermaid
 erDiagram
@@ -378,4 +378,49 @@ ChatServer đóng socket/worker trước khi đóng LearningService để không
 | documents.extensions | pdf,txt,doc,docx,ppt,pptx,xls,xlsx,png,jpg,jpeg,zip |
 | deadline.scan.ms | 60000; hợp lệ 100–3600000 ms |
 
-ServerConfig giữ các constructor cũ; cấu hình bổ sung không ghi đè server.properties người dùng. Tệp ngoài DB cần sao lưu cùng DB; nút backup hiện có vẫn chỉ tạo bản sao SQLite. Triển khai TLS/backup tự động vẫn thuộc GĐ8. Test, ảnh và checklist chi tiết: [PHASE5_VERIFICATION.md](PHASE5_VERIFICATION.md).
+ServerConfig giữ các constructor cũ; cấu hình bổ sung không ghi đè server.properties người dùng. Tệp ngoài DB cần sao lưu cùng DB; nút backup hiện có vẫn chỉ tạo bản sao SQLite. Triển khai TLS/backup tự động vẫn thuộc GĐ8.
+
+## GĐ6: kho đề và Duel
+
+```mermaid
+sequenceDiagram
+    participant V as DuelPanel
+    participant C as DuelTab
+    participant T as CollaborationService / TCP v2
+    participant H as DuelHandler
+    participant S as DuelService
+    participant R as JdbcDuelRepository
+    participant DB as SQLite schema 6
+    V->>C: thao tác kho/đấu
+    C->>C: chạy trên executor riêng
+    C->>T: QUIZ_* / DUEL_*
+    T->>H: DTO đã decode
+    H->>S: yêu cầu đã xác thực
+    alt Nộp bài cá nhân
+        S->>R: đọc đề PUBLIC_BANK và kiểm tra mã từng câu
+        R->>DB: đọc tập đáp án đúng
+        S->>S: đếm số câu chọn đúng toàn bộ đáp án
+    else Đấu nhóm
+        S->>R: kiểm tra thành viên và đề GROUP_BANK của nhóm khi mở phòng
+        R->>DB: PreparedStatement
+        S->>S: tính điểm theo đáp án DB và thời gian server
+    end
+    S-->>H: DTO không chứa đáp án đúng
+    H-->>T: response v2
+    opt Có thay đổi trong nhóm
+        S-->>T: DUEL_EVENT tới phiên trực tuyến trong nhóm
+    end
+    T-->>C: cập nhật view trên EDT
+```
+
+`DuelTab` được tạo từ ServiceLoader, giữ controller và worker; `DuelPanel`/`QuizBuilderDialog` chỉ thao tác Swing. `QuizFileParser` chỉ đọc UTF-8, giới hạn 2 MB, báo lỗi theo dòng/câu; file import và TCP đều không chạy trên EDT. Server kiểm tra đủ 11–100 câu, A–D và đáp án hợp lệ, membership/role, nhịp thao tác và thời gian phòng. Client gửi tập lựa chọn, không gửi điểm/kết quả đúng. `quiz_options.is_correct` chỉ được đọc trong server; detail không serialize đáp án. Leaderboard tổng hợp các phòng FINISHED. Room dùng thời gian bắt đầu server-authoritative, UI poll state để vẽ timer; event chỉ kích hoạt làm mới.
+
+### Luyện tập cá nhân và phòng nhóm
+
+- Với đề `PUBLIC_BANK`, `DuelTab` lấy câu hỏi qua `QUIZ_OPEN` trên worker. `PracticeSession` giữ lựa chọn trong bộ nhớ trên EDT, `PracticePanel` hiển thị câu hỏi, tiến độ và kết quả. Chuyển nhóm hoặc kết nối lại vẫn giữ bài đang làm. Khi thoát bài hoặc đóng ứng dụng, bản nháp không được lưu.
+- Khi nộp bài, `DuelHandler` kiểm tra đăng nhập, `DuelService.gradeWithAnswers` đọc đề và chấm trong một giao dịch chỉ đọc. Không tạo phòng, không phát sự kiện nhóm, không ghi điểm vào lịch sử Duel.
+- Chỉ đề `GROUP_BANK` của đúng nhóm được tạo phòng, tham gia và bắt đầu trận. Lịch sử và bảng xếp hạng cũ giữ nguyên. Không thay đổi schema hay khung TCP.
+
+Giới hạn hiện tại: chỉ có đấu trong nhóm; chưa có solo attempt, ghép đối thủ, lịch sử trận chi tiết trên client hoặc thông báo Duel cho người offline. Xem schema và file mẫu trong [DUEL.md](DUEL.md).
+
+Tab Duel dùng nút chọn đơn cho câu có một đáp án và ô đánh dấu cho câu nhiều đáp án. Server suy ra loại câu từ khóa đáp án lưu trong SQLite. Khi nộp bài cá nhân, client giữ kết quả từng câu cho tới khi rời lượt làm bài. Trong trận nhóm, server chỉ trả khóa đáp án khi phòng kết thúc và người yêu cầu là thành viên nhóm đã tham gia phòng đó.

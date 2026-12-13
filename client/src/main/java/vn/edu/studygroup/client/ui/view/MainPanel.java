@@ -23,6 +23,7 @@ public final class MainPanel extends JPanel {
     public final JButton create = Ui.button("Tạo nhóm",null,"primary");
     public final JButton join = Ui.button("Tham gia bằng mã",null,"secondary");
     public final JButton settings = Ui.button("Cài đặt nhóm",null,"secondary");
+    public final JButton clearGroup = Ui.button("Bỏ chọn nhóm",null,"secondary");
     public final JButton send = Ui.button("Gửi",null,"primary");
     public final JButton logout = Ui.button("Đăng xuất",null,"secondary");
     public final JButton theme = Ui.button("Sáng / Tối",null,"secondary");

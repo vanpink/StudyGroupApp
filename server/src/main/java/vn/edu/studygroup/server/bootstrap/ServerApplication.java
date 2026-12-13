@@ -3,7 +3,7 @@ package vn.edu.studygroup.server.bootstrap;
 import vn.edu.studygroup.server.config.ServerConfig;
 import vn.edu.studygroup.server.service.AdminService;
 import vn.edu.studygroup.server.ui.controller.ServerController;
-import com.formdev.flatlaf.FlatLightLaf;
+import vn.edu.studygroup.common.ui.theme.DesktopStyles;
 import javax.swing.*;
 import java.awt.GraphicsEnvironment;
 import java.nio.file.*;
@@ -26,7 +26,7 @@ public final class ServerApplication {
         AdminService admin=null;
         try{Options options=options(args);ServerConfig config=ServerConfig.load(options.config());Files.createDirectories(config.logDirectory());System.setProperty("studygroup.logDir",config.logDirectory().toString());
             admin=new AdminService(config);AdminService running=admin;Runtime.getRuntime().addShutdownHook(new Thread(running::close,"studygroup-shutdown"));admin.start();
-            if(options.gui())SwingUtilities.invokeLater(()->{FlatLightLaf.setup();UIManager.put("defaultFont",new javax.swing.plaf.FontUIResource("Segoe UI",java.awt.Font.PLAIN,14));new ServerController(running,options.config()).show();});
+            if(options.gui())SwingUtilities.invokeLater(()->{DesktopStyles.install(false);new ServerController(running,options.config()).show();});
         }catch(Exception failure){if(admin!=null)admin.close();System.err.println("Không thể khởi động server. Kiểm tra cấu hình, cổng và quyền truy cập dữ liệu ("+failure.getClass().getSimpleName()+").");System.exit(1);}
     }
 }
